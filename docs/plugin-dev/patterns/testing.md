@@ -229,7 +229,7 @@ Upstream's own `tests/shared/utils.py:get_install_folder` uses the same `return`
 
 Per upstream README, `run_host_script` is *"useful for testing functions in the IOM that don't have a corresponding API method"*. Plugin state is one such case.
 
-Indigo's HTTP API (`/v2/api/indigo.<endpoint>`) only exposes `devices`, `variables`, `actionGroups`, `controlPages`, `logs`, `triggers`, `schedules` — Indigo itself returns this list when you hit an invalid endpoint. There is no `indigo.plugins` endpoint. To query `isEnabled`, `isRunning`, or `isInstalled`, go through the IOM:
+Indigo's HTTP API (`/v2/api/indigo.<endpoint>`) exposes `devices`, `variables`, `actionGroups`, `controlPages`, `logs`, `triggers`, `schedules` (and `tags` from 2026.1) — Indigo itself returns the list when you hit an invalid endpoint. There is no `indigo.plugins` endpoint. To query `isEnabled`, `isRunning`, or `isInstalled`, go through the IOM:
 
 ```python
 from shared import APIBase
@@ -239,7 +239,7 @@ class TestPluginLoaded(APIBase):
     def test_loaded(self):
         script = (
             f"plugin = indigo.server.getPlugin('{self.plugin_id}')\n"
-            f"if plugin is None:\n"
+            f"if not plugin.isInstalled():\n"
             f"    return 'state=missing'\n"
             f"return f'state=found|enabled={{plugin.isEnabled()}}|running={{plugin.isRunning()}}'\n"
         )
@@ -247,7 +247,7 @@ class TestPluginLoaded(APIBase):
         self.assertIn("enabled=True", result, f"indigo-host returned: {result!r}")
 ```
 
-The plugin object's API (`isInstalled()`, `isEnabled()`, `isRunning()`, plus several properties) is in `/indigo:dev` → `reference/canonical/scripting/reference/server-commands.md` (plugin object access). That's the SDK side; this section is about how to *invoke* it from a TestingBase test.
+The plugin object's API (`isInstalled()`, `isEnabled()`, `isRunning()`, plus several properties) is in `/indigo:dev` → `reference/canonical/scripting/reference/plugin-info.md`. That's the SDK side; this section is about how to *invoke* it from a TestingBase test.
 
 ---
 

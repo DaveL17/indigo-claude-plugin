@@ -152,6 +152,8 @@ For the `indigo.*` object model, read from `reference/canonical/scripting/`:
 - `reference/triggers.md` / `reference/schedules.md` / `reference/action-groups.md` / `reference/variables.md`
 - `reference/server-commands.md` — server properties & commands
 - `reference/plugin-info.md` — `PluginInfo` (`getPlugin`, restart, `executeAction`)
+- `reference/macsemantic.md` — semantic resolver (`macsemantic`)
+- Folder and tag change subscriptions (new in 2026.1) are a plugin callback page: `reference/canonical/plugin-dev/reference/plugin-py/folder-and-tag-methods.md`
 - `reference/devices/capabilities.md` — device capabilities (`supports*` attributes)
 - `reference/folders.md`, `reference/insteon-commands.md`, `reference/x10-commands.md`, `reference/utils.md`
 

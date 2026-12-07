@@ -49,7 +49,7 @@ needs — never the whole tree. Start from `reference/canonical/INDEX.md` if uns
 ### WebSocket API Questions
 
 **"Monitor devices in real-time" / "WebSocket API" / "Live updates"**
-1. Read `reference/canonical/api/websocket.md`
+1. New client on Indigo 2026.1+: read `reference/canonical/api/websocket-v3.md`. Existing v2 client, or older servers: read `reference/canonical/api/websocket.md`
 2. For command/event message shapes: Read `reference/canonical/api/messages.md`
 
 ### HTTP API Questions
@@ -99,7 +99,7 @@ If the user has the `indigo-device-catalog` installed (check for `../indigo-devi
 
 1. Read `reference/canonical/api.md` - Explain WebSocket is best for real-time
 2. Read `reference/canonical/api/http.md` → Authentication - Show API key setup
-3. Read `reference/canonical/api/websocket.md` - Provide feed connection + `refresh` example
+3. Read `reference/canonical/api/websocket-v3.md` (2026.1+) or `reference/canonical/api/websocket.md` (v2) - Provide a feed connection example
 4. Read `reference/canonical/api/messages.md` - Show control command messages
 
 ### Building a Web Dashboard

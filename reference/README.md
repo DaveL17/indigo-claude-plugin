@@ -39,16 +39,16 @@ Covers updating a Python 2 plugin to Python 3:
 
 ## SDK Version
 
-Current target: **Indigo 2025.2** — Python 3.13, ServerApiVersion 3.8. Python 3 support began at
+Current target: **Indigo 2026.1** — Python 3.13, ServerApiVersion 3.9. Python 3 support began at
 Indigo 2023.2 (API 3.4). For any live reference fact, prefer the vendored canonical docs under
 [`../reference/canonical/`](canonical/) (see `canonical/VERSION`).
 
 ## Related Resources
 
-- **[Canonical docs (vendored)](canonical/INDEX.md)** - Indigo 2025.2 reference, source of truth
+- **[Canonical docs (vendored)](canonical/INDEX.md)** - Indigo 2026.1 reference, source of truth
 - **[SDK Examples](../sdk-examples/)** - 16 complete example plugins
-- **[Plugin Development (official docs)](https://docs.indigodomo.com/2025.2/plugin-dev/)**
-- **[Scripting / IOM (official docs)](https://docs.indigodomo.com/2025.2/scripting/)**
+- **[Plugin Development (official docs)](https://docs.indigodomo.com/2026.1/plugin-dev/)**
+- **[Scripting / IOM (official docs)](https://docs.indigodomo.com/2026.1/scripting/)**
 
 ## Using These References
 

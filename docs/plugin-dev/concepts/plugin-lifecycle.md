@@ -1,6 +1,6 @@
 # Plugin Lifecycle
 
-**Canonical reference**: `reference/canonical/plugin-dev/reference/plugin-py/general-methods.md` (+ `device-methods.md`) — or the [official docs](https://docs.indigodomo.com/2025.2/plugin-dev/reference/plugin-py/).
+**Canonical reference**: `reference/canonical/plugin-dev/reference/plugin-py/general-methods.md` (+ `device-methods.md`) — or the [official docs](https://docs.indigodomo.com/2026.1/plugin-dev/reference/plugin-py/).
 
 Understanding the plugin lifecycle is essential for proper plugin development, resource management, and avoiding memory leaks or zombie processes.
 
@@ -376,7 +376,7 @@ Override any of these to seed dialog fields with computed or live values **befor
 | `getMenuActionConfigUiValues`  | Menu item       | `(self, menu_id)`                               |
 | `getActionConfigUiValues`      | Action config   | `(self, plugin_props, type_id, dev_id)`         |
 
-All five exist in `plugin_base.py` on every supported Indigo version (2023.2, 2025.1, 2025.2). The Indigo SDK examples leave most of them off, which has historically made them easy to miss.
+All five exist in `plugin_base.py` on every supported Indigo version (2023.2, 2025.1, 2025.2, 2026.1). The Indigo SDK examples leave most of them off, which has historically made them easy to miss.
 
 **Static `defaultValue` vs. dynamic lists.** A `<Field defaultValue="X">` only seeds the field on first open — and dynamic lists (`<List class="self" method="..."/>`) do **not** auto-select their first item if no `defaultValue` matches. If you want a value computed at open-time (today's date, the latest sensor reading, the user's last choice), use the callback above for that dialog type.
 
@@ -685,6 +685,6 @@ Indigo handles plugin failures differently depending on where they occur:
 
 ## Official References
 
-- [plugin.py General Methods (lifecycle)](https://docs.indigodomo.com/2025.2/plugin-dev/reference/plugin-py/general-methods/) — or vendored `reference/canonical/plugin-dev/reference/plugin-py/general-methods.md`
-- [Device Methods (start/stop comm)](https://docs.indigodomo.com/2025.2/plugin-dev/reference/plugin-py/device-methods/)
-- [Scripting / IOM Reference](https://docs.indigodomo.com/2025.2/scripting/)
+- [plugin.py General Methods (lifecycle)](https://docs.indigodomo.com/2026.1/plugin-dev/reference/plugin-py/general-methods/) — or vendored `reference/canonical/plugin-dev/reference/plugin-py/general-methods.md`
+- [Device Methods (start/stop comm)](https://docs.indigodomo.com/2026.1/plugin-dev/reference/plugin-py/device-methods/)
+- [Scripting / IOM Reference](https://docs.indigodomo.com/2026.1/scripting/)

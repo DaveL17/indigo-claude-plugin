@@ -10,7 +10,7 @@ Usage:
     4. Implement your plugin logic in the appropriate methods
 
 Requirements:
-    - Indigo 2023.2+ (Python 3.10–3.13; 2025.2 recommended)
+    - Indigo 2023.2+ (Python 3.10–3.13; 2026.1 recommended)
     - ServerApiVersion 3.0 in Info.plist (declares minimum API; works on all 2023.2+)
 """
 

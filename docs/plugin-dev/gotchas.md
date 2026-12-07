@@ -163,7 +163,8 @@ Measured on 2025.2.
 - **Symptom**: a mistyped plugin id is reported as "installed but disabled".
 - **Cause**: `indigo.server.getPlugin(id)` always returns a plugin object. For an unknown id,
   `isInstalled()`, `isEnabled()` and `isRunning()` are all `False` and `pluginFolderPath` is `""`.
-- **Fix**: check `isInstalled()` first, then `isEnabled()`. `pluginFolderPath` gives the bundle
+- **Fix**: check `isInstalled()` first, then `isEnabled()` (both documented in
+  `reference/canonical/scripting/reference/plugin-info.md`). `pluginFolderPath` gives the bundle
   path for enabled and disabled plugins alike.
 - **Detect**: `try/except` around `getPlugin` (dead code), or `isEnabled()` used as the existence
   check.
@@ -179,7 +180,9 @@ executeAction(anything) on a disabled plugin   -> raises PluginDisabled
 ```
 
 - **Symptom**: a fire-and-forget call to an action that does not exist looks like success.
-- **Fix**: use `waitUntilDone=True` wherever the caller needs to know the action exists and ran.
+- **Fix**: use `waitUntilDone=True` (the default) wherever the caller needs to know the action
+  exists and ran. The reference (`reference/canonical/scripting/reference/plugin-info.md`) documents
+  the `None` return; the two exceptions are not documented.
 - **Detect**: `waitUntilDone=False` on a call whose failure would matter.
 
 An action declared with an empty `<ConfigUI/>` still receives the props sent to it, so hidden
@@ -198,7 +201,8 @@ Measured on 2025.2.
 - **Fix**: return only `None`, bools, numbers, strings, lists, and dicts whose keys use only a
   letter or `_` first, then letters, digits, `-`, `_` and `.` (so no spaces), and do not start with
   `xml`.
-  Put ids in values, never in keys. Check the shape at every return if the data is
+  Put ids in values, never in keys. The allowed types are listed in
+  `reference/canonical/plugin-dev/reference/xml/actions.md`; the rule for keys is not. Check the shape at every return if the data is
   built dynamically.
 - **Detect**: an action callback that returns a dict keyed by ids, or by any runtime string.
 
@@ -261,7 +265,8 @@ Measured on 2025.2.
 - **Symptom**: the plugin fails in `__init__` with
   `ValueError: required XML attribute 'id' is missing or empty in <MenuItem> of file MenuItems.xml`.
 - **Cause**: an empty element renders as a separator, but the `id` attribute is still required.
-  The reference documents neither.
+  The reference documents this for `<Action>` (`reference/canonical/plugin-dev/reference/xml/actions.md`)
+  and not for `<MenuItem>`.
 - **Fix**: `<MenuItem id="sep1"/>` in `MenuItems.xml`; `<Action id="sep1" uiPath="…"/>` in
   `Actions.xml`. Some plugins also add `type="separator"`.
 - **Detect**: a self-closing `<MenuItem/>` or `<Action/>` with no `id`.
@@ -316,8 +321,10 @@ Measured on 2025.2.
 - **Symptom**: `No module named X` on startup, and the event log has no
   `Processing requirements for plugin` line, or it says `previously processed, continuing startup`.
 - **Cause**: Indigo skips the install when the success marker exists in `Contents/Packages/`. The
-  filename is version-keyed: `3.13-pip-install-log-success.txt` on 2025.2 and later, and
-  `pip-install-log-success.txt` on 2025.1 and older. A failed run leaves the matching
+  filename carries the Python version: `3.13-pip-install-log-success.txt` on 2025.2 and 2026.1,
+  and plain `pip-install-log-success.txt` on 2025.1 and older. (The release notes in
+  `reference/canonical/user/release-notes.md` are right about this; the packages guide still shows
+  the old name.) A failed run leaves the matching
   `-error.txt` file beside it, which holds pip's output. A marker shipped in the bundle by accident
   means the install never runs for anyone. Some plugins have also been seen to skip the step with
   no log line at all, cause unknown.

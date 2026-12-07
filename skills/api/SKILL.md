@@ -65,6 +65,10 @@ Commands use `message` + `objectId` (+ optional `parameters`) — **not** `name`
 
 ## WebSocket Quick Reference
 
+> This quick reference covers the **v2** typed feeds, which are unchanged and still supported in
+> Indigo 2026.1. For a **new** client, read `reference/canonical/api/websocket-v3.md` first: v3 is one
+> connection for every object type and is the feed Indigo recommends writing against.
+
 Connect to a **specific feed**, not a bare `/v2/api/ws`. Seven feeds:
 `device-feed`, `variable-feed`, `action-feed`, `schedule-feed`, `trigger-feed`, `page-feed`, `log-feed`.
 
@@ -72,7 +76,7 @@ Connect to a **specific feed**, not a bare `/v2/api/ws`. Seven feeds:
 ws[s]://<host>:<port>/v2/api/ws/device-feed?api-key=<key>
 ```
 
-- **Get current state**: send a `refresh` message (there is no "subscribe"):
+- **Get current state** (v2 feeds): send a `refresh` message (v2 has no "subscribe"; v3 does):
   ```json
   {"id": "req-1", "message": "refresh", "objectType": "indigo.Device", "objectId": 123456789}
   ```
