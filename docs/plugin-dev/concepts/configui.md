@@ -42,11 +42,11 @@ The `<Description>` of a checkbox is the text to the right of the box. It stays 
 long one stretches the whole dialog. A hard return inside it does not help: the dialog gets
 narrower, but the text still does not wrap onto the lines below.
 
-Verified live on Indigo 2026.1 (2026-12-07, the Indigo MCP Lite plugin config dialog). A
-270-character description was shown as one long string. Splitting it into five lines with hard
-returns, continuation lines flush with the left edge, made the dialog narrower and the text still
-did not wrap. The short description with a label field below it was then checked in the same
-dialog and wrapped.
+Seen on Indigo 2026.1 (2026-12-07, the Indigo MCP Lite plugin config dialog). A forum user
+reported two checkbox descriptions, of about 270 and 170 characters, as over-long strings.
+Splitting them into five and three lines with hard returns, continuation lines flush with the
+left edge, made the dialog smaller, but the plugin's author saw that the text still did not
+wrap. The layout below was then confirmed as working in the same dialog.
 
 The fix is a short description, with the detail in a `type="label"` field directly below. Label
 fields wrap, and `alignWithControl="true"` lines the text up with the checkbox instead of the
