@@ -254,7 +254,7 @@ import paho.mqtt.client as mqtt
 
 **Important:**
 - Do NOT commit `Contents/Packages/` to git — add it to `.gitignore`
-- Do NOT manually bundle packages with `pip install -t` — architecture and Python version mismatches will cause `dlopen` errors (e.g. arm64 `.so` on an x86_64 server, or cpython-311 files on Python 3.10)
+- Do NOT manually bundle packages that contain compiled code with `pip install -t` from another machine — architecture and Python version mismatches will cause `dlopen` errors (e.g. arm64 `.so` on an x86_64 server, or cpython-311 files on Python 3.10). Pure-Python packages can be bundled when there is a reason to; see `troubleshooting/common-issues.md`
 - Do NOT use `sys.path.insert()` hacks — Indigo handles the path automatically
 
 ```python

@@ -196,7 +196,10 @@ for the full diagnosis. Quick checklist:
 **Solution**: Call after changing Devices.xml:
 ```python
 def deviceStartComm(self, dev):
-    dev.stateListOrDisplayStateIdChanged()  # Refresh states
+    try:
+        dev.stateListOrDisplayStateIdChanged()  # Refresh states, before the first write
+    except Exception:
+        self.logger.exception(f"Could not refresh the state list for {dev.name}")
 ```
 
 ## Threading Issues
@@ -334,26 +337,36 @@ dlopen(.../zeroconf/_cache.cpython-311-darwin.so):
 
 **Solution**:
 1. Remove the manually bundled packages from `Contents/Packages/`
-2. Delete `pip-install-log-success.txt`
+2. Delete the success marker (see the filename table above)
 3. Use `requirements.txt` instead — Indigo will install with the correct architecture and Python version
 4. Add `Contents/Packages/` to `.gitignore` to prevent committing compiled files
 
-### Don't Bundle Packages Manually
+If the install does not run at all (no `Processing requirements for plugin` line in the event
+log), see the `requirements.txt` entry in [`../gotchas.md`](../gotchas.md#requirementstxt-is-processed-once-and-can-be-skipped-without-a-message).
 
-```python
-# WRONG - sys.path hack with manually bundled packages
-import sys
-sys.path.insert(0, './Contents/Packages')
-import requests
+### Bundling packages by hand: when it is right, and when it breaks
 
-# RIGHT - Just import. Indigo handles everything via requirements.txt
-import requests
-```
+`requirements.txt` is the default. Bundling a package into `Contents/Packages/` yourself
+(`pip3 install -t`, documented in `reference/canonical/scripting/guides/python-packages.md`) is a
+deliberate exception, and it depends on what the package contains.
 
-**Why manual bundling fails:**
-- `.so` files compiled on arm64 (Apple Silicon) won't work on x86_64 (Intel) servers
-- Files built for Python 3.11 won't load on Python 3.10
-- `__file__` is not defined in Indigo's plugin environment, breaking `os.path.dirname(__file__)` patterns
+| Package | Bundle by hand? |
+|---|---|
+| Pure Python, no compiled parts, in all of its dependencies | Safe. It loads on any architecture and Python version the code supports. |
+| Has compiled parts (`.so` files), itself or in a dependency | Only if built on the Indigo server itself, with that server's Indigo Python. A build from another Mac fails with `dlopen` errors. |
+
+Reasons to bundle a pure-Python package: the pip install would pull in a dependency that has to
+be compiled on the user's machine and may fail there, or the plugin must work with no network at
+install time. Say why in the repo, and pin the bundled version.
+
+Rules either way:
+
+- Do not use `sys.path.insert()` to reach `Contents/Packages/`. Indigo puts it on the path; just
+  `import`.
+- Do not mix the two for the same package. If a hand-bundled copy is present, Indigo may load it
+  in preference to the one `requirements.txt` installs.
+- Do not build paths with `__file__`. It is not defined in Indigo's plugin environment; use
+  `self.pluginFolderPath`.
 
 ## Upgrading to Indigo 2025.2 / Python 3.13
 

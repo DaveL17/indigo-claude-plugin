@@ -22,6 +22,12 @@ single canonical page (each is small and topic-scoped) over broad loads. When un
 start from `reference/canonical/INDEX.md` — the routing manifest for every canonical page. All
 paths below are relative to `${CLAUDE_PLUGIN_ROOT}` (this plugin), not the user's project.
 
+### Route by task
+
+For building, fixing a bug, adding tests, reviewing or deploying, start from
+`docs/plugin-dev/tasks.md`. It names what to read and the steps for each. The tables below are
+for lookups by topic.
+
 ### Before editing any plugin file
 
 Read `docs/plugin-dev/before-you-edit.md` first, for every change including one-line fixes. It is
@@ -37,7 +43,8 @@ one short page; each line links to the full entry in `docs/plugin-dev/gotchas.md
 | `docs/plugin-dev/concepts/plugin-lifecycle.md` | Lifecycle narrative + `super()` rules |
 | `docs/plugin-dev/concepts/{devices,actions,events,plugin-preferences,configui}.md` | **Field notes** — undocumented gotchas (state-ID naming, live-list cache trap, `uiPath` crash, cross-plugin actions, custom-event traps, `_`-prefix rule, `getDependencies` traps, ConfigUI layout) |
 | `docs/plugin-dev/patterns/api-patterns.md` | State updates, `replaceOnServer` patterns |
-| `docs/plugin-dev/patterns/testing.md` | pytest mocks (Pattern A) + TestingBase (Pattern B) |
+| `docs/plugin-dev/tasks.md` | **Route by task** — build, fix a bug, add tests, review, deploy and verify |
+| `docs/plugin-dev/patterns/testing.md` | pytest mocks (Pattern A), strict fakes, failure-path tests, TestingBase (Pattern B) |
 | `docs/plugin-dev/patterns/open-source-contributing.md` | Contributing to IndigoDomotics open source |
 | `docs/plugin-dev/troubleshooting/common-issues.md` | Workspace-specific troubleshooting |
 | `docs/plugin-dev/examples/sdk-examples-guide.md` | Catalog of the 16 SDK examples |
@@ -89,7 +96,8 @@ Indigo Object Model (scripting) — `reference/canonical/scripting/`:
 
 | User asks about | Read |
 |-----------------|------|
-| Any edit to an existing plugin, any bug fix | `docs/plugin-dev/before-you-edit.md`, then the `gotchas.md` entry for the area touched |
+| Any edit to an existing plugin, any bug fix | `docs/plugin-dev/before-you-edit.md`, then `docs/plugin-dev/tasks.md` → "Fix a bug" |
+| Reviewing a plugin change | `docs/plugin-dev/tasks.md` → "Review a change" |
 | "Create a plugin" / getting started | `docs/plugin-dev/quick-start.md`, then `snippets/plugin-base-template.py` |
 | Plugin lifecycle / `super()` footguns | `docs/plugin-dev/concepts/plugin-lifecycle.md` + `reference/canonical/plugin-dev/reference/plugin-py/device-methods.md` |
 | Device design, Devices.xml, `subType` | `reference/canonical/plugin-dev/reference/xml/devices.md` |
@@ -132,7 +140,7 @@ Read `docs/plugin-dev/examples/sdk-examples-guide.md` first, then load a specifi
 - `secure="true"` only masks a field in the UI; it is **not** stored securely — never use it for secrets.
 - Use `self.sleep()` NOT `time.sleep()` in concurrent threads; handle `self.StopThread`.
 - Log via `self.logger.debug/info/warning/error/exception()`; never log secrets.
-- Bundle deps via `requirements.txt` (preferred) — see canonical `scripting/guides/python-packages.md` for manual `-t` bundling and venv-symlink alternatives.
+- Bundle deps via `requirements.txt` (preferred). Hand-bundling is for pure-Python packages with a stated reason — see `docs/plugin-dev/troubleshooting/common-issues.md` and canonical `scripting/guides/python-packages.md`.
 
 ## External Resources
 

@@ -277,8 +277,17 @@ class Plugin(indigo.PluginBase):
         for dev_id in self.devices_dict:
             try:
                 dev = indigo.devices[dev_id]
+            except KeyError:
+                # The device no longer exists.
+                self.logger.debug(f"Device {dev_id} is gone, skipping")
+                continue
+            except Exception:
+                # The lookup itself failed (busy or disconnected server).
+                self.logger.exception(f"Could not look up device {dev_id}, update skipped")
+                continue
+            try:
                 self._update_device(dev)
-            except Exception as exc:
+            except Exception:
                 self.logger.exception(f"Error updating device {dev_id}")
 
     def _update_device(self, dev):
