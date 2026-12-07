@@ -91,14 +91,14 @@ Pages using external images commonly start with a small anchor element followed 
 
 iPhone-sized page displaying an auto-refreshing timetable image. The element fills the entire page.
 
-Source: verified working Walton-Waterloo .textClipping export.
+Source: verified working Train Timetable .textClipping export.
 
 ```xml
 <ControlPageList type="vector">
 <ControlPage type="dict">
 	<Category type="integer">0</Category>
 	<ID type="integer">1624687364</ID>
-	<Name type="string">Walton-Waterloo</Name>
+	<Name type="string">Train Timetable</Name>
 	<ObjVers type="integer">5</ObjVers>
 	<Size type="string">414 844</Size>
 	<PageElemList type="vector">

@@ -107,7 +107,7 @@ the inline examples in the 4 rewritten routing files (Tier-1 items 1-3, 7, 10) +
 - **P3 — Prune + thin** the DELETE / REWRITE-THIN doc sets; reframe the migration guide; version sweep.
 - **P4 — (optional)** CI: scheduled `refresh_canonical.py --check` → open an issue/PR on drift.
 
-## Open choices for Simon
+## Open choices
 - A. concepts/ narrative docs: **thin-and-keep** (pedagogical on-ramp) vs **delete** (lean, pure routing)?
   Default proposed: thin-and-keep lifecycle + quick-start; delete the rest.
 - B. Pin to `2025.2` explicitly, or make the tool track "latest published"? Default: pin, bump on Indigo release.
