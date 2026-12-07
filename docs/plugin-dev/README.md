@@ -14,6 +14,8 @@ pinned to Indigo 2025.2). The files here are workspace **on-ramps and patterns**
 
 | Need | Go to |
 |------|-------|
+| Before any edit to a plugin | `before-you-edit.md` |
+| Traps that passed tests and review | `gotchas.md` |
 | Getting started / scaffolding | `quick-start.md` |
 | Lifecycle, `super()` footguns | `concepts/plugin-lifecycle.md` |
 | State updates, `replaceOnServer` patterns | `patterns/api-patterns.md` |
