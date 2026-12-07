@@ -28,7 +28,7 @@ Skills activate automatically when working on relevant files:
   /plugin marketplace add simons-plugins/indigo-claude-plugin                           
                                                                                                                                                                                                    
   # 2. Install the plugin                                                               
-  /plugin install indigo@simons-plugins/indigo-claude-plugin                                                                                                                                       
+  /plugin install indigo@indigo-claude-plugin                                                                                                                                       
                                                                                         
   # 3. Reload to activate    
   /reload-plugins    
