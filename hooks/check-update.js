@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SessionStart hook: check if a newer version exists and notify via systemMessage.
-// No update logic — users run: /plugin update indigo
+// No update logic — users update from the /plugin panel or with `claude plugin update`.
 
 const fs = require('fs');
 const path = require('path');
@@ -31,7 +31,7 @@ function readCache() {
 function outputResult(installed, latest) {
   const output = {};
   if (latest && latest !== installed && latest !== 'unknown') {
-    output.systemMessage = `Indigo plugin update available: ${installed} → ${latest}. Run \`/plugin update indigo\` to install.`;
+    output.systemMessage = `Indigo plugin update available: ${installed} → ${latest}. To install: open \`/plugin\`, choose the Installed tab, select indigo and pick Update now; or run \`claude plugin update indigo@indigo-claude-plugin\` in a shell. Then run \`/reload-plugins\`.`;
   }
   console.log(JSON.stringify(output));
 }
