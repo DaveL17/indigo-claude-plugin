@@ -18,6 +18,7 @@ import argparse
 import ast
 import fnmatch
 import json
+import os
 import plistlib
 import re
 import subprocess
@@ -35,7 +36,8 @@ LIFECYCLE = "docs/plugin-dev/concepts/plugin-lifecycle.md"
 # Anchors are GitHub slugs of the headings in the linked page; a test checks them.
 RULES = {
     "IND000": ("error", f"{BEFORE}", "file could not be parsed"),
-    "IND001": ("error", f"{GOTCHAS}#__file__-is-not-defined", "__file__ is not defined under Indigo"),
+    "IND001": ("error", f"{GOTCHAS}#__file__-is-not-defined",
+               "__file__ used: error in plugin.py, warning in other Server Plugin modules"),
     "IND002": ("error", f"{LIFECYCLE}#runconcurrentthread-optional", "time.sleep in runConcurrentThread"),
     "IND003": ("error", f"{GOTCHAS}#updatestateonserver-pass-everything-after-value-by-keyword",
                "updateStateOnServer with more than 2 positional arguments"),
@@ -61,6 +63,7 @@ XML_FILES = ("Actions.xml", "MenuItems.xml", "Devices.xml", "Events.xml", "Plugi
 # gotchas.md. A trailing ".suffix" (speedIndex.ui, status.online) is stripped first.
 BUILTIN_STATES = {
     "onOffState", "brightnessLevel", "sensorValue", "batteryLevel",
+    "redLevel", "greenLevel", "blueLevel", "whiteLevel", "whiteLevel2", "whiteTemperature",
     "speedIndex", "speedLevel", "activeZone",
     "curEnergyLevel", "accumEnergyTotal", "accumEnergyTimeDelta",
     "hvacCoolerIsOn", "hvacDehumidifierIsOn", "hvacFanIsOn", "hvacFanMode",
@@ -153,13 +156,19 @@ def walk_scoped(tree: ast.AST):
     while stack:
         node, funcs = stack.pop()
         yield node, funcs
-        inner = funcs + (node,) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) else funcs
+        inner = funcs + (node,) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)) else funcs
         for child in ast.iter_child_nodes(node):
             stack.append((child, inner))
 
 
+def blank_xml_comments(text: str) -> str:
+    """Replace <!-- ... --> with spaces, keeping newlines, so offsets and line numbers stay valid."""
+    return re.sub(r"<!--.*?-->", lambda m: re.sub(r"[^\n]", " ", m.group()), text, flags=re.S)
+
+
 def find_line(text: str, pattern: str, nth: int = 0) -> int:
-    """1-based line of the nth regex match in text; 1 when there is none."""
+    """1-based line of the nth regex match in text (XML comments ignored); 1 when there is none."""
+    text = blank_xml_comments(text)
     for i, m in enumerate(re.finditer(pattern, text)):
         if i == nth:
             return text.count("\n", 0, m.start()) + 1
@@ -183,13 +192,32 @@ def find_plugin_class(ctx: BundleContext):
     return None, None
 
 
+def require_plugin_class(ctx: BundleContext, rule: str):
+    """(Module, ClassDef) or None; records a skip saying why the rule could not run."""
+    mod, cls = find_plugin_class(ctx)
+    if cls is None:
+        if mod is not None and mod.tree is None:
+            ctx.skip(f"{rule} (plugin.py could not be parsed)")
+        else:
+            ctx.skip(f"{rule} (no `class Plugin` found in plugin.py)")
+        return None
+    return mod, cls
+
+
 # --------------------------------------------------------------------------- Python rules
 
 def rule_ind001_file_name(ctx: BundleContext, mod: Module) -> None:
+    is_plugin_py = mod.path == ctx.server_dir / "plugin.py"
     for node in ast.walk(mod.tree):
         if isinstance(node, ast.Name) and node.id == "__file__":
-            ctx.add("IND001", mod.path, node.lineno,
-                    "`__file__` is not defined under Indigo; build paths from self.pluginFolderPath")
+            if is_plugin_py:
+                ctx.add("IND001", mod.path, node.lineno,
+                        "`__file__` is not defined under Indigo; build paths from self.pluginFolderPath")
+            else:
+                ctx.add("IND001", mod.path, node.lineno,
+                        "`__file__` is missing under Indigo, but that has been measured for plugin code "
+                        "(plugin.py), not for imported modules; check it on a server, or build paths "
+                        "from self.pluginFolderPath", severity="warning")
 
 
 def _time_aliases(tree: ast.AST):
@@ -212,8 +240,9 @@ def rule_ind002_time_sleep(ctx: BundleContext, mod: Module) -> None:
     if not modules and not sleeps:
         return
     for node, funcs in walk_scoped(mod.tree):
-        if not isinstance(node, ast.Call) or not any(f.name == "runConcurrentThread" for f in funcs):
-            continue
+        if not isinstance(node, ast.Call) or not funcs or \
+                getattr(funcs[-1], "name", None) != "runConcurrentThread":
+            continue  # only the innermost enclosing function counts (not a nested def or lambda)
         fn = node.func
         hit = (isinstance(fn, ast.Attribute) and fn.attr == "sleep"
                and isinstance(fn.value, ast.Name) and fn.value.id in modules)
@@ -288,9 +317,13 @@ def rule_ind004_dict_methods(ctx: BundleContext, mod: Module) -> None:
 
 
 def rule_ind008_super_calls(ctx: BundleContext) -> None:
-    mod, cls = find_plugin_class(ctx)
-    if cls is None:
+    found = require_plugin_class(ctx, "IND008")
+    if found is None:
         return
+    mod, cls = found
+    base_methods, bases_complete = ClassResolver(ctx.modules).base_methods(mod, cls)
+    if ctx.parse_failures():
+        bases_complete = False
     base_names = {dotted(b) for b in cls.bases} - {None}
     methods = {n.name: n for n in cls.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
 
@@ -306,6 +339,8 @@ def rule_ind008_super_calls(ctx: BundleContext) -> None:
         if name in methods:
             for c in calls_in(methods[name]):
                 if c.func.attr in ("startup", "shutdown") and is_base_expr(c.func.value):
+                    if c.func.attr in base_methods or not bases_complete:
+                        continue  # an in-bundle base defines it, or a base is unresolvable
                     ctx.add("IND008", mod.path, c.lineno,
                             f"do not call the base {c.func.attr}() from Plugin.{name}(); "
                             "the base class has no such method")
@@ -417,6 +452,16 @@ class ClassResolver:
             complete = complete and b_complete
         return names, complete
 
+    def base_methods(self, mod: Module, cls: ast.ClassDef):
+        """(method names, complete) for the bases of cls only, not cls itself."""
+        names, complete = set(), True
+        seen = {(str(mod.path), cls.name)}
+        for base in cls.bases:
+            b_names, b_complete = self._base(mod, base, seen)
+            names |= b_names
+            complete = complete and b_complete
+        return names, complete
+
     def _base(self, mod: Module, base: ast.AST, seen: set):
         name = dotted(base)
         if name is None:
@@ -450,13 +495,10 @@ class ClassResolver:
 
 
 def rule_ind005_xml_callbacks(ctx: BundleContext) -> None:
-    mod, cls = find_plugin_class(ctx)
-    if cls is None:
-        if mod is not None and mod.tree is None:
-            ctx.skip("IND005 (plugin.py could not be parsed)")
-        else:
-            ctx.skip("IND005 (no `class Plugin` found in plugin.py)")
+    found = require_plugin_class(ctx, "IND005")
+    if found is None:
         return
+    mod, cls = found
     names, complete = ClassResolver(ctx.modules).methods(mod, cls)
     if ctx.parse_failures():
         complete = False  # a base or mixin may live in a file we could not read
@@ -517,7 +559,8 @@ def rule_ind006_undeclared_states(ctx: BundleContext) -> None:
     for m in parsed:
         for node in ast.walk(m.tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "getDeviceStateList":
-                return  # states are dynamic; nothing can be checked
+                ctx.skip("IND006 (getDeviceStateList defines states dynamically)")
+                return
     entry = ctx.xml.get("Devices.xml")
     declared = set()
     if entry is not None:
@@ -556,17 +599,20 @@ def rule_ind007_state_refresh(ctx: BundleContext) -> None:
     if git is None:
         ctx.skip(f"IND007 ({reason})")  # IND010 already warned about the shared git problem
         return
-    rel = f"{git['prefix']}Contents/Server Plugin/Devices.xml"
-    if _git(["cat-file", "-e", f"{ctx.base_ref}:{rel}"], ctx.bundle).returncode != 0:
-        return  # no Devices.xml at the ref: new bundle or first device definition
-    shown = _git(["show", f"{ctx.base_ref}:{rel}"], ctx.bundle, text=False)
-    try:
-        old_root = ET.fromstring(shown.stdout)
-    except ET.ParseError:
-        reason = f"Devices.xml at {ctx.base_ref} could not be parsed"
+    def skipped(reason: str) -> None:
         ctx.add("IND007", path, 1, f"check skipped: {reason}", severity="warning")
         ctx.skip(f"IND007 ({reason})")
-        return
+
+    try:
+        shown = git_show_at_base(ctx, git, "Contents/Server Plugin/Devices.xml")
+    except GitError as exc:
+        return skipped(str(exc))
+    if shown is None:
+        return  # no Devices.xml at the base: new bundle or first device definition
+    try:
+        old_root = ET.fromstring(shown)
+    except ET.ParseError:
+        return skipped(f"Devices.xml at {ctx.base_ref} could not be parsed")
     if any("stateListOrDisplayStateIdChanged" in m.text for m in ctx.modules):
         return
     old, new = _device_states(old_root), _device_states(root)
@@ -600,8 +646,8 @@ def rule_ind009_menuitem_id(ctx: BundleContext) -> None:
 
 
 def rule_ind011_pip_markers(ctx: BundleContext) -> None:
-    for path in sorted(ctx.bundle.rglob("*")):
-        if path.is_file() and ".git" not in path.parts and any(
+    for path in sorted(iter_files(ctx.bundle, ctx)):
+        if ".git" not in path.parts and any(
                 fnmatch.fnmatch(path.name, p) for p in ("*pip-install-log-success.txt",
                                                         "*pip-install-log-error.txt")):
             ctx.add("IND011", path, 1,
@@ -611,37 +657,62 @@ def rule_ind011_pip_markers(ctx: BundleContext) -> None:
 
 # --------------------------------------------------------------------------- IND010 (git)
 
-def _git(args: list, cwd: Path, text: bool = True):
-    return subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=text, timeout=60)
+class GitError(Exception):
+    """A git call timed out, could not run, or failed unexpectedly."""
+
+
+def _git(args: list, cwd: Path, text: bool = True, strict: bool = False):
+    """Run git. Timeouts and missing git raise GitError; a non-zero exit does too when strict."""
+    try:
+        result = subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=text, timeout=60)
+    except subprocess.TimeoutExpired:
+        raise GitError(f"git {args[0]} timed out")
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise GitError(f"git is unavailable ({exc.__class__.__name__})")
+    if strict and result.returncode != 0:
+        raise GitError(f"git {args[0]} failed with exit code {result.returncode}")
+    return result
 
 
 def _nul_list(result) -> list:
     return [p for p in result.stdout.split("\0") if p]
 
 
+def git_show_at_base(ctx: BundleContext, git: dict, rel: str):
+    """Bytes of bundle-relative file `rel` at the comparison commit, or None if absent there."""
+    path = f"{git['prefix']}{rel}"
+    listed = _git(["ls-tree", "--full-tree", "-z", "--name-only", git["base"], "--", path], ctx.bundle, strict=True)
+    if not listed.stdout.strip("\0"):
+        return None
+    return _git(["show", f"{git['base']}:{path}"], ctx.bundle, text=False, strict=True).stdout
+
+
 def git_base_info(ctx: BundleContext):
     """Shared by IND007 and IND010. Returns (info, None) or (None, reason it cannot run).
 
     info = {"prefix": bundle path relative to the repo root with trailing slash,
-            "changed": files under the bundle that differ from the ref (gitignored files excluded)}
+            "base": commit compared against: merge-base of the ref and HEAD, else the ref itself,
+            "changed": files under the bundle that differ from it (gitignored files excluded)}
     """
     if hasattr(ctx, "_git_info"):
         return ctx._git_info
     ref = ctx.base_ref
-    result = (None, "no --base given")
     try:
         if _git(["rev-parse", "--show-toplevel"], ctx.bundle).returncode != 0:
             result = (None, "bundle is not inside a git work tree")
         elif _git(["rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"], ctx.bundle).returncode != 0:
             result = (None, f"git ref '{ref}' does not exist")
         else:
-            changed = _nul_list(_git(["diff", "--name-only", "-z", "--relative", ref, "--", "."], ctx.bundle))
+            mb = _git(["merge-base", ref, "HEAD"], ctx.bundle)
+            base = mb.stdout.strip() if mb.returncode == 0 and mb.stdout.strip() else ref
+            changed = _nul_list(_git(["diff", "--name-only", "-z", "--relative", base, "--", "."],
+                                     ctx.bundle, strict=True))
             changed += _nul_list(_git(["ls-files", "-z", "--others", "--exclude-standard", "--", "."],
-                                      ctx.bundle))
-            prefix = _git(["rev-parse", "--show-prefix"], ctx.bundle).stdout.strip()
-            result = ({"prefix": prefix, "changed": changed}, None)
-    except (OSError, subprocess.SubprocessError) as exc:
-        result = (None, f"git is unavailable ({exc.__class__.__name__})")
+                                      ctx.bundle, strict=True))
+            prefix = _git(["rev-parse", "--show-prefix"], ctx.bundle, strict=True).stdout.strip()
+            result = ({"prefix": prefix, "base": base, "changed": changed}, None)
+    except GitError as exc:
+        result = (None, str(exc))
     ctx._git_info = result
     return result
 
@@ -668,11 +739,14 @@ def rule_ind010_version_bump(ctx: BundleContext) -> None:
         current = plistlib.loads(plist_path.read_bytes()).get("PluginVersion")
     except Exception as exc:  # plistlib raises several unrelated types
         return skipped(f"Info.plist unreadable: {exc.__class__.__name__}")
-    old = _git(["show", f"{ref}:{git['prefix']}Contents/Info.plist"], ctx.bundle, text=False)
-    if old.returncode != 0:
-        return  # bundle did not exist at the base ref: new plugin, nothing to bump
     try:
-        previous = plistlib.loads(old.stdout).get("PluginVersion")
+        old = git_show_at_base(ctx, git, "Contents/Info.plist")
+    except GitError as exc:
+        return skipped(str(exc))
+    if old is None:
+        return  # bundle did not exist at the base: new plugin, nothing to bump
+    try:
+        previous = plistlib.loads(old).get("PluginVersion")
     except Exception as exc:
         return skipped(f"Info.plist at {ref} unreadable: {exc.__class__.__name__}")
     if current is None or previous is None:
@@ -694,29 +768,65 @@ def is_bundle_name(path: Path) -> bool:
     return path.suffix.lower() == ".indigoplugin"
 
 
+def walk_dirs(root: Path, unreadable: list):
+    """Yield (dirpath, dirnames, filenames) like os.walk, recording unreadable directories."""
+    def onerror(exc):
+        unreadable.append(str(getattr(exc, "filename", None) or root))
+    yield from os.walk(root, onerror=onerror)
+
+
+def discover(paths: list):
+    """Return (bundles, unmatched paths, unreadable directories)."""
+    bundles, unmatched, unreadable = [], [], []
+    for raw in paths:
+        found = []
+        p = Path(raw) if raw else None
+        if p is not None and p.is_dir() and is_bundle_name(p):
+            found.append(p)
+        elif p is not None and p.is_dir():
+            for dirpath, dirnames, _files in walk_dirs(p, unreadable):
+                dirnames.sort()
+                for d in list(dirnames):
+                    if is_bundle_name(Path(d)):
+                        found.append(Path(dirpath) / d)
+                        dirnames.remove(d)  # do not search inside a bundle
+        if not found:
+            unmatched.append(raw)
+        for b in found:
+            if b not in bundles:
+                bundles.append(b)
+    return bundles, unmatched, unreadable
+
+
 def find_bundles(paths: list) -> list:
-    bundles = []
-    for p in paths:
-        p = Path(p)
-        if p.is_dir() and is_bundle_name(p):
-            bundles.append(p)
-        elif p.is_dir():
-            bundles.extend(sorted(b for b in p.rglob("*") if b.is_dir() and is_bundle_name(b)))
-    unique = []
-    for b in bundles:
-        if b not in unique:
-            unique.append(b)
-    return unique
+    return discover(paths)[0]
+
+
+def iter_files(root: Path, ctx: BundleContext):
+    """All files under root; an unreadable directory is recorded as a skip, not an abort."""
+    unreadable: list = []
+    files = []
+    for dirpath, _dirs, names in walk_dirs(root, unreadable):
+        files.extend(Path(dirpath) / n for n in names)
+    for d in unreadable:
+        ctx.skip(f"unreadable directory {d}")
+    return files
 
 
 def load_bundle(bundle: Path, base_ref: str | None) -> BundleContext:
     ctx = BundleContext(bundle, bundle / "Contents" / "Server Plugin", base_ref=base_ref)
     py_rules = "IND001-IND004, IND008"
     if ctx.server_dir.is_dir():
-        for path in sorted(ctx.server_dir.rglob("*.py")):
-            if "__pycache__" in path.parts:
+        for path in sorted(iter_files(ctx.server_dir, ctx)):
+            if path.suffix != ".py" or "__pycache__" in path.parts:
                 continue
-            text = read_text(path)
+            try:
+                text = read_text(path)
+            except OSError as exc:
+                ctx.add("IND000", path, 1, f"Python file could not be read: {exc.__class__.__name__}")
+                ctx.skip(f"IND001-IND004, IND008 for {path.name}")
+                ctx.modules.append(Module(path, "", None))
+                continue
             try:
                 with warnings.catch_warnings():
                     # The plugin's own SyntaxWarnings are not lint findings.
@@ -791,7 +901,12 @@ Suppress a finding on its own line with a trailing comment naming the rule(s):
 Several rules: ignore[IND003,IND004]. Only the named rules are suppressed.
 
 Exit codes: 0 no errors, 1 any error (or any warning with --strict), 2 usage or
-internal problem (including: no bundle found).
+internal problem, including any path argument that yields no bundle (the other
+paths are still linted and reported first).
+
+IND001 is an error in plugin.py and a warning in other Server Plugin modules: the
+missing __file__ has been measured for plugin code, not for imported modules.
+IND007 and IND010 compare against the merge-base of --base and HEAD.
 """
 
 
@@ -801,7 +916,9 @@ def build_parser() -> argparse.ArgumentParser:
         description="Lint Indigo plugin bundles without importing or running them.", epilog=EPILOG)
     p.add_argument("paths", nargs="+", metavar="path",
                    help=".indigoPlugin bundle, or a directory searched recursively for bundles")
-    p.add_argument("--json", action="store_true", help="print findings as a JSON list")
+    p.add_argument("--json", action="store_true",
+                   help='print one JSON object: {"findings": [{rule, severity, file, line, message, doc}], '
+                        '"skipped": [...], "summary": {"errors", "warnings", "bundles"}}')
     p.add_argument("--strict", action="store_true", help="exit 1 on warnings too")
     p.add_argument("--base", metavar="git-ref",
                    help="git ref to compare with; IND007 and IND010 need --base and do not run without it")
@@ -810,29 +927,36 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list | None = None) -> int:
     args = build_parser().parse_args(argv)
-    bundles = find_bundles(args.paths)
+    bundles, unmatched, unreadable = discover(args.paths)
     if not bundles:
-        print("error: no .indigoPlugin bundle found under: " + ", ".join(args.paths), file=sys.stderr)
+        shown = ", ".join(repr(p) for p in unmatched)
+        print(f"error: no .indigoPlugin bundle found for: {shown}", file=sys.stderr)
         return 2
-    findings, skipped = [], []
+    findings = []
+    skipped = [f"unreadable directory {d} (not searched for bundles)" for d in unreadable]
     for bundle in bundles:
         ctx = lint_bundle(bundle, args.base)
         findings.extend(ctx.findings)
         skipped.extend(f"{bundle.name}: {s}" for s in ctx.skipped)
     findings.sort(key=lambda f: (f.file, f.line, f.rule))
     errors = sum(f.severity == "error" for f in findings)
-    warnings = sum(f.severity == "warning" for f in findings)
-    summary = f"{errors} error(s), {warnings} warning(s) in {len(bundles)} bundle(s)"
+    warns = sum(f.severity == "warning" for f in findings)
+    summary = f"{errors} error(s), {warns} warning(s) in {len(bundles)} bundle(s)"
     if skipped:
         summary += "; checks skipped: " + "; ".join(skipped)
     if args.json:
-        print(json.dumps([f.as_dict() for f in findings], indent=2))
-        print(summary, file=sys.stderr)
+        print(json.dumps({"findings": [f.as_dict() for f in findings], "skipped": skipped,
+                          "summary": {"errors": errors, "warnings": warns, "bundles": len(bundles)}},
+                         indent=2))
     else:
         for f in findings:
             print(f.as_text())
         print(summary)
-    return 1 if errors or (args.strict and warnings) else 0
+    if unmatched:
+        shown = ", ".join(repr(p) for p in unmatched)
+        print(f"error: no .indigoPlugin bundle found for: {shown}", file=sys.stderr)
+        return 2
+    return 1 if errors or (args.strict and warns) else 0
 
 
 if __name__ == "__main__":

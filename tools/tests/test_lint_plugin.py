@@ -2,12 +2,14 @@
 import contextlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools"))
@@ -95,10 +97,25 @@ class RuleTests(unittest.TestCase):
         self.check(bad, good, "IND002")
 
     def test_ind002_from_import_and_alias(self):
-        bad = plugin_with("    def runConcurrentThread(self):\n        sleep(1)\n", "import indigo\nfrom time import sleep\n")
-        self.assertIn("IND002", rules(lint(make_bundle(self.tmp, bad))))
+        cases = [
+            ("import indigo\nfrom time import sleep\n", "sleep(1)"),
+            ("import indigo\nimport time as t\n", "t.sleep(1)"),
+            ("import indigo\nfrom time import sleep as s\n", "s(1)"),
+        ]
+        for i, (imports, call) in enumerate(cases):
+            bad = plugin_with(f"    def runConcurrentThread(self):\n        {call}\n", imports)
+            ctx = lint(make_bundle(self.tmp, bad, name=f"A{i}.indigoPlugin"))
+            self.assertIn("IND002", rules(ctx), call)
         other = plugin_with("    def helper(self):\n        time.sleep(1)\n", "import indigo, time\n")
         self.assertNotIn("IND002", rules(lint(make_bundle(self.tmp, other, name="O.indigoPlugin"))))
+
+    def test_ind002_nested_def_and_lambda_not_flagged(self):
+        code = plugin_with(
+            "    def runConcurrentThread(self):\n"
+            "        def target():\n            time.sleep(1)\n"
+            "        f = lambda: time.sleep(2)\n"
+            "        self.sleep(1)\n", "import indigo, time\n")
+        self.assertNotIn("IND002", rules(lint(make_bundle(self.tmp, code))))
 
     def test_ind003(self):
         bad = plugin_with("    def f(self, dev):\n        dev.updateStateOnServer('k', 1, False)\n")
@@ -194,6 +211,13 @@ class RuleTests(unittest.TestCase):
                            "    def f(self, dev):\n        dev.updateStateOnServer('anything', 1)\n")
         ctx = lint(make_bundle(self.tmp, code, {"Devices.xml": self.DEVICES}))
         self.assertNotIn("IND006", rules(ctx))
+        self.assertIn("IND006 (getDeviceStateList defines states dynamically)", ctx.skipped)
+
+    def test_ind006_builtin_colour_states(self):
+        code = plugin_with("    def f(self, dev):\n" + "".join(
+            f"        dev.updateStateOnServer('{k}', 1)\n" for k in
+            ("redLevel", "greenLevel", "blueLevel", "whiteLevel", "whiteLevel2", "whiteTemperature")))
+        self.assertNotIn("IND006", rules(lint(make_bundle(self.tmp, code))))
 
     # IND008
     def test_ind008_super_in_startup_shutdown(self):
@@ -242,6 +266,53 @@ class RuleTests(unittest.TestCase):
         (good / "Contents" / "Packages").mkdir()
         self.assertNotIn("IND011", rules(lint(good)))
 
+    def test_ind001_severity_by_module(self):
+        files = {"helper.py": "X = __file__\n"}
+        ctx = lint(make_bundle(self.tmp, PLUGIN_OK, files))
+        found = [f for f in ctx.findings if f.rule == "IND001"]
+        self.assertEqual([f.severity for f in found], ["warning"])
+        self.assertIn("measured", found[0].message)
+        self.assertIn("not for imported modules", found[0].message)
+        ctx = lint(make_bundle(self.tmp, PLUGIN_OK + "\nX = __file__\n", name="P.indigoPlugin"))
+        self.assertEqual([f.severity for f in ctx.findings if f.rule == "IND001"], ["error"])
+
+    def test_ind008_valid_super_when_in_bundle_base_defines_method(self):
+        mixin = "class Mixin:\n    def startup(self):\n        pass\n    def shutdown(self):\n        pass\n"
+        for i, (st, sh) in enumerate([("super().startup()", "super().shutdown()"),
+                                      ("Mixin.startup(self)", "Mixin.shutdown(self)")]):
+            plugin = ("import indigo\nfrom helpers import Mixin\n\nclass Plugin(Mixin, indigo.PluginBase):\n"
+                      f"    def startup(self):\n        {st}\n    def shutdown(self):\n        {sh}\n")
+            ctx = lint(make_bundle(self.tmp, plugin, {"helpers.py": mixin}, name=f"M{i}.indigoPlugin"))
+            self.assertNotIn("IND008", rules(ctx), [f.as_text() for f in ctx.findings])
+        # mixin without the method: still an error
+        ctx = lint(make_bundle(self.tmp, plugin, {"helpers.py": "class Mixin:\n    pass\n"}, name="N.indigoPlugin"))
+        self.assertEqual(rules(ctx, "error").count("IND008"), 2)
+
+    def test_ind008_unresolvable_base_emits_nothing(self):
+        plugin = ("import indigo\nfrom thirdparty import Base\n\nclass Plugin(Base, indigo.PluginBase):\n"
+                  "    def startup(self):\n        super().startup()\n")
+        self.assertNotIn("IND008", rules(lint(make_bundle(self.tmp, plugin))))
+
+    def test_ind008_and_ind005_record_skip_without_plugin_class(self):
+        ctx = lint(make_bundle(self.tmp, "x = 1\n"))
+        self.assertIn("IND008 (no `class Plugin` found in plugin.py)", ctx.skipped)
+        self.assertIn("IND005 (no `class Plugin` found in plugin.py)", ctx.skipped)
+
+    def test_xml_comments_do_not_attract_findings(self):
+        actions = ('<Actions>\n<!-- <CallbackMethod>nope</CallbackMethod> -->\n'
+                   '<Action id="a"><CallbackMethod>nope</CallbackMethod></Action>\n</Actions>')
+        ctx = lint(make_bundle(self.tmp, PLUGIN_OK, {"Actions.xml": actions}))
+        self.assertEqual([f.line for f in ctx.findings if f.rule == "IND005"], [3])
+        suppressed = actions.replace("</Action>\n", "</Action> <!-- indigo-lint: ignore[IND005] -->\n")
+        ctx = lint(make_bundle(self.tmp, PLUGIN_OK, {"Actions.xml": suppressed}, name="S.indigoPlugin"))
+        self.assertNotIn("IND005", rules(ctx))
+        menu = '<MenuItems>\n<!-- <MenuItem> -->\n<MenuItem><Name>x</Name></MenuItem>\n</MenuItems>'
+        ctx = lint(make_bundle(self.tmp, PLUGIN_OK, {"MenuItems.xml": menu}, name="M.indigoPlugin"))
+        self.assertEqual([f.line for f in ctx.findings if f.rule == "IND009"], [3])
+        menu_ok = menu.replace("</MenuItem>\n</MenuItems>", "</MenuItem> <!-- indigo-lint: ignore[IND009] -->\n</MenuItems>")
+        ctx = lint(make_bundle(self.tmp, PLUGIN_OK, {"MenuItems.xml": menu_ok}, name="M2.indigoPlugin"))
+        self.assertNotIn("IND009", rules(ctx))
+
     # suppression
     def test_suppression_only_named_rule(self):
         code = plugin_with("    def f(self, dev, valuesDict):\n"
@@ -280,9 +351,14 @@ class GitTests(unittest.TestCase):
         self.tmp = self._tmp.name
         self.addCleanup(self._tmp.cleanup)
 
-    def git(self, *args):
-        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
-                       cwd=self.tmp, check=True, capture_output=True)
+    def git(self, *args, cwd=None):
+        subprocess.run(["git", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+                       cwd=cwd or self.tmp, check=True, capture_output=True)
+
+    def init_repo(self):
+        self.git("init", "-q")
+        self.git("config", "user.name", "t")
+        self.git("config", "user.email", "t@example.invalid")
 
     def plist(self, bundle, version):
         (bundle / "Contents" / "Info.plist").write_text(
@@ -292,7 +368,7 @@ class GitTests(unittest.TestCase):
     def setup_repo(self):
         bundle = make_bundle(self.tmp)
         self.plist(bundle, "1.0.0")
-        self.git("init", "-q")
+        self.init_repo()
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "base")
         return bundle
@@ -330,7 +406,7 @@ class GitTests(unittest.TestCase):
     def repo_with_devices(self, xml):
         bundle = make_bundle(self.tmp, PLUGIN_OK, {"Devices.xml": xml})
         self.plist(bundle, "1.0.0")
-        self.git("init", "-q")
+        self.init_repo()
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "base")
         return bundle
@@ -403,6 +479,34 @@ class GitTests(unittest.TestCase):
         self.plist(bundle, "1.0.1")
         self.assertEqual(rules(lint(bundle, "HEAD")), [])
 
+    def test_ind010_uses_merge_base(self):
+        bundle = self.setup_repo()
+        self.git("branch", "-M", "main")
+        self.git("checkout", "-q", "-b", "feature")
+        self.git("checkout", "-q", "main")
+        self.plist(bundle, "1.0.1")  # base branch bumps after the branch point
+        self.git("commit", "-q", "-am", "bump on main")
+        self.git("checkout", "-q", "feature")
+        (bundle / "Contents" / "Server Plugin" / "plugin.py").write_text(PLUGIN_OK + "\n# change\n")
+        self.assertIn("IND010", rules(lint(bundle, "main"), "error"))
+
+    def test_ind010_git_timeout_is_skip_warning(self):
+        bundle = self.setup_repo()
+        with mock.patch.object(lp.subprocess, "run", side_effect=subprocess.TimeoutExpired("git", 60)):
+            ctx = lint(bundle, "HEAD")
+        self.assertEqual([f.severity for f in ctx.findings if f.rule == "IND010"], ["warning"])
+        self.assertTrue(any("IND010" in x for x in ctx.skipped))
+
+    def test_post_base_git_failure_is_skip_warning(self):
+        bundle = self.repo_with_devices(self.DEV1)
+        self.set_devices(bundle, self.DEV2)
+        (bundle / "Contents" / "Server Plugin" / "plugin.py").write_text(PLUGIN_OK + "\n# change\n")
+        with mock.patch.object(lp, "git_show_at_base", side_effect=lp.GitError("git show failed")):
+            ctx = lint(bundle, "HEAD")
+        for rule in ("IND007", "IND010"):
+            self.assertEqual([f.severity for f in ctx.findings if f.rule == rule], ["warning"], rule)
+            self.assertTrue(any(x.startswith(rule) for x in ctx.skipped), rule)
+
     def test_ind010_off_without_flag(self):
         bundle = self.setup_repo()
         (bundle / "Contents" / "Server Plugin" / "plugin.py").write_text(PLUGIN_OK + "\n# change\n")
@@ -451,8 +555,44 @@ class CliTests(unittest.TestCase):
         code, out, _ = run_cli(self.tmp, "--json")
         self.assertEqual(code, 1)
         data = json.loads(out)
-        self.assertEqual(set(data[0]), {"rule", "severity", "file", "line", "message", "doc"})
-        self.assertEqual(data[0]["rule"], "IND001")
+        self.assertEqual(set(data), {"findings", "skipped", "summary"})
+        self.assertEqual(set(data["findings"][0]), {"rule", "severity", "file", "line", "message", "doc"})
+        self.assertEqual(data["findings"][0]["rule"], "IND001")
+        self.assertEqual(data["summary"], {"errors": 1, "warnings": 0, "bundles": 1})
+
+    def test_json_includes_skipped(self):
+        bundle = make_bundle(self.tmp, "def broken(:\n")
+        data = json.loads(run_cli(str(bundle), "--json")[1])
+        self.assertTrue(data["skipped"])
+
+    def test_unmatched_paths_exit_2_but_others_reported(self):
+        good = make_bundle(self.tmp, PLUGIN_OK + "\nX = __file__\n")
+        a_file = Path(self.tmp) / "notes.txt"
+        a_file.write_text("x")
+        code, out, err = run_cli(str(good), str(Path(self.tmp) / "missing"), str(a_file), "")
+        self.assertEqual(code, 2)
+        self.assertIn("IND001", out)
+        for needle in ("missing", "notes.txt", "''"):
+            self.assertIn(needle, err)
+
+    def test_unreadable_directory_is_skipped_not_fatal(self):
+        if os.geteuid() == 0:
+            self.skipTest("root can read everything")
+        root = Path(self.tmp) / "tree"
+        make_bundle(root)
+        locked = root / "locked"
+        locked.mkdir()
+        locked.chmod(0)
+        self.addCleanup(locked.chmod, 0o755)
+        code, out, _ = run_cli(str(root))
+        self.assertEqual(code, 0)
+        self.assertIn("unreadable directory", out)
+        inner = make_bundle(Path(self.tmp) / "t2")
+        inner_locked = inner / "Contents" / "Server Plugin" / "locked"
+        inner_locked.mkdir()
+        inner_locked.chmod(0)
+        self.addCleanup(inner_locked.chmod, 0o755)
+        self.assertTrue(any("unreadable directory" in x for x in lint(inner).skipped))
 
 
 class DocsAndExamplesTests(unittest.TestCase):

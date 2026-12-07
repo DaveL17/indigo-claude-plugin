@@ -2,9 +2,9 @@
 name: review
 description: >-
   This skill should be used when the user asks to "review my Indigo plugin",
-  "review this plugin change", "review this plugin PR", "audit an Indigo plugin",
-  "check my plugin before release", "lint my Indigo plugin", "is this plugin safe to
-  ship", or asks for a code review of files inside an .indigoPlugin bundle. Runs a
+  "review this Indigo plugin change", "review this Indigo plugin PR", "audit an Indigo
+  plugin", "check my Indigo plugin before release", "lint my Indigo plugin", "is this
+  Indigo plugin safe to ship", or asks for a code review of files inside an .indigoPlugin bundle. Runs a
   deterministic lint of the bundle, then checks the change against the known
   Indigo-specific traps that general code review and passing tests miss.
 ---
@@ -22,8 +22,11 @@ relative to `${CLAUDE_PLUGIN_ROOT}`.
 1. **Lint.** Run the script and report what it finds:
 
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/tools/lint_plugin.py" "<path to the .indigoPlugin bundle>" --base origin/main
+   python3 "${CLAUDE_PLUGIN_ROOT}/tools/lint_plugin.py" "<path to the .indigoPlugin bundle>" --base <base ref>
    ```
+
+   `--base` is the ref the change is based on, for example `origin/main`. Leave it out for an
+   audit of a whole plugin.
 
    Errors are defects. Warnings come from a heuristic, so read the code at each one. A clean lint
    means only that its checks passed.
@@ -35,9 +38,9 @@ relative to `${CLAUDE_PLUGIN_ROOT}`.
 
 ## Rules for findings
 
-- Every finding has a file and line, the failure it causes, and its source (a lint rule or a
-  gotcha entry).
-- A claim about Indigo behaviour that neither the gotchas nor `reference/canonical/` settles is
+- Every finding has a file and line, the failure it causes, and its source: a lint rule, a gotcha entry, another
+  `docs/plugin-dev/` page, or a `reference/canonical/` page.
+- A claim about Indigo behaviour that none of those sources settles is
   reported as "Needs measuring", not as a defect.
 - Always list what was not checked.
 

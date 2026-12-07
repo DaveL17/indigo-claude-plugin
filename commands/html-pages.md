@@ -56,7 +56,7 @@ Produce a single self-contained HTML file. Refer to `references/indigo-api-js.md
 Offer deployment options based on how the page will be used:
 
 **Option A — Serve from an Indigo plugin** (recommended for app integration):
-Determine which plugin to deploy to. Copy the HTML file to the plugin's static pages directory:
+Determine which plugin to deploy to. Copy the HTML file to the plugin's static pages directory (use the plugin `path` that Indigo reports if it differs from this one):
 ```bash
 cp "page-name.html" "/Library/Application Support/Perceptive Automation/Indigo <version>/Plugins/{PluginName}.indigoPlugin/Contents/Resources/static/pages/"
 ```

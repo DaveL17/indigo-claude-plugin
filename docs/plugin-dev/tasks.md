@@ -59,8 +59,10 @@ For a full review use `/indigo:review`. It runs the lint script first, which che
 parts of this list:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/tools/lint_plugin.py" "<path to the .indigoPlugin bundle>" --base origin/main
+python3 "${CLAUDE_PLUGIN_ROOT}/tools/lint_plugin.py" "<path to the .indigoPlugin bundle>" --base <base ref>
 ```
+
+`--base` is the ref the change is based on, for example `origin/main`.
 
 Then read the diff against the **Detect** line of each `gotchas.md` entry, and check:
 

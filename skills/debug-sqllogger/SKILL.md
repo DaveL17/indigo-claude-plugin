@@ -62,8 +62,8 @@ mcp__indigo__list_plugins → entry where name == "SQL Logger"
 
 Capture `id` (bundle ID: `com.perceptiveautomation.indigoplugin.sql-logger`)
 and `path`. If the reported path isn't directly accessible (Indigo
-runs on a different Mac than this skill — common in this workspace),
-apply the workspace mount-prefix probe:
+runs on another Mac whose disk is mounted here), probe the usual
+mount prefixes:
 
 ```bash
 MCP_REPORTED_PATH="..."  # from mcp__indigo__list_plugins

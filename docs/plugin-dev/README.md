@@ -16,6 +16,7 @@ pinned to Indigo 2026.1). The files here are workspace **on-ramps and patterns**
 |------|-------|
 | Before any edit to a plugin | `before-you-edit.md` |
 | Steps for a task (build, fix a bug, add tests, review, deploy) | `tasks.md` |
+| Review a plugin or a change to one | `/indigo:review` (`commands/review.md`) |
 | Traps that passed tests and review | `gotchas.md` |
 | Getting started / scaffolding | `quick-start.md` |
 | Lifecycle, `super()` footguns | `concepts/plugin-lifecycle.md` |

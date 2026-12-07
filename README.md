@@ -20,6 +20,7 @@ Skills activate automatically when working on relevant files:
 - **plugin-dev** — Activates for `.indigoPlugin/` directories, `plugin.py`, `Devices.xml`, `Actions.xml`
 - **api-integration** — Activates for WebSocket/HTTP integration code targeting Indigo
 - **control-pages** — Activates for control page XML and `.textClipping` files
+- **review** — Activates when asked to review, audit or lint an Indigo plugin
 
 ## Installation
 
