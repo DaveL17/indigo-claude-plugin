@@ -18,7 +18,7 @@ it no longer answers).", the preview list was pinned to the right and cut every 
 characters. Shortening the Labels moved every control left and widened them.
 
 The fix is to keep Labels short and put the explanation in `<Description>`, which Indigo shows
-beside or under the control:
+beside the control. Keep that short too (see the next section):
 
 ```xml
 <!-- Wrong: the whole sentence as the Label -->
@@ -35,6 +35,39 @@ beside or under the control:
 
 Grey step headings (`type="label"` with `fontColor="darkgray"`, e.g. "1 · Pick a device") also
 group a long dialog without widening the label column.
+
+## A checkbox Description does not wrap
+
+The `<Description>` of a checkbox is the text to the right of the box. It stays on one line, so a
+long one stretches the whole dialog. A hard return inside it does not help: the dialog gets
+narrower, but the text still does not wrap onto the lines below.
+
+Verified live on Indigo 2026.1 (2026-12-07, the Indigo MCP Lite plugin config dialog). A
+270-character description was shown as one long string. Splitting it into five lines with hard
+returns, continuation lines flush with the left edge, made the dialog narrower and the text still
+did not wrap. The short description with a label field below it was then checked in the same
+dialog and wrapped.
+
+The fix is a short description, with the detail in a `type="label"` field directly below. Label
+fields wrap, and `alignWithControl="true"` lines the text up with the checkbox instead of the
+left edge of the dialog:
+
+```xml
+<Field id="legacyTools" type="checkbox" defaultValue="false">
+    <Label>Legacy tools:</Label>
+    <Description>Also register the tools Indigo 2026.1 provides itself</Description>
+</Field>
+<Field id="legacyToolsHelp" type="label" fontSize="small" fontColor="darkgray"
+       alignWithControl="true">
+    <Label>Needed to reach objects without Remote Display. Takes effect after the plugin restarts.</Label>
+</Field>
+```
+
+Give the help label the same `visibleBindingId` and `visibleBindingValue` as its checkbox, if the
+checkbox has them.
+
+The canonical reference documents `<Description>` for checkbox fields only. How a `<Description>`
+on a text field or menu is shown has not been measured.
 
 ## A list field has no width or alignment setting
 
