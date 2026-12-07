@@ -28,10 +28,27 @@ Skills activate automatically when working on relevant files:
   /plugin marketplace add simons-plugins/indigo-claude-plugin                           
                                                                                                                                                                                                    
   # 2. Install the plugin                                                               
-  /plugin install indigo@simons-plugins/indigo-claude-plugin                                                                                                                                       
+  /plugin install indigo@indigo-claude-plugin                                                                                                                                       
                                                                                         
   # 3. Reload to activate    
   /reload-plugins    
+
+## Updating
+
+Claude Code does not update third-party marketplaces automatically unless you turn that on
+(`/plugin` → Marketplaces). To update by hand:
+
+  # In Claude Code: open the panel, choose the Installed tab, select indigo, pick "Update now"
+  /plugin
+
+  # Or, from a shell
+  claude plugin update indigo@indigo-claude-plugin
+
+  # Then, in a running session
+  /reload-plugins
+
+If the new version is not offered, refresh the marketplace first with
+`/plugin marketplace update indigo-claude-plugin`.
 
 ## Documentation
 
