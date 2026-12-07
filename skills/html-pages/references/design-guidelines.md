@@ -255,7 +255,7 @@ When developing pages, test at these minimum widths in browser dev tools:
 
 ### Serve from an Indigo Plugin
 
-Copy to any plugin's `Contents/Resources/static/pages/` directory and restart:
+Copy to any plugin's `Contents/Resources/static/pages/` directory and restart. Use the plugin path that Indigo reports if it differs from the one below. If Indigo runs on another Mac whose disk is mounted on this one, put the mount point in front of that path (for example `/Volumes/<disk name>/Library/…`).
 ```bash
 cp "page.html" "/Library/Application Support/Perceptive Automation/Indigo <version>/Plugins/{PluginName}.indigoPlugin/Contents/Resources/static/pages/"
 ```

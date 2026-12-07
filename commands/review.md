@@ -64,8 +64,10 @@ usage problem or no bundle found. Only 2 means the lint did not run.
 
 How to read the result:
 
-- **Errors** are defects. Report each one; do not re-argue it. The one exception is IND010 in a
-  repository that does not require a version bump for every change.
+- **Errors** are near-certain defects. Open the code at each one and confirm it before reporting
+  it, because the lint reads the code without running it and can miss a method that is defined in
+  an unusual way. IND010 is not a defect in a repository that does not require a version bump for
+  every change.
 - **Warnings** are likely defects found by a heuristic. Read the code at each one and say whether
   it is real.
 - **A file the lint could not parse** is reported as an error (IND000), and the summary names the
@@ -73,6 +75,8 @@ How to read the result:
   because the class could not be read in full. Do the skipped checks by hand.
 - **Suppressed findings do not appear.** Search the code under review for
   `indigo-lint: ignore[` and check that each one is justified.
+- **Checks that did not run** are listed as skipped, including the two that need `--base`. Copy
+  that list into the "Not checked" part of the report.
 - A clean lint means only that these checks passed. Go on to step 3 regardless.
 
 If the script cannot run (no `python3`, or exit code 2), say so in the report and do its checks by

@@ -117,6 +117,16 @@ class RuleTests(unittest.TestCase):
             "        self.sleep(1)\n", "import indigo, time\n")
         self.assertNotIn("IND002", rules(lint(make_bundle(self.tmp, code))))
 
+    def test_ind002_locally_rebound_sleep_not_flagged(self):
+        imports = "import indigo\nfrom time import sleep\n"
+        for i, body in enumerate(["        sleep = self.sleep\n        sleep(1)\n"]):
+            code = plugin_with(f"    def runConcurrentThread(self):\n{body}", imports)
+            self.assertNotIn("IND002", rules(lint(make_bundle(self.tmp, code, name=f"R{i}.indigoPlugin"))))
+        param = plugin_with("    def runConcurrentThread(self, sleep=None):\n        sleep(1)\n", imports)
+        self.assertNotIn("IND002", rules(lint(make_bundle(self.tmp, param, name="P.indigoPlugin"))))
+        plain = plugin_with("    def runConcurrentThread(self):\n        sleep(1)\n", imports)
+        self.assertIn("IND002", rules(lint(make_bundle(self.tmp, plain, name="U.indigoPlugin"))))
+
     def test_ind003(self):
         bad = plugin_with("    def f(self, dev):\n        dev.updateStateOnServer('k', 1, False)\n")
         good = plugin_with("    def f(self, dev):\n        dev.updateStateOnServer('k', 1, clearErrorState=False)\n")
@@ -178,6 +188,29 @@ class RuleTests(unittest.TestCase):
         plugin2 = "import indigo\nimport helpers\n\nclass Plugin(helpers.Helper, indigo.PluginBase):\n    pass\n"
         ctx = lint(make_bundle(self.tmp, plugin2, {"MenuItems.xml": xml, "helpers.py": mixin}, name="B.indigoPlugin"))
         self.assertNotIn("IND005", rules(ctx))
+
+    def test_ind005_import_aliases(self):
+        xml = '<MenuItems><MenuItem id="m"><CallbackMethod>fromMixin</CallbackMethod></MenuItem></MenuItems>'
+        mixin = "class Helper:\n    def fromMixin(self):\n        pass\n"
+        variants = [
+            "import indigo\nimport helpers as h\n\nclass Plugin(h.Helper, indigo.PluginBase):\n    pass\n",
+            "import indigo\nfrom helpers import Helper as H\n\nclass Plugin(H, indigo.PluginBase):\n    pass\n",
+            "import indigo\nimport helpers\n\nclass Plugin(helpers.Helper, indigo.PluginBase):\n    pass\n",
+        ]
+        for i, plugin in enumerate(variants):
+            ctx = lint(make_bundle(self.tmp, plugin, {"MenuItems.xml": xml, "helpers.py": mixin},
+                                   name=f"V{i}.indigoPlugin"))
+            self.assertNotIn("IND005", rules(ctx), (i, [f.as_text() for f in ctx.findings]))
+
+    def test_ind005_callback_defined_under_class_level_if_or_try(self):
+        xml = ('<MenuItems><MenuItem id="a"><CallbackMethod>underIf</CallbackMethod></MenuItem>'
+               '<MenuItem id="b"><CallbackMethod>underTry</CallbackMethod></MenuItem>'
+               '<MenuItem id="c"><CallbackMethod>assigned</CallbackMethod></MenuItem></MenuItems>')
+        plugin = plugin_with("    if True:\n        def underIf(self):\n            pass\n"
+                             "    try:\n        def underTry(self):\n            pass\n"
+                             "    except Exception:\n        pass\n"
+                             "    with open('x') as f:\n        assigned = underIf\n")
+        self.assertNotIn("IND005", rules(lint(make_bundle(self.tmp, plugin, {"MenuItems.xml": xml}))))
 
     def test_ind005_unresolvable_base_is_warning(self):
         xml = '<MenuItems><MenuItem id="m"><CallbackMethod>missing</CallbackMethod></MenuItem></MenuItems>'
@@ -288,6 +321,13 @@ class RuleTests(unittest.TestCase):
         ctx = lint(make_bundle(self.tmp, plugin, {"helpers.py": "class Mixin:\n    pass\n"}, name="N.indigoPlugin"))
         self.assertEqual(rules(ctx, "error").count("IND008"), 2)
 
+    def test_ind008_explicit_pluginbase_call_still_error_with_mixin(self):
+        mixin = "class Mixin:\n    def startup(self):\n        pass\n"
+        plugin = ("import indigo\nfrom helpers import Mixin\n\nclass Plugin(Mixin, indigo.PluginBase):\n"
+                  "    def startup(self):\n        indigo.PluginBase.startup(self)\n")
+        ctx = lint(make_bundle(self.tmp, plugin, {"helpers.py": mixin}))
+        self.assertEqual(rules(ctx, "error").count("IND008"), 1)
+
     def test_ind008_unresolvable_base_emits_nothing(self):
         plugin = ("import indigo\nfrom thirdparty import Base\n\nclass Plugin(Base, indigo.PluginBase):\n"
                   "    def startup(self):\n        super().startup()\n")
@@ -338,6 +378,38 @@ class RuleTests(unittest.TestCase):
         self.assertIn("IND000", rules(ctx, "error"))
         self.assertTrue(any("IND005" in s for s in ctx.skipped))
         self.assertEqual(run_cli(str(bundle))[0], 1)
+
+    def test_unknown_xml_encoding_is_error_finding(self):
+        xml = '<?xml version="1.0" encoding="bogus-enc"?><Actions/>'
+        bundle = make_bundle(self.tmp, PLUGIN_OK, {"Actions.xml": xml})
+        ctx = lint(bundle)
+        self.assertIn("IND000", rules(ctx, "error"))
+        self.assertTrue(any("IND005" in x for x in ctx.skipped))
+        self.assertEqual(run_cli(str(bundle))[0], 1)
+
+    def test_unreadable_xml_file_is_error_finding(self):
+        if os.geteuid() == 0:
+            self.skipTest("root can read everything")
+        bundle = make_bundle(self.tmp, PLUGIN_OK, {"Actions.xml": "<Actions/>"})
+        xml = bundle / "Contents" / "Server Plugin" / "Actions.xml"
+        xml.chmod(0)
+        self.addCleanup(xml.chmod, 0o644)
+        self.assertIn("IND000", rules(lint(bundle), "error"))
+        other = make_bundle(self.tmp, PLUGIN_OK + "\nX = __file__\n", name="Other.indigoPlugin")
+        code, out, _ = run_cli(str(bundle), str(other))
+        self.assertEqual(code, 1)
+        self.assertIn("2 bundle(s)", out)
+
+    def test_ind007_ind010_report_needs_base_skip(self):
+        bundle = make_bundle(self.tmp)
+        ctx = lint(bundle)
+        self.assertIn("IND007 (needs --base)", ctx.skipped)
+        self.assertIn("IND010 (needs --base)", ctx.skipped)
+        code, out, _ = run_cli(str(bundle))
+        self.assertEqual(code, 0)
+        self.assertIn("IND010 (needs --base)", out)
+        data = json.loads(run_cli(str(bundle), "--json")[1])
+        self.assertTrue(any("IND007 (needs --base)" in x for x in data["skipped"]))
 
     def test_bad_plist_is_error_finding(self):
         bundle = make_bundle(self.tmp)
@@ -489,6 +561,34 @@ class GitTests(unittest.TestCase):
         self.git("checkout", "-q", "feature")
         (bundle / "Contents" / "Server Plugin" / "plugin.py").write_text(PLUGIN_OK + "\n# change\n")
         self.assertIn("IND010", rules(lint(bundle, "main"), "error"))
+
+    def test_ind007_comment_or_string_does_not_count_as_call(self):
+        bundle = self.repo_with_devices(self.DEV1)
+        self.set_devices(bundle, self.DEV2)
+        (bundle / "Contents" / "Server Plugin" / "plugin.py").write_text(
+            plugin_with("    # TODO stateListOrDisplayStateIdChanged()\n"
+                        "    NOTE = 'stateListOrDisplayStateIdChanged'\n"))
+        self.assertIn("IND007", rules(lint(bundle, "HEAD")))
+
+    def test_ind007_skips_when_a_module_cannot_be_parsed(self):
+        bundle = self.repo_with_devices(self.DEV1)
+        self.set_devices(bundle, self.DEV2)
+        (bundle / "Contents" / "Server Plugin" / "broken.py").write_text("def x(:\n")
+        ctx = lint(bundle, "HEAD")
+        self.assertNotIn("IND007", rules(ctx))
+        self.assertIn("IND007 (a Python file could not be parsed)", ctx.skipped)
+
+    def test_ind010_no_merge_base_warns(self):
+        bundle = self.setup_repo()
+        self.git("branch", "-M", "main")
+        self.git("checkout", "-q", "--orphan", "other")
+        self.git("commit", "-q", "-m", "unrelated")
+        ctx = lint(bundle, "main")
+        found = [f for f in ctx.findings if f.rule == "IND010"]
+        self.assertEqual([f.severity for f in found], ["warning"])
+        self.assertIn("no merge-base", found[0].message)
+        self.assertTrue(any("no merge-base" in x for x in ctx.skipped))
+        self.assertIn("no merge-base", lp.build_parser().format_help().replace("\n", " ").replace("  ", " "))
 
     def test_ind010_git_timeout_is_skip_warning(self):
         bundle = self.setup_repo()

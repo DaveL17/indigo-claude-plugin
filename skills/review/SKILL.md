@@ -28,8 +28,9 @@ relative to `${CLAUDE_PLUGIN_ROOT}`.
    `--base` is the ref the change is based on, for example `origin/main`. Leave it out for an
    audit of a whole plugin.
 
-   Errors are defects. Warnings come from a heuristic, so read the code at each one. A clean lint
-   means only that its checks passed.
+   Errors are near-certain defects; confirm each against the code before reporting it. Warnings
+   come from a heuristic, so read the code at each one. Report the checks the lint lists as
+   skipped. A clean lint means only that its checks passed.
 
 2. **Judgement.** Read `docs/plugin-dev/gotchas.md` in full and apply each entry's **Detect** line
    to the code under review. Then work through the questions in `commands/review.md` step 3:

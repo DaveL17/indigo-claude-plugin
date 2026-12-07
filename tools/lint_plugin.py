@@ -235,6 +235,20 @@ def _time_aliases(tree: ast.AST):
     return modules, sleeps
 
 
+def _local_bindings(func: ast.AST) -> set:
+    """Names bound inside func by parameters or assignment-like statements (not by imports)."""
+    names = set()
+    args = getattr(func, "args", None)
+    if args is not None:
+        for a in [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg]:
+            if a is not None:
+                names.add(a.arg)
+    for node in ast.walk(func):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            names.add(node.id)
+    return names
+
+
 def rule_ind002_time_sleep(ctx: BundleContext, mod: Module) -> None:
     modules, sleeps = _time_aliases(mod.tree)
     if not modules and not sleeps:
@@ -244,9 +258,11 @@ def rule_ind002_time_sleep(ctx: BundleContext, mod: Module) -> None:
                 getattr(funcs[-1], "name", None) != "runConcurrentThread":
             continue  # only the innermost enclosing function counts (not a nested def or lambda)
         fn = node.func
+        shadowed = _local_bindings(funcs[-1])  # a name rebound in this function is not the import
         hit = (isinstance(fn, ast.Attribute) and fn.attr == "sleep"
-               and isinstance(fn.value, ast.Name) and fn.value.id in modules)
-        hit = hit or (isinstance(fn, ast.Name) and fn.id in sleeps)
+               and isinstance(fn.value, ast.Name) and fn.value.id in modules
+               and fn.value.id not in shadowed)
+        hit = hit or (isinstance(fn, ast.Name) and fn.id in sleeps and fn.id not in shadowed)
         if hit:
             ctx.add("IND002", mod.path, node.lineno,
                     "time.sleep() in runConcurrentThread cannot be interrupted; use self.sleep()")
@@ -339,7 +355,9 @@ def rule_ind008_super_calls(ctx: BundleContext) -> None:
         if name in methods:
             for c in calls_in(methods[name]):
                 if c.func.attr in ("startup", "shutdown") and is_base_expr(c.func.value):
-                    if c.func.attr in base_methods or not bases_complete:
+                    recv = dotted(c.func.value) or ""
+                    explicit_pluginbase = recv.endswith("PluginBase")  # never has startup/shutdown
+                    if not explicit_pluginbase and (c.func.attr in base_methods or not bases_complete):
                         continue  # an in-bundle base defines it, or a base is unresolvable
                     ctx.add("IND008", mod.path, c.lineno,
                             f"do not call the base {c.func.attr}() from Plugin.{name}(); "
@@ -393,13 +411,26 @@ def _callback_pattern(kind: str, name: str) -> str:
     return rf"""method\s*=\s*["']{n}["']"""
 
 
+def _class_body_nodes(cls: ast.ClassDef):
+    """Statements directly in the class body, including those nested in if/try/with/for/while."""
+    stack = list(cls.body)
+    while stack:
+        node = stack.pop()
+        yield node
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        for fld in ("body", "orelse", "finalbody", "handlers"):
+            children = getattr(node, fld, None)
+            if isinstance(children, list):
+                stack.extend(c for c in children if isinstance(c, (ast.stmt, ast.ExceptHandler)))
+
+
 def _class_own_names(cls: ast.ClassDef) -> set:
     names = set()
-    for node in ast.walk(cls):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node in cls.body:
+    for node in _class_body_nodes(cls):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             names.add(node.name)
-    for node in cls.body:
-        if isinstance(node, ast.Assign):
+        elif isinstance(node, ast.Assign):
             names.update(t.id for t in node.targets if isinstance(t, ast.Name))
         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             names.add(node.target.id)
@@ -482,7 +513,12 @@ class ClassResolver:
         parts = name.split(".")
         if parts[0] == "indigo":
             return set(), False
-        return self._lookup(parts[-2], parts[-1], seen)
+        stem = parts[-2]
+        if parts[0] in imports and len(parts) == 2:
+            module_path, original = imports[parts[0]]
+            # `import helpers as h` -> helpers;  `from pkg import mod` -> mod
+            stem = original or module_path.split(".")[-1]
+        return self._lookup(stem, parts[-1], seen)
 
     def _lookup(self, stem: str, class_name: str, seen: set):
         target = self.by_stem.get(stem)
@@ -578,6 +614,18 @@ def rule_ind006_undeclared_states(ctx: BundleContext) -> None:
                     "built-in state of a native device type")
 
 
+def _calls_named(ctx: BundleContext, name: str) -> bool:
+    """True when a parsed module really calls `<x>.name(...)` or `name(...)`."""
+    for m in ctx.modules:
+        for node in ast.walk(m.tree):
+            if isinstance(node, ast.Call):
+                fn = node.func
+                if (isinstance(fn, ast.Attribute) and fn.attr == name) or \
+                        (isinstance(fn, ast.Name) and fn.id == name):
+                    return True
+    return False
+
+
 def _device_states(root: ET.Element) -> dict:
     """Device id -> set of <State id> declared under it."""
     return {d.get("id"): {st.get("id") for st in d.iter("State") if st.get("id")}
@@ -587,6 +635,7 @@ def _device_states(root: ET.Element) -> dict:
 def rule_ind007_state_refresh(ctx: BundleContext) -> None:
     """Needs --base: a state added to a device type that already existed at the ref."""
     if ctx.base_ref is None:
+        ctx.skip("IND007 (needs --base)")
         return
     entry = ctx.xml.get("Devices.xml")
     if entry is None:
@@ -613,14 +662,17 @@ def rule_ind007_state_refresh(ctx: BundleContext) -> None:
         old_root = ET.fromstring(shown)
     except ET.ParseError:
         return skipped(f"Devices.xml at {ctx.base_ref} could not be parsed")
-    if any("stateListOrDisplayStateIdChanged" in m.text for m in ctx.modules):
-        return
     old, new = _device_states(old_root), _device_states(root)
+    candidates = [(d, sorted(st - old[d])) for d, st in new.items() if d in old and st - old[d]]
+    if not candidates:
+        return  # brand-new device types or no new states: nothing to refresh
+    if ctx.parse_failures():
+        ctx.skip("IND007 (a Python file could not be parsed)")
+        return
+    if _calls_named(ctx, "stateListOrDisplayStateIdChanged"):
+        return
     text = read_text(path)
-    for dev_id, states in new.items():
-        if dev_id not in old:
-            continue  # brand-new device type: nothing existing to refresh
-        added = sorted(states - old[dev_id])
+    for dev_id, added in candidates:
         if added:
             line = find_line(text, rf"""<Device\b[^>]*\bid\s*=\s*["']{re.escape(dev_id)}["']""")
             ctx.add("IND007", path, line,
@@ -704,13 +756,14 @@ def git_base_info(ctx: BundleContext):
             result = (None, f"git ref '{ref}' does not exist")
         else:
             mb = _git(["merge-base", ref, "HEAD"], ctx.bundle)
-            base = mb.stdout.strip() if mb.returncode == 0 and mb.stdout.strip() else ref
+            found_mb = mb.returncode == 0 and bool(mb.stdout.strip())
+            base = mb.stdout.strip() if found_mb else ref
             changed = _nul_list(_git(["diff", "--name-only", "-z", "--relative", base, "--", "."],
                                      ctx.bundle, strict=True))
             changed += _nul_list(_git(["ls-files", "-z", "--others", "--exclude-standard", "--", "."],
                                       ctx.bundle, strict=True))
             prefix = _git(["rev-parse", "--show-prefix"], ctx.bundle, strict=True).stdout.strip()
-            result = ({"prefix": prefix, "base": base, "changed": changed}, None)
+            result = ({"prefix": prefix, "base": base, "changed": changed, "no_merge_base": not found_mb}, None)
     except GitError as exc:
         result = (None, str(exc))
     ctx._git_info = result
@@ -720,6 +773,7 @@ def git_base_info(ctx: BundleContext):
 def rule_ind010_version_bump(ctx: BundleContext) -> None:
     ref = ctx.base_ref
     if ref is None:
+        ctx.skip("IND010 (needs --base)")
         return
     plist_path = ctx.bundle / "Contents" / "Info.plist"
 
@@ -730,6 +784,10 @@ def rule_ind010_version_bump(ctx: BundleContext) -> None:
     git, reason = git_base_info(ctx)
     if git is None:
         return skipped(reason)
+    if git["no_merge_base"]:
+        note = f"no merge-base of '{ref}' and HEAD was found, so the comparison used the tip of '{ref}'"
+        ctx.add("IND010", ctx.bundle, 1, note, severity="warning")
+        ctx.skip(f"IND010 ({note})")
     changed = git["changed"]
     if not changed:
         return
@@ -832,7 +890,7 @@ def load_bundle(bundle: Path, base_ref: str | None) -> BundleContext:
                     # The plugin's own SyntaxWarnings are not lint findings.
                     warnings.simplefilter("ignore")
                     tree = ast.parse(text, filename=str(path))
-            except (SyntaxError, ValueError) as exc:
+            except (SyntaxError, ValueError, RecursionError, MemoryError) as exc:
                 line = getattr(exc, "lineno", None) or 1
                 ctx.add("IND000", path, line, f"Python could not be parsed: {exc.__class__.__name__}: "
                         f"{getattr(exc, 'msg', exc)}")
@@ -847,6 +905,9 @@ def load_bundle(bundle: Path, base_ref: str | None) -> BundleContext:
                 except ET.ParseError as exc:
                     line = exc.position[0] if getattr(exc, "position", None) else 1
                     ctx.add("IND000", path, line, f"XML could not be parsed: {exc}")
+                    root = None
+                except (OSError, LookupError, ValueError) as exc:  # unreadable file, unknown encoding
+                    ctx.add("IND000", path, 1, f"XML could not be read: {exc.__class__.__name__}: {exc}")
                     root = None
                 ctx.xml[name] = (path, root)
     plist = bundle / "Contents" / "Info.plist"
@@ -906,7 +967,9 @@ paths are still linted and reported first).
 
 IND001 is an error in plugin.py and a warning in other Server Plugin modules: the
 missing __file__ has been measured for plugin code, not for imported modules.
-IND007 and IND010 compare against the merge-base of --base and HEAD.
+IND007 and IND010 compare against the merge-base of --base and HEAD. If no merge-base
+exists they compare with the tip of --base and IND010 warns about it.
+Without --base both are reported as skipped ("needs --base").
 """
 
 
@@ -943,7 +1006,13 @@ def main(argv: list | None = None) -> int:
     warns = sum(f.severity == "warning" for f in findings)
     summary = f"{errors} error(s), {warns} warning(s) in {len(bundles)} bundle(s)"
     if skipped:
-        summary += "; checks skipped: " + "; ".join(skipped)
+        groups: dict = {}
+        for item in skipped:
+            head, sep, rest = item.partition(": ")
+            key = rest if sep and head.lower().endswith(".indigoplugin") else item
+            groups.setdefault(key, []).append(item)
+        summary += "; checks skipped: " + "; ".join(
+            items[0] if len(items) == 1 else f"{k} in {len(items)} bundles" for k, items in groups.items())
     if args.json:
         print(json.dumps({"findings": [f.as_dict() for f in findings], "skipped": skipped,
                           "summary": {"errors": errors, "warnings": warns, "bundles": len(bundles)}},
