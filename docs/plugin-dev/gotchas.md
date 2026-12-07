@@ -375,6 +375,7 @@ These are covered in full elsewhere. One line each, so this page works as a comp
 | Cross-plugin `executeAction`: action id and prop names must match exactly | [`concepts/actions.md`](concepts/actions.md) |
 | Custom events: methods that do not exist | [`concepts/events.md`](concepts/events.md) |
 | The longest `Label` sets the label column width | [`concepts/configui.md`](concepts/configui.md) |
+| A checkbox `Description` is one line and a hard return cuts it off; on a text field it is not shown | [`concepts/configui.md`](concepts/configui.md) |
 | ConfigUI value callbacks run on every dialog open and override `defaultValue` | [`concepts/plugin-lifecycle.md`](concepts/plugin-lifecycle.md) |
 | `super()` rules for lifecycle and device callbacks | [`concepts/plugin-lifecycle.md`](concepts/plugin-lifecycle.md) |
 | `time.sleep` in the concurrent thread blocks shutdown | [`concepts/plugin-lifecycle.md`](concepts/plugin-lifecycle.md) |

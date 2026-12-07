@@ -18,7 +18,7 @@ it no longer answers).", the preview list was pinned to the right and cut every 
 characters. Shortening the Labels moved every control left and widened them.
 
 The fix is to keep Labels short and put the explanation in `<Description>`, which Indigo shows
-beside or under the control:
+beside the control. Keep that short too (see the next section):
 
 ```xml
 <!-- Wrong: the whole sentence as the Label -->
@@ -35,6 +35,43 @@ beside or under the control:
 
 Grey step headings (`type="label"` with `fontColor="darkgray"`, e.g. "1 · Pick a device") also
 group a long dialog without widening the label column.
+
+## Description text: one line on a checkbox, nothing on a text field
+
+The `<Description>` of a checkbox is the text to the right of the box. It is one line and does
+not wrap. A hard return inside it cuts it off: only the text before the first return is shown,
+followed by "…".
+
+On a text field a `<Description>` is not shown at all. The canonical reference documents
+`<Description>` for checkbox fields only. How one is shown on a menu has not been measured.
+
+Seen on Indigo 2026.1 (2026-12-07), in two plugin config dialogs:
+
+- **Indigo MCP Lite.** A forum user reported two checkbox descriptions, of about 270 and 170
+  characters, as over-long strings. Splitting them into five and three lines with hard returns,
+  continuation lines flush with the left edge, made the dialog smaller, but the plugin's author
+  saw that the text still did not wrap. The layout below was then confirmed as working.
+- **indigo-matter**, from a screenshot. Two checkbox descriptions with hard returns (and indented
+  continuation lines) each showed their first line followed by "…". Three text fields with a
+  `<Description>` showed no help text.
+
+The fix is a short description, or none, with the detail in a `type="label"` field directly
+below. Label fields wrap, and `alignWithControl="true"` lines the text up with the control
+instead of the left edge of the dialog:
+
+```xml
+<Field id="legacyTools" type="checkbox" defaultValue="false">
+    <Label>Legacy tools:</Label>
+    <Description>Also register the tools Indigo 2026.1 provides itself</Description>
+</Field>
+<Field id="legacyToolsHelp" type="label" fontSize="small" fontColor="darkgray"
+       alignWithControl="true">
+    <Label>Needed to reach objects without Remote Display. Takes effect after the plugin restarts.</Label>
+</Field>
+```
+
+Give the help label the same `visibleBindingId` and `visibleBindingValue` as its control, if the
+control has them.
 
 ## A list field has no width or alignment setting
 
