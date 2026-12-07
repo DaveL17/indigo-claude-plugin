@@ -7,6 +7,7 @@ Claude Code plugin for [Indigo](https://www.indigodomo.com) home automation deve
 | Command | Description |
 |---------|-------------|
 | `/indigo:dev` | Plugin development — SDK docs, examples, lifecycle, IOM reference |
+| `/indigo:review` | Plugin review — lint a bundle, then check the change against the known Indigo traps |
 | `/indigo:api` | API integration — WebSocket and HTTP APIs for client apps |
 | `/indigo:control-pages` | Control page builder — guided XML generation with wireframes |
 | `/indigo:html-pages` | HTML dashboard builder — self-contained pages with live device controls |
@@ -19,6 +20,7 @@ Skills activate automatically when working on relevant files:
 - **plugin-dev** — Activates for `.indigoPlugin/` directories, `plugin.py`, `Devices.xml`, `Actions.xml`
 - **api-integration** — Activates for WebSocket/HTTP integration code targeting Indigo
 - **control-pages** — Activates for control page XML and `.textClipping` files
+- **review** — Activates when asked to review, audit or lint an Indigo plugin
 
 ## Installation
 
@@ -40,7 +42,7 @@ Skills activate automatically when working on relevant files:
 - `sdk-examples/` — 16 complete SDK example plugins
 - `snippets/` — Plugin templates
 - `examples/` — Control page .textClipping examples
-- `tools/` — Utility scripts (`refresh_canonical.py`, `create_clipping.py`)
+- `tools/` — Utility scripts (`refresh_canonical.py`, `lint_plugin.py`, `create_clipping.py`)
 
 ## Related
 

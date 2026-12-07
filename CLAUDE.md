@@ -8,7 +8,7 @@
 
 ## Structure
 
-- `commands/` — Slash commands (`/indigo:dev`, `/indigo:api`, `/indigo:control-pages`)
+- `commands/` — Slash commands (`/indigo:dev`, `/indigo:review`, `/indigo:api`, `/indigo:control-pages`, …)
 - `skills/` — Auto-triggered skills (activate on matching file patterns)
 - `hooks/` — SessionStart hook (update availability notification)
 - `docs/` — Documentation loaded by commands/skills
@@ -16,7 +16,7 @@
 - `reference/` — SDK reference documents
 - `snippets/` — Plugin templates
 - `examples/` — Control page examples
-- `tools/` — Utility scripts
+- `tools/` — Utility scripts (`refresh_canonical.py`, `lint_plugin.py` and its tests in `tools/tests/`)
 
 ## Naming Convention
 

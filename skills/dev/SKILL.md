@@ -139,6 +139,7 @@ on-ramps/patterns kept alongside canonical. All paths below are relative to `${C
 |------|------|
 | **Pre-edit card — read before any change** | `docs/plugin-dev/before-you-edit.md` |
 | **Route by task — build, fix a bug, add tests, review, deploy** | `docs/plugin-dev/tasks.md` |
+| **Review a plugin or a change to one** | `/indigo:review` (`commands/review.md`) |
 | **Gotchas — symptom, cause, fix, how to detect** | `docs/plugin-dev/gotchas.md` |
 | **Topic lookup — every callback, XML file and pattern page** | the routing tables in `commands/dev.md` |
 

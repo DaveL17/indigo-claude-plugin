@@ -91,14 +91,14 @@ Pages using external images commonly start with a small anchor element followed 
 
 iPhone-sized page displaying an auto-refreshing timetable image. The element fills the entire page.
 
-Source: verified working Walton-Waterloo .textClipping export.
+Source: verified working Train Timetable .textClipping export.
 
 ```xml
 <ControlPageList type="vector">
 <ControlPage type="dict">
 	<Category type="integer">0</Category>
 	<ID type="integer">1624687364</ID>
-	<Name type="string">Walton-Waterloo</Name>
+	<Name type="string">Train Timetable</Name>
 	<ObjVers type="integer">5</ObjVers>
 	<Size type="string">414 844</Size>
 	<PageElemList type="vector">
@@ -114,7 +114,7 @@ Source: verified working Walton-Waterloo .textClipping export.
 			</ActionGroup>
 			<CaptionPlacement type="integer">1</CaptionPlacement>
 			<ControlType type="integer">101</ControlType>
-			<ImageFileURL type="string">file:////Users/simon/Documents/iTravel/WALWATtimetable_mobile.png</ImageFileURL>
+			<ImageFileURL type="string">file:///Users/yourname/Documents/timetable.png</ImageFileURL>
 			<ImageRefreshDuration type="integer">30000</ImageRefreshDuration>
 			<ObjVers type="integer">9</ObjVers>
 			<Position type="string">0 -1</Position>
@@ -161,7 +161,7 @@ Source: verified working Drive Cam .textClipping export.
 				<ObjVers type="integer">2</ObjVers>
 			</ActionGroup>
 			<ControlType type="integer">101</ControlType>
-			<ImageFileURL type="string">file:///Volumes/Recordings/SecuritySpy/Drive Cam.jpg</ImageFileURL>
+			<ImageFileURL type="string">file:///Volumes/Recordings/Cameras/Drive Cam.jpg</ImageFileURL>
 			<ImageRefreshDuration type="integer">1000</ImageRefreshDuration>
 			<ObjVers type="integer">9</ObjVers>
 			<Position type="string">51 -39</Position>

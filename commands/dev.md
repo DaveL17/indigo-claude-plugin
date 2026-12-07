@@ -101,7 +101,7 @@ Indigo Object Model (scripting) — `reference/canonical/scripting/`:
 | User asks about | Read |
 |-----------------|------|
 | Any edit to an existing plugin, any bug fix | `docs/plugin-dev/before-you-edit.md`, then `docs/plugin-dev/tasks.md` → "Fix a bug" |
-| Reviewing a plugin change | `docs/plugin-dev/tasks.md` → "Review a change" |
+| Reviewing a plugin change | `/indigo:review` (lint + gotchas); short checklist in `docs/plugin-dev/tasks.md` → "Review a change" |
 | "Create a plugin" / getting started | `docs/plugin-dev/quick-start.md`, then `snippets/plugin-base-template.py` |
 | Plugin lifecycle / `super()` footguns | `docs/plugin-dev/concepts/plugin-lifecycle.md` + `reference/canonical/plugin-dev/reference/plugin-py/device-methods.md` |
 | Device design, Devices.xml, `subType` | `reference/canonical/plugin-dev/reference/xml/devices.md` |
@@ -155,5 +155,6 @@ Read `docs/plugin-dev/examples/sdk-examples-guide.md` first, then load a specifi
 
 ## Related Commands
 
+- `/indigo:review` — Review a plugin or a change to one (lint + known Indigo traps)
 - `/indigo:api` — Client-side API integration (WebSocket, HTTP)
 - `/indigo:control-pages` — Control page builder

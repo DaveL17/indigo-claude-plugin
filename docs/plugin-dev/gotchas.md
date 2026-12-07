@@ -386,3 +386,6 @@ it but easy to miss (cite the page). Keep the four
 parts, say which Indigo version it was measured on, and say what was not measured. If the lesson
 belongs to one topic and needs long examples, put it in the matching `concepts/` page and add a
 row to the table above.
+
+If the Detect line can be checked by a machine without false alarms, add a rule for it to
+`tools/lint_plugin.py`, with a test. `/indigo:review` runs that script and then reads this page.
