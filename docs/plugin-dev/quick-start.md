@@ -253,12 +253,12 @@ import paho.mqtt.client as mqtt
 - If you change `requirements.txt`, delete the marker to force reinstall
 
 **Important:**
-- Do NOT commit `Contents/Packages/` to git — add it to `.gitignore`
+- Do NOT commit what pip installs into `Contents/Packages/` — add the folder to `.gitignore` (a deliberately hand-bundled pure-Python package is the one exception)
 - Do NOT manually bundle packages that contain compiled code with `pip install -t` from another machine — architecture and Python version mismatches will cause `dlopen` errors (e.g. arm64 `.so` on an x86_64 server, or cpython-311 files on Python 3.10). Pure-Python packages can be bundled when there is a reason to; see `troubleshooting/common-issues.md`
 - Do NOT use `sys.path.insert()` hacks — Indigo handles the path automatically
 
 ```python
-# WRONG - Manual bundling causes architecture/version mismatches
+# WRONG - sys.path hack
 import sys
 sys.path.insert(0, './Contents/Packages')
 import requests

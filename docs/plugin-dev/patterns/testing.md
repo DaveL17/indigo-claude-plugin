@@ -57,10 +57,12 @@ A bare `Mock()` accepts any call, and a plain `dict` has methods `indigo.Dict` l
 class FakeIndigoDict(dict):
     """Stand-in for indigo.Dict: the methods Indigo lacks raise here too."""
 
-    def _absent(self, *args, **kwargs):
-        raise AttributeError("'Dict' object has no attribute (absent on indigo.Dict)")
+    _ABSENT = frozenset({"pop", "popitem", "setdefault", "copy"})
 
-    pop = popitem = setdefault = copy = _absent
+    def __getattribute__(self, name):
+        if name in FakeIndigoDict._ABSENT:
+            raise AttributeError(f"'Dict' object has no attribute '{name}'")
+        return super().__getattribute__(name)
 
 
 class FakeDevice:
@@ -94,13 +96,15 @@ Happy-path tests do not find these, because the code does what it was written to
 
 **2. Write one test for each promise the code makes, phrased against it.** Ask "when could this return nothing and be wrong?", not "does it find X?". The question works before you know the mechanism.
 
-**3. To assert that something did not happen, make it fatal.** Give the code a dependency that raises if touched, then assert you got the other outcome. This pins ordering (the cheap check runs before the expensive one) and isolation (a failure in new code cannot discard a result the old code already had). Neither shows in the output alone.
+**3. To assert that something did not happen, make it fatal.** Give the code a dependency that raises if touched, then assert you got the other outcome, and assert the dependency recorded no calls. The second check matters: a broad `except` in the code under test would swallow the raise. This pins ordering (the cheap check runs before the expensive one) and isolation (a failure in new code cannot discard a result the old code already had). Neither shows in the output alone.
 
 ```python
 def test_gone_device_is_skipped_without_touching_the_api(plugin):
-    plugin.api = Mock(side_effect=AssertionError("API must not be called for a deleted device"))
+    plugin.api = Mock()
+    plugin.api.fetch.side_effect = AssertionError("API must not be called for a deleted device")
     plugin.devices = {}                      # lookup raises KeyError
-    plugin.refresh(dev_id=123)               # passes only if the API was never reached
+    plugin.refresh(dev_id=123)
+    assert plugin.api.mock_calls == []       # nothing on the API was called, even if a raise was swallowed
 
 
 def test_failed_lookup_is_reported_not_read_as_gone(plugin, mock_logger):

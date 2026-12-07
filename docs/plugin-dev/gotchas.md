@@ -195,8 +195,9 @@ Measured on 2025.2.
   Indigo Web Server can stop answering.
 - **Cause**: Indigo serialises an action's return value as XML, so each dict key becomes a tag
   name. A key that starts with a digit, such as a device id, is illegal.
-- **Fix**: return only `None`, bools, numbers, strings, lists, and dicts whose every key is a
-  valid XML name: a letter or `_` first, then only letters, digits, `-`, `_` and `.` (so no spaces).
+- **Fix**: return only `None`, bools, numbers, strings, lists, and dicts whose keys use only a
+  letter or `_` first, then letters, digits, `-`, `_` and `.` (so no spaces), and do not start with
+  `xml`.
   Put ids in values, never in keys. Check the shape at every return if the data is
   built dynamically.
 - **Detect**: an action callback that returns a dict keyed by ids, or by any runtime string.
@@ -323,8 +324,8 @@ Measured on 2025.2.
   `reference/canonical/scripting/guides/python-packages.md`.) If the step still does not run, run pip by hand
   **on the Indigo server**, with that server's Indigo Python, targeting `Contents/Packages`.
   Wheels built on a Mac with a different CPU architecture will not load.
-- **Detect**: a marker file or a populated `Contents/Packages` committed to the repo. Keep that
-  folder in `.gitignore`.
+- **Detect**: a marker file, or pip-installed packages, committed under `Contents/Packages`. Keep
+  that folder in `.gitignore`; the only exception is a deliberately hand-bundled pure-Python package.
 
 ---
 

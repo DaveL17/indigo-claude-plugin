@@ -60,15 +60,18 @@ Read the diff against the **Detect** line of each `gotchas.md` entry, then check
 1. **XML and code agree.** Every callback named in XML exists on the `Plugin` class; every state
    key written is declared; new states on an existing device type have a state-list refresh.
 2. **Not plain Python.** No `__file__`; no `pop`, `setdefault`, `copy` or in-place nested mutation
-   on Indigo dicts; no `time.sleep` in the concurrent thread; `super()` used only where required.
-3. **State writes.** Keyword arguments after `value`; no unconditional writes to devices tracked
-   as offline; display text cleared explicitly.
+   on Indigo dicts; no `time.sleep` in the concurrent thread. `super().__init__()` is called; `startup` and
+   `shutdown` do not call `super()`; overridden `deviceCreated`, `deviceDeleted` and
+   `deviceUpdated` do call the base.
+3. **State writes.** Keyword arguments after `value`; no unconditional writes, in a refresh or health loop, to
+   devices tracked as offline; display text cleared explicitly.
 4. **Failures stay visible.** No broad `except` that returns an empty or default value; `KeyError`
    handled apart from other lookup failures; skipped work is logged or reported to the caller.
 5. **Tests.** Fakes are strict; the failure paths are tested; no test blesses a silent empty
    result.
-6. **Release housekeeping.** Version bumped if the repo requires it; no `Contents/Packages`
-   contents or pip marker files committed.
+6. **Release housekeeping.** Version bumped if the repo requires it; no pip marker file and no
+   pip-installed packages committed under `Contents/Packages` (a deliberately hand-bundled
+   pure-Python package is the exception).
 
 ## Deploy and verify
 

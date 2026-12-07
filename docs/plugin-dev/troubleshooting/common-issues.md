@@ -45,7 +45,7 @@
    ModuleNotFoundError: No module named 'requests'
    ```
    - Add a `requirements.txt` in `Contents/Server Plugin/` — Indigo auto-installs on load (needs `ServerApiVersion` ≥ 3.4)
-   - Preferred over relying on system Python packages (which vanish on Python upgrades). Manual bundling into `Contents/Packages/` via `pip3 install -t` is also supported — see canonical `reference/canonical/scripting/guides/python-packages.md`
+   - Preferred over relying on system Python packages (which vanish on Python upgrades). Manual bundling into `Contents/Packages/` via `pip3 install -t` is supported for limited cases — see [Bundling packages by hand](#bundling-packages-by-hand-when-it-is-right-and-when-it-breaks)
    - See [Python Dependencies](#python-dependency-issues) below
 
 3. **API Version Mismatch**
@@ -316,7 +316,7 @@ The marker filename is version-keyed:
 | 2025.2         | `3.13-pip-install-log-success.txt`            |
 | 2025.1 / older | `pip-install-log-success.txt`                 |
 
-Never `pip install` into the system Python — those packages disappear on any Python upgrade. `requirements.txt` is the **preferred** path (auto-install requires `ServerApiVersion` ≥ 3.4); manual bundling into `Contents/Packages/` with `pip3 install -t` is the supported fallback for older API levels or vendored builds. See canonical `reference/canonical/scripting/guides/python-packages.md`.
+Never `pip install` into the system Python — those packages disappear on any Python upgrade. `requirements.txt` is the **preferred** path (auto-install requires `ServerApiVersion` ≥ 3.4); manual bundling into `Contents/Packages/` with `pip3 install -t` is the fallback for older API levels and a few other cases, described in [Bundling packages by hand](#bundling-packages-by-hand-when-it-is-right-and-when-it-breaks). See also canonical `reference/canonical/scripting/guides/python-packages.md`.
 
 ### Force Reinstall
 
@@ -352,12 +352,21 @@ deliberate exception, and it depends on what the package contains.
 
 | Package | Bundle by hand? |
 |---|---|
-| Pure Python, no compiled parts, in all of its dependencies | Safe. It loads on any architecture and Python version the code supports. |
+| Pure Python, no compiled parts, in all of its dependencies | Workable. No architecture problem; see the note on Python versions below. |
 | Has compiled parts (`.so` files), itself or in a dependency | Only if built on the Indigo server itself, with that server's Indigo Python. A build from another Mac fails with `dlopen` errors. |
 
-Reasons to bundle a pure-Python package: the pip install would pull in a dependency that has to
-be compiled on the user's machine and may fail there, or the plugin must work with no network at
+Reasons to bundle a pure-Python package: the plugin targets `ServerApiVersion` below 3.4, where
+`requirements.txt` is not processed; the pip install would pull in a dependency that has to be
+compiled on the user's machine and may fail there; or the plugin must work with no network at
 install time. Say why in the repo, and pin the bundled version.
+
+"Pure Python" has to hold for the whole dependency tree as installed. pip decides which
+dependencies to fetch using the Python that runs it, so install with the oldest Python the plugin
+supports, or a package needed only on older versions will be missing there.
+
+A hand-bundled package is the one thing under `Contents/Packages/` that belongs in git. Keep the
+folder ignored and add a narrow exception for that package (`!Contents/Packages/<package>/`).
+Never commit a pip marker file or anything pip installed from `requirements.txt`.
 
 Rules either way:
 

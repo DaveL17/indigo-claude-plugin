@@ -283,7 +283,7 @@ class Plugin(indigo.PluginBase):
                 continue
             except Exception:
                 # The lookup itself failed (busy or disconnected server).
-                self.logger.exception(f"Could not look up device {dev_id}, update skipped")
+                self.logger.warning(f"Could not look up device {dev_id}, update skipped", exc_info=True)
                 continue
             try:
                 self._update_device(dev)
