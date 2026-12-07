@@ -27,16 +27,17 @@ entry (symptom, cause, fix, how to detect) in [`gotchas.md`](gotchas.md) or a fi
 
 - `indigo.devices[id]` raises `KeyError` for "gone" and other exceptions for "lookup failed".
   Handle them separately. → [gotcha](gotchas.md#indigodevicesid-fails-in-two-different-ways)
-- Do not return an empty result from an `except`. An empty answer and a failed lookup must look
-  different to the caller.
-- `getPlugin` never raises; check `isInstalled()`. `executeAction` reports a bad action id only
-  with `waitUntilDone=True`. → [gotcha](gotchas.md#getplugin-never-raises)
+- As general practice, do not return an empty result from an `except`. An empty answer and a
+  failed lookup must look different to the caller.
+- `getPlugin` never raises; check `isInstalled()`. → [gotcha](gotchas.md#getplugin-never-raises)
+- `executeAction` reports a bad action id only with `waitUntilDone=True`. → [gotcha](gotchas.md#executeaction-only-reports-a-bad-action-id-when-it-waits)
 
 ## XML and code must agree
 
-- Every `<CallbackMethod>`, list `method` and validation callback named in XML must resolve as a
-  method of the `Plugin` class (inherited is fine; a method on a helper object is not found).
-- Every state key written in code must be declared in `Devices.xml`.
+- Every `<CallbackMethod>`, list `method` and validation callback named in XML must exist as a
+  method of the `Plugin` class, defined on it or inherited (a mixin, for example).
+- Every state key written in code must be declared in `Devices.xml` or returned by your
+  `getDeviceStateList()` override. → [devices](concepts/devices.md)
 - ConfigUI value callbacks return `(indigo.Dict, indigo.Dict)`, never plain dicts. → [gotcha](gotchas.md#configui-value-callbacks-must-return-indigodict)
 - `uiPath` is PascalCase with no spaces. Separators need an `id`. → [actions](concepts/actions.md), [gotcha](gotchas.md#a-menu-separator-needs-an-id)
 - Action return values: dict keys must be valid XML names, so never device ids. → [gotcha](gotchas.md#action-return-values-dict-keys-must-be-valid-xml-names)

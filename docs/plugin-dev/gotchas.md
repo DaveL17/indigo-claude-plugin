@@ -53,6 +53,8 @@ Measured on 2026.1.
 - **Symptom**: `prefs["items"].append(x)` runs without error and the item is not there afterwards.
 - **Cause**: reading a nested list or dict returns a copy, so the mutation is made on the copy.
 - **Fix**: read, modify, assign back: `items = prefs["items"]; items.append(x); prefs["items"] = items`.
+  To overwrite one nested value, `setitem_in_item` avoids the copy (documented in
+  `reference/canonical/scripting/iom-concepts.md`).
 - **Detect**: any in-place mutation chained off a subscript of prefs, props or a values dict.
 
 ---
@@ -198,8 +200,8 @@ Measured on 2025.2.
   built dynamically.
 - **Detect**: an action callback that returns a dict keyed by ids, or by any runtime string.
 
-The first time you call a new action that returns a value, call it from an `indigo-host` script or
-with `waitUntilDone=False`, not through a web or MCP client that a hang would take down.
+The first time you call a new action that returns a value, call it from an `indigo-host` script
+with `waitUntilDone=True`, not through a web or MCP client that a hang would take down.
 
 ### Device groups are ordered by age, and the oldest member is the root
 
@@ -241,7 +243,8 @@ Applies to `getDeviceConfigUiValues`, `getPrefsConfigUiValues`, `getMenuActionCo
 
 - **Symptom**: a field shows for a value it should not match.
 - **Cause**: the binding matches if the bound field's value contains the string. It is not an
-  equality test.
+  equality test. The reference says so, in `reference/canonical/plugin-dev/reference/xml/configui/label.md`,
+  but it is easy to miss.
 - **Fix**: use marker values that are not substrings of one another (`"yes"` and `"no"` are safe;
   `"on"` and `"none"` are not).
 - **Detect**: binding values where one is contained in another.
@@ -307,14 +310,17 @@ Measured on 2025.2.
 
 - **Symptom**: `No module named X` on startup, and the event log has no
   `Processing requirements for plugin` line, or it says `previously processed, continuing startup`.
-- **Cause**: Indigo skips the install when `Contents/Packages/pip-install-log-success.txt` or
-  `pip-install-log-error.txt` exists. Shipping either file in the bundle, or a failed first
-  attempt, stops later attempts. Some plugins have also been seen to skip the step with no log
-  line at all, cause unknown.
-- **Fix**: delete the marker file and reload. If the step still does not run, run pip by hand
+- **Cause**: Indigo skips the install when the success marker exists in `Contents/Packages/`. The
+  filename is version-keyed: `3.13-pip-install-log-success.txt` on 2025.2, and
+  `pip-install-log-success.txt` on 2025.1 and older. A marker shipped in the bundle by accident
+  means the install never runs for anyone. Some plugins have also been seen to skip the step with
+  no log line at all, cause unknown.
+- **Fix**: delete the marker file and reload. (A failed install is retried on each reload, per
+  `reference/canonical/scripting/guides/python-packages.md`.) If the step still does not run, run pip by hand
   **on the Indigo server**, with that server's Indigo Python, targeting `Contents/Packages`.
   Wheels built on a Mac with a different CPU architecture will not load.
-- **Detect**: marker files or a populated `Contents/Packages` committed to the repo by accident.
+- **Detect**: a marker file or a populated `Contents/Packages` committed to the repo. Keep that
+  folder in `.gitignore`.
 
 ---
 
@@ -362,7 +368,8 @@ These are covered in full elsewhere. One line each, so this page works as a comp
 
 ## Adding an entry
 
-Add an entry when a behaviour cost real time and is not in the canonical reference. Keep the four
+Add an entry when a behaviour cost real time and is missing from the canonical reference, or is in
+it but easy to miss (cite the page). Keep the four
 parts, say which Indigo version it was measured on, and say what was not measured. If the lesson
 belongs to one topic and needs long examples, put it in the matching `concepts/` page and add a
 row to the table above.
