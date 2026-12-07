@@ -195,8 +195,10 @@ Measured on 2025.2.
   Indigo Web Server can stop answering.
 - **Cause**: Indigo serialises an action's return value as XML, so each dict key becomes a tag
   name. A key that starts with a digit, such as a device id, is illegal.
-- **Fix**: return only `None`, bools, numbers, strings, lists, and dicts whose keys start with a
-  letter or `_`. Put ids in values, never in keys. Check the shape at every return if the data is
+- **Fix**: return only `None`, bools, numbers, strings, lists, and dicts whose keys use only a
+  letter or `_` first, then letters, digits, `-`, `_` and `.` (so no spaces), and do not start with
+  `xml`.
+  Put ids in values, never in keys. Check the shape at every return if the data is
   built dynamically.
 - **Detect**: an action callback that returns a dict keyed by ids, or by any runtime string.
 
@@ -236,7 +238,10 @@ Applies to `getDeviceConfigUiValues`, `getPrefsConfigUiValues`, `getMenuActionCo
   ```
 
 - **Cause**: a plain `dict` fails inside Indigo's bridge, after your callback has returned.
-- **Fix**: `values = indigo.Dict(plugin_props); errors = indigo.Dict(); return (values, errors)`.
+- **Fix**: build both members as `indigo.Dict` and return `(values, errors)`. Callbacks that
+  receive `plugin_props` (device, action, event) start from `indigo.Dict(plugin_props)`. The prefs
+  and menu callbacks have no such parameter and start from `indigo.Dict()`. Signatures are in
+  [`concepts/plugin-lifecycle.md`](concepts/plugin-lifecycle.md).
 - **Detect**: any of the five callbacks returning `{}`, `dict(...)` or a dict literal.
 
 ### `visibleBindingValue` is a contains match
@@ -319,8 +324,8 @@ Measured on 2025.2.
   `reference/canonical/scripting/guides/python-packages.md`.) If the step still does not run, run pip by hand
   **on the Indigo server**, with that server's Indigo Python, targeting `Contents/Packages`.
   Wheels built on a Mac with a different CPU architecture will not load.
-- **Detect**: a marker file or a populated `Contents/Packages` committed to the repo. Keep that
-  folder in `.gitignore`.
+- **Detect**: a marker file, or pip-installed packages, committed under `Contents/Packages`. Keep
+  that folder in `.gitignore`; the only exception is a deliberately hand-bundled pure-Python package.
 
 ---
 

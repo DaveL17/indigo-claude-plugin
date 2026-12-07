@@ -271,8 +271,12 @@ def deviceStartComm(self, dev):
 
     self.logger.info(f"Starting device: {dev.name}")
 
-    # Refresh state list if Devices.xml changed
-    dev.stateListOrDisplayStateIdChanged()
+    # Refresh state list if Devices.xml changed. Guarded so one device
+    # cannot stop the others from starting.
+    try:
+        dev.stateListOrDisplayStateIdChanged()
+    except Exception:
+        self.logger.exception(f"Could not refresh the state list for {dev.name}")
 
     # Initialize device-specific resources
     self.devices_dict[dev.id] = {

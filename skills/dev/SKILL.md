@@ -78,7 +78,7 @@ review; each line links to the full entry in `docs/plugin-dev/gotchas.md`.
 - Handle `self.StopThread` in `runConcurrentThread`
 - Log with `self.logger.debug/info/warning/error/exception()`
 - Python 3.10–3.13 (see version table in `docs/plugin-dev/quick-start.md`)
-- Use `requirements.txt` in `Contents/Server Plugin/` — Indigo auto-installs into `Contents/Packages/`. Never `pip install` into system Python.
+- Use `requirements.txt` in `Contents/Server Plugin/` — Indigo auto-installs into `Contents/Packages/`. Never `pip install` into system Python. Hand-bundle only pure-Python packages, with a stated reason.
 - `CFBundleIdentifier` in Info.plist must be globally unique
 
 ## Device Types (Devices.xml)
@@ -135,28 +135,12 @@ on-ramps/patterns kept alongside canonical. All paths below are relative to `${C
 > `_`-prefix rule, the `getDependencies` traps (never-empty dict, group siblings), and ConfigUI
 > layout (the longest Label sets the label column; put long text in `<Description>`).
 
-| Topic | File |
-|-------|------|
+| Need | File |
+|------|------|
 | **Pre-edit card — read before any change** | `docs/plugin-dev/before-you-edit.md` |
+| **Route by task — build, fix a bug, add tests, review, deploy** | `docs/plugin-dev/tasks.md` |
 | **Gotchas — symptom, cause, fix, how to detect** | `docs/plugin-dev/gotchas.md` |
-| **Field notes — undocumented device/state/action/event gotchas** | `docs/plugin-dev/concepts/{devices,actions,events,plugin-preferences,configui}.md` |
-| Plugin lifecycle (workspace on-ramp) | `docs/plugin-dev/concepts/plugin-lifecycle.md` |
-| plugin.py lifecycle methods (reference) | `reference/canonical/plugin-dev/reference/plugin-py/general-methods.md` |
-| Device start/stop/config/action callbacks | `reference/canonical/plugin-dev/reference/plugin-py/device-methods.md` |
-| Devices.xml (device types, states, subType) | `reference/canonical/plugin-dev/reference/xml/devices.md` |
-| ConfigUI fields & bindings | `reference/canonical/plugin-dev/reference/xml/configui.md` (+ `configui/` subpages) |
-| ConfigUI validation methods (+ `ValidationError`) | `reference/canonical/plugin-dev/reference/xml/configui/validation.md` |
-| Actions.xml | `reference/canonical/plugin-dev/reference/xml/actions.md` |
-| MenuItems.xml (+ callback contract) | `reference/canonical/plugin-dev/reference/xml/menuitems.md` |
-| Events.xml / custom triggers | `reference/canonical/plugin-dev/reference/xml/events.md` |
-| PluginConfig.xml & preferences | `reference/canonical/plugin-dev/reference/xml/pluginconfig.md` |
-| HTTP request handling (IWS) | `reference/canonical/plugin-dev/reference/plugin-py/http-requests.md` |
-| Logging | `reference/canonical/plugin-dev/reference/plugin-py/logging.md` |
-| Dev environment (symlink workflow, debuggers) | `reference/canonical/plugin-dev/reference/dev-environment.md` |
-| API patterns (state updates, replaceOnServer) | `docs/plugin-dev/patterns/api-patterns.md` |
-| Testing patterns (pytest mocks, TestingBase) | `docs/plugin-dev/patterns/testing.md` |
-| Troubleshooting | `docs/plugin-dev/troubleshooting/common-issues.md` |
-| SDK examples guide | `docs/plugin-dev/examples/sdk-examples-guide.md` |
+| **Topic lookup — every callback, XML file and pattern page** | the routing tables in `commands/dev.md` |
 
 ### Indigo Object Model (scripting reference — canonical)
 

@@ -15,11 +15,12 @@ pinned to Indigo 2025.2). The files here are workspace **on-ramps and patterns**
 | Need | Go to |
 |------|-------|
 | Before any edit to a plugin | `before-you-edit.md` |
+| Steps for a task (build, fix a bug, add tests, review, deploy) | `tasks.md` |
 | Traps that passed tests and review | `gotchas.md` |
 | Getting started / scaffolding | `quick-start.md` |
 | Lifecycle, `super()` footguns | `concepts/plugin-lifecycle.md` |
 | State updates, `replaceOnServer` patterns | `patterns/api-patterns.md` |
-| Testing (pytest mocks, TestingBase) | `patterns/testing.md` |
+| Testing (pytest mocks, strict fakes, failure paths, TestingBase) | `patterns/testing.md` |
 | Contributing to IndigoDomotics open source | `patterns/open-source-contributing.md` |
 | Troubleshooting (workspace-specific) | `troubleshooting/common-issues.md` |
 | SDK example catalog | `examples/sdk-examples-guide.md` |

@@ -2,7 +2,7 @@
 
 How to test Indigo plugins. Two complementary patterns:
 
-- **Pattern A — Unit tests with mocks**: fast, no Indigo runtime required, runs in CI.
+- **Pattern A — Unit tests with mocks**: fast, no Indigo runtime required, runs in CI. Includes [strict fakes](#fakes-must-be-as-strict-as-indigo) and [testing the failure paths](#testing-the-failure-paths).
 - **Pattern B — Live integration with TestingBase**: exercises a real running Indigo server, catches integration bugs and validates plugin XML.
 
 They are complementary, not alternatives. Run A often, B before a release.
@@ -44,6 +44,80 @@ def mock_logger():
 ```
 
 Tests then import plugin modules and inject `mock_logger` (and other fixtures) where the plugin would normally use `self.logger`. Run with `pytest` — no Indigo running, no credentials, no network.
+
+### Fakes must be as strict as Indigo
+
+A bare `Mock()` accepts any call, and a plain `dict` has methods `indigo.Dict` lacks. Bugs have shipped with a green suite for exactly that reason (the cases are listed in [`../gotchas.md`](../gotchas.md#why-the-tests-were-green)). Three rules:
+
+1. **Copy the real signature, read from the server.** `/usr/local/indigo/indigo-host -e "return indigo.Device.updateStateOnServer.__doc__"` prints it. A fake written from the docs repeats the docs' mistakes.
+2. **Fail where Indigo fails.** Unknown state keys raise; the methods `indigo.Dict` lacks raise.
+3. **Use the fake everywhere.** Harness prefs created as `{}` bypass the guard.
+
+```python
+class FakeIndigoDict(dict):
+    """Stand-in for indigo.Dict: the methods Indigo lacks raise here too."""
+
+    _ABSENT = frozenset({"pop", "popitem", "setdefault", "copy"})
+
+    def __getattribute__(self, name):
+        if name in FakeIndigoDict._ABSENT:
+            raise AttributeError(f"'Dict' object has no attribute '{name}'")
+        return super().__getattribute__(name)
+
+
+class FakeDevice:
+    """Rejects writes to states that are not declared, as a real device does."""
+
+    def __init__(self, dev_id, declared_states):
+        self.id = dev_id
+        self.states = {key: None for key in declared_states}
+        self.error_state = None
+
+    def updateStateOnServer(self, key, value, decimalPlaces=-1, triggerEvents=True,
+                            clearErrorState=True, uiValue=None):
+        if key not in self.states:
+            raise KeyError(f"state key {key} not defined")
+        self.states[key] = value
+        if clearErrorState:
+            self.error_state = None
+```
+
+Indigo itself logs and ignores a write to an undeclared state. The fake raises so that the test fails. The fake does not copy everything: nested reads from a real `indigo.Dict` return copies, and this one does not.
+
+---
+
+## Testing the failure paths
+
+Most bugs that get past a passing suite and a review are not wrong answers. They are honest-looking answers produced when the code could not do its job. A function that returns `[]` because a lookup failed looks the same as one that found nothing, and whatever calls it will act on that.
+
+Happy-path tests do not find these, because the code does what it was written to do. Three habits do.
+
+**1. List each dependency's failure modes, not only its return values.** For every helper the code calls, ask how many different ways it can fail and whether they mean different things. Be careful with helpers whose contract is "best effort, returns `None` on failure": that is fine for a display label and dangerous once it decides behaviour. Indigo's collections raise `KeyError` for "no such object" and other exceptions for "the lookup failed" (see [`../gotchas.md`](../gotchas.md#indigodevicesid-fails-in-two-different-ways)); merge the two and a server problem becomes a confident wrong answer.
+
+**2. Write one test for each promise the code makes, phrased against it.** Ask "when could this return nothing and be wrong?", not "does it find X?". The question works before you know the mechanism.
+
+**3. To assert that something did not happen, make it fatal.** Give the code a dependency that raises if touched, then assert you got the other outcome, and assert the dependency recorded no calls. The second check matters: a broad `except` in the code under test would swallow the raise. This pins ordering (the cheap check runs before the expensive one) and isolation (a failure in new code cannot discard a result the old code already had). Neither shows in the output alone.
+
+```python
+def test_gone_device_is_skipped_without_touching_the_api(plugin):
+    plugin.api = Mock()
+    plugin.api.fetch.side_effect = AssertionError("API must not be called for a deleted device")
+    plugin.devices = {}                      # lookup raises KeyError
+    plugin.refresh(dev_id=123)
+    assert plugin.api.mock_calls == []       # nothing on the API was called, even if a raise was swallowed
+
+
+def test_failed_lookup_is_reported_not_read_as_gone(plugin, mock_logger):
+    plugin.devices = Mock()
+    plugin.devices.__getitem__ = Mock(side_effect=RuntimeError("server busy"))
+    result = plugin.refresh(dev_id=123)
+    assert result.skipped == [123]           # the caller can tell it was not done
+    mock_logger.warning.assert_called_once()
+```
+
+**Say so in the result.** When a pass is skipped or results are thinned, the return value carries that (a `skipped` list, an `errors` field, a status string), following whatever convention the plugin already has. A precondition that cannot be met is a failed call, with an error naming the likely cause. It is not an empty result.
+
+**Watch for tests that bless a swallow.** A test named `..._returns_empty_when_<thing>_unavailable` that asserts a count of zero has pinned the bug as intended behaviour. Not crashing is right. Returning a bare zero is not.
 
 ---
 
