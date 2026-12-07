@@ -65,6 +65,12 @@ class Plugin(indigo.PluginBase):
         # Release resources — Do NOT call super().shutdown()
 ```
 
+## Before editing any plugin file
+
+Read `docs/plugin-dev/before-you-edit.md` (relative to `${CLAUDE_PLUGIN_ROOT}`) first, for every
+change including one-line fixes. It is one short page of the traps that have passed tests and
+review; each line links to the full entry in `docs/plugin-dev/gotchas.md`.
+
 ## Essential Rules
 
 - Always call `super().__init__()` in `__init__` (but NOT super() in startup/shutdown)
@@ -131,6 +137,8 @@ on-ramps/patterns kept alongside canonical. All paths below are relative to `${C
 
 | Topic | File |
 |-------|------|
+| **Pre-edit card — read before any change** | `docs/plugin-dev/before-you-edit.md` |
+| **Gotchas — symptom, cause, fix, how to detect** | `docs/plugin-dev/gotchas.md` |
 | **Field notes — undocumented device/state/action/event gotchas** | `docs/plugin-dev/concepts/{devices,actions,events,plugin-preferences,configui}.md` |
 | Plugin lifecycle (workspace on-ramp) | `docs/plugin-dev/concepts/plugin-lifecycle.md` |
 | plugin.py lifecycle methods (reference) | `reference/canonical/plugin-dev/reference/plugin-py/general-methods.md` |

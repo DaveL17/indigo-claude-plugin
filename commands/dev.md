@@ -22,10 +22,17 @@ single canonical page (each is small and topic-scoped) over broad loads. When un
 start from `reference/canonical/INDEX.md` — the routing manifest for every canonical page. All
 paths below are relative to `${CLAUDE_PLUGIN_ROOT}` (this plugin), not the user's project.
 
+### Before editing any plugin file
+
+Read `docs/plugin-dev/before-you-edit.md` first, for every change including one-line fixes. It is
+one short page; each line links to the full entry in `docs/plugin-dev/gotchas.md`.
+
 ### Workspace on-ramps & patterns (small, hand-maintained)
 
 | File | Use For |
 |------|---------|
+| `docs/plugin-dev/before-you-edit.md` | **Pre-edit card** — read before any change to a plugin |
+| `docs/plugin-dev/gotchas.md` | **Gotchas** — traps that passed tests and review (symptom, cause, fix, how to detect) |
 | `docs/plugin-dev/quick-start.md` | Getting started (opinionated on-ramp) |
 | `docs/plugin-dev/concepts/plugin-lifecycle.md` | Lifecycle narrative + `super()` rules |
 | `docs/plugin-dev/concepts/{devices,actions,events,plugin-preferences,configui}.md` | **Field notes** — undocumented gotchas (state-ID naming, live-list cache trap, `uiPath` crash, cross-plugin actions, custom-event traps, `_`-prefix rule, `getDependencies` traps, ConfigUI layout) |
@@ -82,6 +89,7 @@ Indigo Object Model (scripting) — `reference/canonical/scripting/`:
 
 | User asks about | Read |
 |-----------------|------|
+| Any edit to an existing plugin, any bug fix | `docs/plugin-dev/before-you-edit.md`, then the `gotchas.md` entry for the area touched |
 | "Create a plugin" / getting started | `docs/plugin-dev/quick-start.md`, then `snippets/plugin-base-template.py` |
 | Plugin lifecycle / `super()` footguns | `docs/plugin-dev/concepts/plugin-lifecycle.md` + `reference/canonical/plugin-dev/reference/plugin-py/device-methods.md` |
 | Device design, Devices.xml, `subType` | `reference/canonical/plugin-dev/reference/xml/devices.md` |
