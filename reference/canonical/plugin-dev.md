@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugin-dev/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugin-dev/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Plugin Development
 

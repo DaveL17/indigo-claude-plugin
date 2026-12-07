@@ -1,8 +1,11 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/scripting/reference/event-data-paths/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/scripting/reference/event-data-paths/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
-# Events Data Path Specifiers
+# Event Data Path Specifiers
+
 ## Path Strings
+
 Path strings use a specific syntax and require knowledge about the data you'll be working with. For example, given this Indigo event data:
+
 ```json
 {
     "foo": 1234567890,
@@ -61,9 +64,10 @@ You can go deeper like this:
 | *`more_data.c[3]`* | 4  # The value of key "c" is a list and the fourth element (index 3) of that list is 4                                 |
 
 
-You can chain these path strings as needed, such as *`some_json[3].a.foo[9]`*. NOTE: if a path string is not provided, Indigo will return the entire payload. Any path that includes a collection (like the lists and dicts above), Indigo will convert it to JSON and respond with that data.
+You can chain these path strings as needed, such as *`some_json[3].a.foo[9]`*. NOTE: if a path string is not provided, Indigo will return the entire payload. Indigo will convert any path that includes a collection (like the lists and dicts above) to JSON and respond with that data.
 
 ## Indigo-Supplied Event Data
+
 We updated most of the built-in events (Triggers, Schedules, etc.) to pass through the event data that's specific to those events. All events, regardless of what they are, will contain the following values:
 
 ```json
@@ -80,10 +84,11 @@ The `event-indigo-id` is the Indigo ID for the trigger, schedule, or action grou
 Each specific trigger/schedule/action group may add additional data that will assist you later in the event processing chain. The following blocks provide samples of event data that Indigo supplies for various events.
 
 ### Action Groups
+
 ```json
 [
   {
-    "_comment": "This is what you get when you execute an action group from the http api",
+    "_comment": "This is what you get when you execute an action group from the HTTP api",
     "event-indigo-id": 1893263747,
     "event-type": "ActionGroup",
     "source": "api-http",
@@ -120,6 +125,7 @@ Each specific trigger/schedule/action group may add additional data that will as
 ```
 
 ### Control Page Clicks
+
 ```json
 {
   "client-ip": "127.0.0.1",
@@ -132,11 +138,12 @@ Each specific trigger/schedule/action group may add additional data that will as
 ```
 
 ### Device State Change Trigger
+
 If a device state has any change.
 
 ```python
 {
-  "_comment": "When the server executes a has any change device state change trigger"
+  "_comment": "When the server executes a has any change device state change trigger",
   "change-type": "any change",
   "change-type-iom": "indigo.kStateChange.Changes",
   "device-id": 1167180255,
@@ -151,10 +158,11 @@ If a device state has any change.
 ```
 
 ### Insteon Command Received
+
 ```json
 [
   {
-    "_comment": "when any insteon command is received",
+    "_comment": "when any Insteon command is received",
     "event-indigo-id": 1086420814,
     "event-type": "InsteonCommandReceivedTrigger",
     "insteon-cmd-rcvd": {
@@ -171,7 +179,7 @@ If a device state has any change.
     "timestamp": "2025-09-24T15:00:12"
   },
   {
-    "_comment": "when a double-tap off command is received"
+    "_comment": "when a double-tap off command is received",
     "event-indigo-id": 1398699236,
     "event-type": "InsteonCommandReceivedTrigger",
     "insteon-cmd-rcvd": {
@@ -191,6 +199,7 @@ If a device state has any change.
 ```
 
 ### Server Executed Schedules
+
 When the server executes a schedule during normal operation.
 
 ```json
@@ -203,6 +212,7 @@ When the server executes a schedule during normal operation.
 ```
 
 ### Variable Changes
+
 ```python
 [
   {
@@ -290,6 +300,7 @@ When the server executes a schedule during normal operation.
 ```
 
 ### Z-Wave
+
 ```python
 [
   {

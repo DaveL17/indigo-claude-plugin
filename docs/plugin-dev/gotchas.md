@@ -316,8 +316,9 @@ Measured on 2025.2.
 - **Symptom**: `No module named X` on startup, and the event log has no
   `Processing requirements for plugin` line, or it says `previously processed, continuing startup`.
 - **Cause**: Indigo skips the install when the success marker exists in `Contents/Packages/`. The
-  filename is version-keyed: `3.13-pip-install-log-success.txt` on 2025.2, and
-  `pip-install-log-success.txt` on 2025.1 and older. A marker shipped in the bundle by accident
+  filename is version-keyed: `3.13-pip-install-log-success.txt` on 2025.2 and later, and
+  `pip-install-log-success.txt` on 2025.1 and older. A failed run leaves the matching
+  `-error.txt` file beside it, which holds pip's output. A marker shipped in the bundle by accident
   means the install never runs for anyone. Some plugins have also been seen to skip the step with
   no log line at all, cause unknown.
 - **Fix**: delete the marker file and reload. (A failed install is retried on each reload, per

@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/scripting/reference/utils/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/scripting/reference/utils/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Utility Classes & Functions
 
@@ -11,8 +11,8 @@ reached through the `indigo.utils.` prefix from any Indigo Python script or plug
 
 | Name | Base | Description |
 | --- | --- | --- |
-| <span class="nw cb">`IndigoJSONEncoder`</span> | <span class="nw cb">`json.JSONEncoder`</span> | A JSON encoder that converts Python `date`/`datetime` objects (and `NaN`) so they can be serialized. Very useful when encoding a device dictionary into JSON: `json.dumps(dict(my_device), cls=indigo.utils.IndigoJSONEncoder)`. The original name `JSONDateEncoder` is still available as an alias. |
-| <span class="nw cb">`ValidationError`</span> | <span class="nw cb">`Exception`</span> | An exception for reporting validation problems. It can carry a single summary message or a whole dictionary of field-specific errors. See [ValidationError](#validationerror) below. |
+| `IndigoJSONEncoder` | `json.JSONEncoder` | A JSON encoder that converts Python `date`/`datetime` objects (and `NaN`) so they can be serialized. Very useful when encoding a device dictionary into JSON: `json.dumps(dict(my_device), cls=indigo.utils.IndigoJSONEncoder)`. The original name `JSONDateEncoder` is still available as an alias. |
+| `ValidationError` | `Exception` | An exception for reporting validation problems. It can carry a single summary message or a whole dictionary of field-specific errors. See [ValidationError](#validationerror) below. |
 
 ### IndigoJSONEncoder { #indigojsonencoder }
 
@@ -38,29 +38,29 @@ example to mark the offending fields when validating a Config UI.
 
 <span class="ca">**Constructor**</span>
 
-<span class="nw cb">`indigo.utils.ValidationError(message, error_state_str=None, error_dict=None)`</span>
+`indigo.utils.ValidationError(message, error_state_str=None, error_dict=None)`
 
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
-| <span class="nw cb">`message`</span> | Yes | string | A general message summarizing the entire validation. Useful for logging. |
-| <span class="nw cb">`error_state_str`</span> | No | string | If the validation represents a device state issue, this string is used as the device's error state in the various UIs. Pass an empty string to clear any existing error. |
-| <span class="nw cb">`error_dict`</span> | No | dict | A dictionary of field names mapped to error message(s) — each value may be a single string or a list of strings. |
+| `message` | Yes | string | A general message summarizing the entire validation. Useful for logging. |
+| `error_state_str` | No | string | If the validation represents a device state issue, this string is used as the device's error state in the various UIs. Pass an empty string to clear any existing error. |
+| `error_dict` | No | dict | A dictionary of field names mapped to error message(s) — each value may be a single string or a list of strings. |
 
 <span class="ca">**Attributes**</span>
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| <span class="nw cb">`error_message`</span> | string | The general summary message passed to the constructor. |
-| <span class="nw cb">`error_state_str`</span> | string or None | The optional device error-state string. |
-| <span class="nw cb">`error_dict`</span> | dict | The dictionary of field/key → error message(s). |
+| `error_message` | string | The general summary message passed to the constructor. |
+| `error_state_str` | string or None | The optional device error-state string. |
+| `error_dict` | dict | The dictionary of field/key → error message(s). |
 
 <span class="ca">**Methods**</span>
 
 | Method | Description |
 | --- | --- |
-| <span class="nw cb">`add_error(key, description)`</span> | Add an error for `key` (e.g. a field name). `description` can be a single string or a list of strings. If the key already has an error, the new message is appended (the value becomes a list). |
-| <span class="nw cb">`remove_error(key)`</span> | Remove and return all error message(s) for `key`. Note that this removes the entire key, including any multiple messages. |
-| <span class="nw cb">`raise_if_errors()`</span> | Raise this exception if there is anything to report — i.e. if `error_dict` is non-empty or `error_state_str` is not `None`. Otherwise does nothing. |
+| `add_error(key, description)` | Add an error for `key` (e.g. a field name). `description` can be a single string or a list of strings. If the key already has an error, the new message is appended (the value becomes a list). |
+| `remove_error(key)` | Remove and return all error message(s) for `key`. Note that this removes the entire key, including any multiple messages. |
+| `raise_if_errors()` | Raise this exception if there is anything to report — i.e. if `error_dict` is non-empty or `error_state_str` is not `None`. Otherwise does nothing. |
 
 A `ValidationError` is also iterable: calling `dict(my_validation_error)` yields the contents of
 `error_dict`. And `str(my_validation_error)` produces a human-readable summary that includes the
@@ -103,10 +103,10 @@ indigo.utils.return_static_file("/some/path/to/file.json", status=400, path_is_r
 
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
-| <span class="nw cb">`file_path`</span> | Yes | string or list | A string path to the file, or a list of path parts ending in the file name. |
-| <span class="nw cb">`status`</span> | No | int | The HTTP status code to return. Defaults to `200`. |
-| <span class="nw cb">`path_is_relative`</span> | No | boolean | `True` if the path is relative to the Indigo install folder, `False` for a complete file path. Defaults to `True`. |
-| <span class="nw cb">`content_type`</span> | No | string | The MIME type for the `Content-Type` header. If omitted, an appropriate type is chosen from the file extension. |
+| `file_path` | Yes | string or list | A string path to the file, or a list of path parts ending in the file name. |
+| `status` | No | int | The HTTP status code to return. Defaults to `200`. |
+| `path_is_relative` | No | boolean | `True` if the path is relative to the Indigo install folder, `False` for a complete file path. Defaults to `True`. |
+| `content_type` | No | string | The MIME type for the `Content-Type` header. If omitted, an appropriate type is chosen from the file extension. |
 
 The returned `indigo.Dict` can be passed directly back to IWS from an HTTP processing call in your
 plugin. It looks something like this:
@@ -142,7 +142,7 @@ indigo.utils.validate_email_address("invalid address")             # False
 
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
-| <span class="nw cb">`address`</span> | Yes | string | A string that represents an email address. |
+| `address` | Yes | string | A string that represents an email address. |
 
 ### Boolean Functions { #boolean-functions }
 
@@ -181,7 +181,7 @@ indigo.utils.reverse_bool_str_value("closed")   # "open"
 
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
-| <span class="nw cb">`val`</span> | Yes | string | A string that represents a boolean value as mapped above. |
+| `val` | Yes | string | A string that represents a boolean value as mapped above. |
 
 ### Is Integer { #is-int }
 
@@ -196,7 +196,7 @@ indigo.utils.is_int("abc")    # False
 
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
-| <span class="nw cb">`value`</span> | Yes | any | Any Python object to test. |
+| `value` | Yes | any | Any Python object to test. |
 
 ## Converting indigo.Dict and indigo.List { #conversion-methods }
 

@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/api/http/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/api/http/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # HTTP API
 
@@ -7,34 +7,41 @@
     instances in JSON format, and **POST** requests to send commands to the Indigo Server.
 
 ## HTTP API Endpoints
+
 The following is a summary of endpoints (URLs that you will need to use the API) that are available (detail on each is further down):
 
 - `/v2/api/indigo.devices` - endpoint to get a list of devices
 - `/v2/api/indigo.devices/123456789` - endpoint to get a specific device instance (See [Device Objects](messages.md#device-objects) below)
 - `/v2/api/indigo.variables` - endpoint to get a list of variables
-- `/v2/api/indigo.variables/123456789` - endpoint to specific variable object  (See [Variable Objects](messages.md#variable-objects) below)
+- `/v2/api/indigo.variables/123456789` - endpoint to get a specific variable object  (See [Variable Objects](messages.md#variable-objects) below)
 - `/v2/api/indigo.actionGroups` - endpoint to get a list of action groups
 - `/v2/api/indigo.actionGroups/123456789` - endpoint to get a specific action group (See [Action Group Objects](messages.md#action-group-objects) below)
+- `/v2/api/indigo.tags` - endpoint to get the whole [tag library](#tags) (**new in Indigo 2026.1**)
 - `/v2/api/command` - endpoint to send Indigo a command (device control, variable update, action execution).
+
+The list endpoints also accept [`?tag=` and `?folder=` filters](#list-filters), new in Indigo 2026.1.
 
 You’ll receive full JSON objects which represent either a list of all instances of the object type requested (for example, a list of all action groups) or an individual Indigo object instance (a single device, variable, etc.) Each individual object will be different based on the object type, class and its definition (a custom device, for example). See the [Indigo Object Model](../scripting/iom-concepts.md) docs for details about each object type.
 
 ## Authentication
+
 HTTP API requests must be authenticated using an **API Key**. You can manage API Keys in the [Authorizations section of your Indigo Account](https://www.indigodomo.com/account/authorizations). Using keys instead of your Indigo Server username/password has several advantages: you can, at any time, revoke an API key, and it will immediately cause anything using it to fail. This will not affect anything else using your username/password or another API key, so your server protections against intrusions are much more granular. Also, if someone does manage to get your API Key, they can control devices, but they cannot modify your database (add/delete devices, etc.) - that is reserved for Indigo clients using the username/password.
 
 The best way to use an API Key is to include it in an **Authorization** header on your HTTP request. All the examples below show this approach. If you are using a system which does not allow you to set headers for your HTTP request, you can include the API Key as a query argument with the URL:
 
 `https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/indigo.devices/123456789?api-key=YOUR-API-KEY`
 
-When using HTTPS, such as when you are using your Indigo Reflector, then your API Key (in both instances) is protected by the TLS security used by the HTTPS protocol. You may use the API locally (or thorough your own router port forwarding), but those connections will be HTTP and **will not be secure**. It is highly recommended that you always use your Indigo Reflector because it provides a very simple and **secure** solution for accessing your system. 
+When using HTTPS, such as when you are using your Indigo Reflector, then your API Key (in both instances) is protected by the TLS security used by the HTTPS protocol. You may use the API locally (or through your own router port forwarding), but those connections will be HTTP and **will not be secure**. It is highly recommended that you always use your Indigo Reflector because it provides a very simple and **secure** solution for accessing your system. 
 
-!!! warning
-    Don't share your API keys with anyone who is not authorized to use them — especially in posts to the user forums.</span>
+!!! warning "Guard your API keys"
+    Don't share your API keys with anyone who is not authorized to use them — especially in posts to the user forums.
 
 ## Getting Device Objects
+
 The HTTP API includes a couple of methods for getting device instances as JSON objects.
 
 ### Getting All Device Objects
+
 [Device Objects](messages.md#device-objects) are JSON representations of an Indigo device instance. This JSON object will contain all information about the object, which you can use in your solutions. By using the endpoint without specifying a specific device id, you can get the complete list of all devices in your Indigo database:
 
 `/v2/api/indigo.devices`
@@ -43,8 +50,8 @@ Here are some examples in different languages/technologies that illustrate how t
 
 #### Pure Python 3 (no additional libraries)
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
 
 ```python
 # This is a pure python example - no additional libraries needed
@@ -63,8 +70,8 @@ with urlopen(req) as request:
 
 #### JavaScript run from nodejs (no additional libraries)
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
 
 ```javascript
 // Things that are specific to your environment
@@ -98,21 +105,22 @@ http.get(options, (response) => {
 
 #### Using curl from the command line
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
 
 ```bash
 curl -H "Authorization: Bearer YOUR-API-KEY" https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/indigo.devices
 ```
 
 ### Getting a Single Device Object
+
 Here are a few examples in different languages that illustrate how to get device objects.
 
 #### Pure Python 3 (no additional libraries) { #getting-a-single-device-object-pure-python-3-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo device ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo device ID.
 
 ```python
 # This is a pure python example - no additional libraries needed
@@ -132,9 +140,9 @@ with urlopen(req) as request:
 
 #### JavaScript run from nodejs (no additional libraries) { #getting-a-single-device-object-javascript-run-from-nodejs-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo device ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo device ID.
 
 ```javascript
 // Things that are specific to your environment
@@ -169,21 +177,22 @@ http.get(options, (response) => {
 
 #### Using curl from the command line { #getting-a-single-device-object-using-curl-from-the-command-line }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
 
 ```bash
 curl -H "Authorization: Bearer YOUR-API-KEY" https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/indigo.devices/123456789
 ```
 
 ### Controlling an Indigo Device
+
 You can control Indigo devices by sending commands through the API that instruct Indigo how to control the device. Indigo devices come in a variety of types, and each type has its own command set. See the [Device Command Messages](messages.md#device-command-messages) below for a description of all messages. For now, here are some simple examples to toggle devices:
 
 #### Pure Python 3 (no additional libraries) { #controlling-an-indigo-device-pure-python-3-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo device ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo device ID.
 
 ```python
 # This is a pure python example - no additional libraries needed
@@ -208,11 +217,11 @@ with urlopen(req) as request:
     print(reply)
 ```
 
-#### JavaScript toggle from nodejs (no additional libraries)
+#### JavaScript toggle run from nodejs (no additional libraries)
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo device ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo device ID.
 
 ```javascript
 // Things that are specific to your environment
@@ -258,9 +267,9 @@ req.end()
 
 #### Using curl from the command line { #controlling-an-indigo-device-using-curl-from-the-command-line }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo device ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo device ID.
 
 ```bash
 curl -X POST -H "Authorization: Bearer YOUR-API-KEY" -d '{"message": "indigo.device.toggle", "objectId": 123456789}' https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/command
@@ -269,13 +278,14 @@ curl -X POST -H "Authorization: Bearer YOUR-API-KEY" -d '{"message": "indigo.dev
 Using these examples, you can now construct any command listed below for any device type.
 
 ### Controlling an Indigo Device with Parameters
+
 As noted above, Indigo devices come in a variety of types, and each type has its own command set. As a part of this command set, some devices require specific parameters in order for Indigo to be able to execute them (some devices accept optional parameters, and others do not require any parameters at all). See the [Device Command Messages](messages.md#device-command-messages) below for a description of all messages. The following examples use the `indigo.dimmer.setBrightness` command and demonstrate how to include parameters.
 
 #### Pure Python 3 (no additional libraries) { #controlling-an-indigo-device-with-parameters-pure-python-3-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo device ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo device ID.
 
 ```python
 # This is a pure python example - no additional libraries needed
@@ -306,9 +316,9 @@ with urlopen(req) as request:
 
 #### JavaScript run from nodejs (no additional libraries) { #controlling-an-indigo-device-with-parameters-javascript-run-from-nodejs-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo device ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo device ID.
 
 ```javascript
 // Things that are specific to your environment
@@ -358,9 +368,9 @@ req.end()
 
 #### Using curl from the command line { #controlling-an-indigo-device-with-parameters-using-curl-from-the-command-line }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo device ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo device ID.
 
 ```bash
 curl -X POST -H "Authorization: Bearer YOUR-API-KEY" -d '{"message": "indigo.dimmer.setBrightness", "objectId": 123456789, "parameters": {"value": 50, "delay": 10}}' https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/command
@@ -369,7 +379,9 @@ curl -X POST -H "Authorization: Bearer YOUR-API-KEY" -d '{"message": "indigo.dim
 Using these examples, you can now construct any command listed below for any device type.
 
 ## Getting Variable Objects
+
 ### Getting All Variable Objects
+
 [Variable Objects](messages.md#variable-objects) are JSON representations of an Indigo variable instance. This JSON object will contain all information about the object, which you can use in your solutions. By using the endpoint without specifying a specific variable id, you can get the complete list of all variables in your Indigo database:
 
 `/v2/api/indigo.variables`
@@ -378,8 +390,8 @@ Here are some examples in different languages/technologies that illustrate how t
 
 #### Pure Python 3 (no additional libraries) { #getting-all-variable-objects-pure-python-3-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
 
 ```python
 # This is a pure python example - no additional libraries needed
@@ -398,8 +410,8 @@ with urlopen(req) as request:
 
 #### JavaScript run from nodejs (no additional libraries) { #getting-all-variable-objects-javascript-run-from-nodejs-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
 
 ```javascript
 // Things that are specific to your environment
@@ -433,21 +445,22 @@ http.get(options, (response) => {
 
 #### Using curl from the command line { #getting-all-variable-objects-using-curl-from-the-command-line }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
 
 ```bash
 curl -H "Authorization: Bearer YOUR-API-KEY" https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/indigo.variables
 ```
 
 ### Getting a Single Variable Object
+
 Here are a few examples in different languages that illustrate how to get variable objects.
 
 #### Pure Python 3 (no additional libraries) { #getting-a-single-variable-object-pure-python-3-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo variable ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo variable ID.
 
 ```python
 # This is a pure python example - no additional libraries needed
@@ -467,9 +480,9 @@ with urlopen(req) as request:
 
 #### JavaScript run from nodejs (no additional libraries) { #getting-a-single-variable-object-javascript-run-from-nodejs-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo variable ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo variable ID.
 
 ```javascript
 // Things that are specific to your environment
@@ -504,22 +517,23 @@ http.get(options, (response) => {
 
 #### Using curl from the command line { #getting-a-single-variable-object-using-curl-from-the-command-line }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo variable ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo variable ID.
 
 ```bash
 curl -H "Authorization: Bearer YOUR-API-KEY" https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/indigo.variables/123456789
 ```
 
 ### Updating a Variable's Value
+
 You can interact with Indigo variables by sending commands through the API that instruct Indigo what to do. There is only one type of Indigo variable, and the variable type has its own command set. See the [Variable Command Messages](messages.md#variable-command-messages) below for a description of all messages. For now, here is an example of how to set the value of a variable:
 
 #### Pure Python 3 (no additional libraries) { #updating-a-variables-value-pure-python-3-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo variable ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo variable ID.
 
 ```python
 # This is a pure python example - no additional libraries needed
@@ -549,9 +563,9 @@ with urlopen(req) as request:
 
 #### JavaScript run from nodejs (no additional libraries) { #updating-a-variables-value-javascript-run-from-nodejs-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo variable ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo variable ID.
 
 ```javascript
 // Things that are specific to your environment
@@ -600,9 +614,9 @@ req.end()
 
 #### Using curl from the command line { #updating-a-variables-value-using-curl-from-the-command-line }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo variable ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo variable ID.
 
 ```bash
 curl -X POST -H "Authorization: Bearer YOUR-API-KEY" -d '{"message": "indigo.variable.updateValue", "objectId": 123456789, "parameters": {"value": "Some string value"}}' https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/command
@@ -611,7 +625,9 @@ curl -X POST -H "Authorization: Bearer YOUR-API-KEY" -d '{"message": "indigo.var
 Using these examples, you can now construct any command listed below for any variable type.
 
 ## Getting Action Group Objects
+
 ### Getting All Action Group Objects
+
 [Action Group Objects](messages.md#action-group-objects) are JSON representations of an Indigo action group instance. This JSON object will contain all information about the object, which you can use in your solutions. By using the endpoint without specifying a specific action group id, you can get the complete list of all action groups in your Indigo database:
 
 `/v2/api/indigo.actionGroups`
@@ -620,8 +636,8 @@ Here are some examples in different languages/technologies that illustrate how t
 
 #### Pure Python 3 (no additional libraries) { #getting-all-action-group-objects-pure-python-3-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
 
 ```python
 # This is a pure python example - no additional libraries needed
@@ -640,8 +656,8 @@ with urlopen(req) as request:
 
 #### JavaScript run from nodejs (no additional libraries) { #getting-all-action-group-objects-javascript-run-from-nodejs-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
 
 ```javascript
 // Things that are specific to your environment
@@ -675,21 +691,22 @@ http.get(options, (response) => {
 
 #### Using curl from the command line { #getting-all-action-group-objects-using-curl-from-the-command-line }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
 
 ```bash
 curl -H "Authorization: Bearer YOUR-API-KEY" https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/indigo.actionGroups
 ```
 
 ### Executing an Action Group
+
 You can control Indigo action groups by sending commands through the API that instruct Indigo how to execute the action group. There is only one type of Indigo action group, and the action group type has its own command set. See the [Action Group Command Messages](messages.md#action-group-command-messages) below for a description of all messages. For now, here is a simple example of how to execute an action group:
 
 #### Pure Python 3 (no additional libraries) { #executing-an-action-group-pure-python-3-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo action group ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo action group ID.
 
 ```python
 # This is a pure python example - no additional libraries needed
@@ -716,9 +733,9 @@ with urlopen(req) as request:
 
 #### JavaScript run from nodejs (no additional libraries) { #executing-an-action-group-javascript-run-from-nodejs-no-additional-libraries }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo action group ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo action group ID.
 
 ```javascript
 // Things that are specific to your environment
@@ -764,12 +781,88 @@ req.end()
 
 #### Using curl from the command line { #executing-an-action-group-using-curl-from-the-command-line }
 
-- Replace `*YOUR-API-KEY*` with a valid key from your Indigo account.
-- Replace `*YOUR-REFLECTOR-NAME*` with the reflector name for your Indigo server.
-- Replace `*123456789*` with a valid Indigo action group ID.
+- Replace `YOUR-API-KEY` with a valid key from your Indigo account.
+- Replace `YOUR-REFLECTOR-NAME` with the reflector name for your Indigo server.
+- Replace `123456789` with a valid Indigo action group ID.
 
 ```bash
 curl -X POST -H "Authorization: Bearer YOUR-API-KEY" -d '{"message": "indigo.actionGroup.execute", "objectId": 123456789}' https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/command
 ```
 
 Using these examples, you can now construct any command listed below for any action group type.
+
+## Tags { #tags }
+
+<span class="release-badge">New in 2026.1</span> <span class="api-badge">[API v3.9](https://www.indigodomo.com/indigo/api_release_notes/3.9/)</span> [Tags](../user/concepts/tags.md) are labels on devices, variables, triggers, schedules, action groups and control pages. They live in one library owned by the server, and the HTTP API both exposes that library and resolves tags on every object it returns.
+
+### Getting the tag library { #tag-library }
+
+`/v2/api/indigo.tags` returns every tag, including ones no object currently carries — which matters, because a client cannot offer a tag it cannot enumerate.
+
+```bash
+curl -H "Authorization: Bearer YOUR-API-KEY" https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/indigo.tags
+```
+
+```json
+{
+  "kitchen-area": {"color": "4F90D9", "text_color": "0B2E53", "border_color": "2365AB"},
+  "upstairs":     {"color": "FFA500", "text_color": "412702", "border_color": "BF812C"}
+}
+```
+
+A tag has no id, so its name is its identity and there is no `/v2/api/indigo.tags/<id>` form.
+
+Each record carries three colors:
+
+- `color` is the one the user chose, and is the only one stored or settable,
+- `text_color` the server derives `text_color` from `color` (`text_color` is read-only), and 
+- `border_color` the server derives `border_color` from `color` (`border_color` is read-only).
+
+!!! tip "Draw with `text_color` and `border_color` rather than computing your own"
+    Every Indigo interface derives them with one shared implementation, so a client that reads them
+    off the record draws a tag exactly the way Indigo does. Trying to *set* either one with
+    `create_tag` or `update_tag` is refused, with an error saying the key is derived. Recoloring a
+    tag moves all three together.
+
+### Tags on objects { #tags-on-objects }
+
+Every object this API returns carries a `tags` list of names, and — because this is a transactional surface — a `tagDetails` map resolving those names to their records, so you don't need a second request for the library. Both fields are defined in [Tags On Objects](messages.md#tags-on-objects-messaging) along with the rest of the object contents.
+
+`tagDetails` is specific to HTTP reads. The [WebSocket feeds](websocket-v3.md#tags) never carry it, because a cached copy of a tag's colors would go stale the moment someone recolored the tag; there, you resolve names against the library and apply the tag frames.
+
+### Filtering a list by tag or folder { #list-filters }
+
+The object list endpoints accept `tag` and `folder` query arguments:
+
+```bash
+# Devices carrying BOTH tags -- repeating `tag` is AND, not OR
+curl -H "Authorization: Bearer YOUR-API-KEY" \
+  "https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/indigo.devices?tag=upstairs&tag=never-used"
+
+# Devices in one folder; folder=0 means "not in any folder"
+curl -H "Authorization: Bearer YOUR-API-KEY" \
+  "https://YOUR-REFLECTOR-NAME.indigodomo.net/v2/api/indigo.devices?folder=0"
+```
+
+| Argument                                | Behavior                                                                                       |
+|-----------------------------------------|-------------------------------------------------------------------------------------------------|
+| `tag`       | repeat it to require **all** of the named tags; an unknown tag yields `[]` rather than an error  |
+| `folder`    | one folder id, or `0` for objects in no folder; a non-integer value returns **400**              |
+
+The two combine. Both are ignored on `indigo.tags` and on the log endpoint.
+
+An unknown tag returning an empty list rather than an error is deliberate: the library is enumerable at `/v2/api/indigo.tags`, so a client can check for itself, and a filter that matches nothing is a normal result rather than a mistake.
+
+### Tag commands { #tag-commands }
+
+Maintaining the library is a `POST` to `/v2/api/command`, like any other command. Note that the library commands take a top-level `tag`, while the per-object commands take a top-level `objectId` and put the tag in `parameters`:
+
+```json
+{"id": "c1", "message": "indigo.server.create_tag", "tag": "kitchen", "parameters": {"color": "4A90D9"}}
+{"id": "c2", "message": "indigo.server.update_tag", "tag": "kitchen", "parameters": {"new_tag": "kitchen-area", "new_color": "FF8800"}}
+{"id": "c3", "message": "indigo.server.delete_tag", "tag": "kitchen"}
+{"id": "c4", "message": "indigo.device.add_tag",    "objectId": 498764526, "parameters": {"tag": "kitchen"}}
+{"id": "c5", "message": "indigo.device.remove_tag", "objectId": 498764526, "parameters": {"tag": "kitchen"}}
+```
+
+`add_tag` and `remove_tag` exist for all six taggable namespaces: `indigo.device`, `indigo.variable`, `indigo.trigger`, `indigo.schedule`, `indigo.actionGroup` and `indigo.controlPage`. The three library commands are **HTTP only** — the [v2 feeds](websocket.md) reject anything outside their own namespace, so they cannot send them at all, while the [v3 feed](websocket-v3.md#commands) can.

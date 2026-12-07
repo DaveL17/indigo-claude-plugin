@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/user/remote-access/touch-for-web/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/user/remote-access/touch-for-web/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Indigo Touch For Web
 
@@ -12,20 +12,23 @@ Indigo includes an [integrated web server](web-server.md) that allows you to ser
 ITW works by establishing a bidirectional connection to the Indigo [Websocket API](../../api/index.md). ITW works on both desktop and mobile (mobile availability depends on configuration and whether you're connected locally via Wi-Fi or remotely via cellular).
 
 ## Loading ITW
-There are several ways to load ITW depending on your environment. The three most common being:
 
-1. the Indigo Reflector Service using your custom reflector address such as *`https://my_reflector.indigodomo.net`* via a secure *`https://`* connection (the reflector service requires an Indigo up-to-date subscription).
-1. a local loop-back address such as *`http://localhost:8176`* or *`http://127.0.0.1:8176`* via an insecure *`http:`* connection. These connections are only valid when used on the same machine running the Indigo server (and obviously, won't work on mobile).
-1. a direct IP address such as *`http://10.0.1.123:8176`* or *`http://192.168.0.123:8176`* via an insecure *`http:`* connection.
+There are several ways to load ITW depending on your environment. The three most common are:
+
+1. the Indigo Reflector Service using your custom reflector address such as *`https://my_reflector.indigodomo.net`* via a secure *`https://`* connection (the reflector service requires an Indigo Up-to-Date subscription).
+2. a local loop-back address such as *`http://localhost:8176`* or *`http://127.0.0.1:8176`* via an insecure *`http:`* connection. These connections are only valid when used on the same machine running the Indigo server (and obviously, won't work on mobile).
+3. a direct IP address such as *`http://10.0.1.123:8176`* or *`http://192.168.0.123:8176`* via an insecure *`http:`* connection.
 
 Note that the custom port address (8176 above) may differ depending on the settings you use when launching the Indigo Server.
 
 When you use a bare address like the examples above, the server will redirect the request and load the ITW homepage *`index.html`* so -- depending on your browser -- the address field will show *`localhost:8176/index.html`* or *`http://localhost:8176/index.html`* or something similar.
 
 ## Interface Controls
-When ITW loads, you'll be presented with the main view which has five tabs to choose from -- Devices, Actions, Variables, Pages and Logs (Indigo schedules are not currently shown in ITW).
+
+When ITW loads, you'll be presented with the main view which has seven tabs to choose from -- Devices, Actions, Variables, Pages, Triggers Schedules and Logs.
 
 ### Tabs
+
 #### Devices
 
 - The Devices tab shows the devices in the Indigo database.
@@ -38,7 +41,7 @@ When ITW loads, you'll be presented with the main view which has five tabs to ch
 
 Devices also have a special popup menu which is shown when you click the ellipsis icon *`...`* at the top (or on the right side) of the device tile. This displays a menu with up to four options (depending on the type of device):
 
-- Copy ID - This option will cause the device's ID to be copied to the clipboard. Due to the security of modern browsers, this feature will only work via *`https`* connections via the Indigo Reflector Service and via *`http`* when connecting using a local loopback address like *`localhost`* or *`127.0.0.1`*.
+- Copy ID - This option will cause the device's ID to be copied to the clipboard. Due to the security of modern browsers, this feature will only work via *`https`* connections via the Indigo Reflector Service, or via *`http`* when connecting using a local loopback address like *`localhost`* or *`127.0.0.1`*.
 - Refresh from server - ITW objects update automatically when data are changed in Indigo, but sometimes you might want to force the data to refresh for a specific device. Selecting this option will cause the device data to be refreshed.
 - Send status request - only available for devices that support the Send Status Request feature in the Indigo Client.
 - Show device JSON - this option will cause a pop-up window to display the entire JSON payload for the device.
@@ -53,8 +56,8 @@ Devices also have a special popup menu which is shown when you click the ellipsi
 
 - The Variables tab shows all the variables in the Indigo database.
 - Only variables with *`Remote Display`* checked will be displayed.
-- You can change the value of any variable (with the sole exception of *`isDaylight`* which is read only). Clicking on a variable value will cause a dialog box to open where you can edit the value. 
-!!! note
+- You can change the value of any variable (with the sole exception of *`isDaylight`* which is read-only). Clicking on a variable value will cause a dialog box to open where you can edit the value.
+!!! note "Note"
     **It's possible for the value to change on the Indigo server while you are editing it. In instances where this happens, the last write will take precedence. In other words, if you click save in ITW after the value has changed on the server, the ITW value will become the new value.**
 
 - For select boolean values, a toggle value button will be displayed in the editing dialog--similar to Indigo Touch.
@@ -94,14 +97,24 @@ Due to the security of modern browsers, these features will only work via https 
 - Long and multiline log messages will be truncated, and will appear with an ellipsis (...). Clicking on a truncated message will expand it. Click again to collapse it.
 
 ## Search Tools
+
 ### In Folder
+
 This dropdown list will list the folders appropriate to the tab selected. For example, the Actions tab will only display folders in your actions list in Indigo. Selecting a folder will filter the object list as it does in the Indigo client.
 
 ### Name Contains
+
 This text field allows you to filter the object list based on the object's name field. You can search by partial text -- for example, entering *`ext`* will show both "**Ext**erior" as well as "T**ext**".
 
+### Tags { #search-by-tag }
+
+<span class="release-badge">New in 2026.1</span> Filters the object list to items carrying the [tags](../concepts/tags.md) you pick. It combines with the two filters above, so you can narrow to a folder, a name fragment and a tag at once.
+
+Tags also appear on the objects themselves, drawn as colored chips. The colors come from the server rather than being chosen by the web UI, so a tag looks the same here as it does in the Mac client.
+
 ## Themes
-ITW currently supports two themes -- light mode and dark mode. You can toggle between the two using the button at the top right of the screen. Your choice is saved locally via your browser's local storage, so the next time you visit, ITW will display using your theme preference. If you clear your browser's cache (including local storage), your preference choice will be erased. This setting is also browser specific so if you rotate among different browsers or have multiple users, each can have its own unique preference saved.
+
+ITW currently supports two themes -- light mode and dark mode. You can toggle between the two using the button at the top right of the screen. Your choice is saved locally via your browser's local storage, so the next time you visit, ITW will display using your theme preference. If you clear your browser's cache (including local storage), your preference choice will be erased. This setting is also browser-specific so if you rotate among different browsers or have multiple users, each can have its own unique preference saved.
 
 | Light Mode | Dark Mode |  |  |
 | --- | --- | --- | --- |
@@ -109,7 +122,8 @@ ITW currently supports two themes -- light mode and dark mode. You can toggle be
 
 
 ## Views
-Indigo Touch Web supports two views--Tile view and List view. You can toggle between the two views using the view button located in the upper right corner.
+
+Indigo Touch for Web supports two views--Tile view and List view. You can toggle between the two views using the view button located in the upper right corner.
 
 | Tile View | List View |  |  |
 | --- | --- | --- | --- |
@@ -121,6 +135,7 @@ Items in List view are collapsed by default. Clicking on the ">" next to an item
 List view is available for all ITW tabs (except log entries).
 
 ## Loading A Specific Tab
+
 By default, ITW will show the Devices tab when it first loads. If you would like to begin with a different tab, you can add a URL query argument to the end of the target URL (**query arguments must be lowercase, and you must include *`index.html`* as a part of the URL for this feature to work**).
 
 Examples:
@@ -133,7 +148,14 @@ Examples:
 | Pages | *`http://192.168.0.123:8176/index.html?tab=pages`* |  |
 | Logs | *`http://10.0.1.123:8176/index.html?tab=logs`* |  |
 
+## Staying Connected { #staying-connected }
+
+<span class="release-badge">New in 2026.1</span> ITW now holds a single connection to the server rather than one per object type, and it reconnects on its own. If the server goes away — you restart it, or the network drops — ITW shows an overlay and then clears it when the server comes back. Earlier versions needed a page reload.
+
+One consequence worth knowing: tag colors and folder names now update live. A folder rename or a tag recolor doesn't change any object, so on the older connection nothing told the page to redraw and you'd see the old name or color until you reloaded.
+
 ## Troubleshooting
+
 If you don't see the ITW web interface displayed in your browser, there are several things you can check.
 
 - be sure you're using the right URL security protocol:

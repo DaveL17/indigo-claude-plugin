@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugin-dev/reference/plugin-py/general-methods/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugin-dev/reference/plugin-py/general-methods/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # General Plugin Methods
 
@@ -22,10 +22,10 @@ def __init__(self,
 
 | Parameter                                      | Description                                                      |
 |------------------------------------------------|------------------------------------------------------------------|
-| <span class="nw cb">`pluginId`</span>          | the bundle identifier of the plugin (e.g. `com.example.myplugin`) |
-| <span class="nw cb">`pluginDisplayName`</span> | the human-readable name of the plugin                            |
-| <span class="nw cb">`pluginVersion`</span>     | the version string of the plugin                                 |
-| <span class="nw cb">`pluginPrefs`</span>       | a dictionary of preferences that the server read from disk       |
+| `pluginId`          | the bundle identifier of the plugin (e.g. `com.example.myplugin`) |
+| `pluginDisplayName` | the human-readable name of the plugin                            |
+| `pluginVersion`     | the version string of the plugin                                 |
+| `pluginPrefs`       | a dictionary of preferences that the server read from disk       |
 
 <span class="ca">**Return Values**</span>
 
@@ -49,12 +49,13 @@ def __init__(self, pluginId, pluginDisplayName, pluginVersion, pluginPrefs):
 
 ## \_\_del\_\_() { .ref-head data-toc-label="\_\_del\_\_" }
 
-This is the destructor for the class. You will almost certainly never need to override this method, but if you do, you'll need call the super class's method when you have finished your code.
+This is the destructor for the class. You will almost certainly never need to override this method, but if you do, you'll need to call the super class's method when you have finished your code.
 
 <span class="ca">**Method Signature**</span>
 
 ```python
 def __del__(self) -> None:
+
 ```
 <span class="ca">**Parameters**</span>  
 
@@ -78,7 +79,7 @@ def __del__(self) -> None:
 
 ```python
 def __del__(self):
-    super().__del__(self)
+    super().__del__()
 ```
 
 ## startup() { .ref-head data-toc-label="startup" }
@@ -115,7 +116,7 @@ def startup(self) -> None | bool | str:
 
 ```python
 def startup(self):
-    indigo.server.info(u"Startup called")
+    indigo.server.info("Startup called")
     # if your plugin needs to connect to a single service and remain connected
     # this is a good place to do it
     self.connection = start_some_connection()
@@ -126,13 +127,13 @@ def startup(self):
 
 This method is called in a newly created thread after the `startup()` method finishes executing. It's expected that it should run a loop continuously until asked to shut down.
 
-You must call `self.sleep()` with the number of seconds to delay between loops. `self.sleep()` will raise an `self.StopThread` exception when you should end `runConcurrentThread`. You don't have to catch that exception if you don't need to do any cleanup before returning - it will just throw out to the next level. Note: shutdown will be called after `runConcurrentThread` finishes processing so you can do your cleanup there.
+You must call `self.sleep()` with the number of seconds to delay between loops. `self.sleep()` will raise a `self.StopThread` exception when you should end `runConcurrentThread`. You don't have to catch that exception if you don't need to do any cleanup before returning - it will just throw out to the next level. Note: shutdown will be called after `runConcurrentThread` finishes processing so you can do your cleanup there.
 
 <span class="ca">**Method**</span>  
 
 | Method Name                                            | Required |
 |--------------------------------------------------------|----------|
-| <span class="nw cb">`runConcurrentThread(self)`</span> | No       |
+| `runConcurrentThread(self)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
@@ -173,7 +174,7 @@ This method will get called when the IndigoServer wants your plugin to stop any 
 
 | Method Name                                             | Required |
 |---------------------------------------------------------|----------|
-| <span class="nw cb">`stopConcurrentThread(self)`</span> | No       |
+| `stopConcurrentThread(self)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
@@ -208,7 +209,7 @@ The default implementation of this method will call `deviceStopComm()` for each 
 
 | Method Name                                       | Required |
 |---------------------------------------------------|----------|
-| <span class="nw cb">`prepareToSleep(self)`</span> | No       |
+| `prepareToSleep(self)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
@@ -234,6 +235,7 @@ The default implementation of this method will call `deviceStopComm()` for each 
 def prepareToSleep(self):
     # Perform any tasks that should be done before the server machine sleeps
 ```
+
 ## wakeUp() { .ref-head data-toc-label="wakeUp" }
 
 The default implementation of this method will call `deviceStartComm()` for each device instance and `triggerStartProcessing()` for each [trigger](../../../user/glossary.md) instance provided by your plugin. You can of course override them to do anything you like.
@@ -242,7 +244,7 @@ The default implementation of this method will call `deviceStartComm()` for each
 
 | Method Name                               | Required |
 |-------------------------------------------|----------|
-| <span class="nw cb">`wakeUp(self)`</span> | No       |
+| `wakeUp(self)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
@@ -273,14 +275,14 @@ def wakeUp(self):
 
 This method will get called when the IndigoServer wants your plugin to exit. If you define a global shutdown [variable](../../../user/glossary.md), this is the place to set it. Other things you might do in this method: if your plugin uses a single interface to talk to multiple devices, this is the place where you would want to shut down that interface (close the serial port or network connection, etc.) Each device and [trigger](../../../user/glossary.md) will already have had a chance to shut down by the time this method is called (see the methods below).
 
-!!! note
+!!! note "Note"
     `shutdown()` will be called after runConcurrentThread (discussed above) so any cleanup here will be performed after any changes that might result from a loop in runConcurrentThread.
 
 <span class="ca">**Method**</span>  
 
 | Method Name                                 | Required |
 |---------------------------------------------|----------|
-| <span class="nw cb">`shutdown(self)`</span> | No       |
+| `shutdown(self)` | No       |
 
 <span class="ca">**Parameters**</span>  
 

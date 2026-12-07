@@ -1,8 +1,8 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/scripting/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/scripting/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Scripting Indigo
 
-Everything in Indigo you can do from the user interface — and a good deal you can't — can be done from Python. Scripts run in the **Script Editor** (Plugins → Open Scripting Shell), embedded inside triggers, schedules, and action groups, or as external script files. No plugin development required.
+Just about everything in Indigo that you can do from the user interface — and a good deal you can't — can be done from Python. Scripts run in the **Script Editor** (Plugins → Open Scripting Shell), embedded inside triggers, schedules, and action groups, or as external script files. No plugin development required.
 
 ## Where to start
 

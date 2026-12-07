@@ -1,6 +1,7 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugins/alexa/custom-skill/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugins/alexa/custom-skill/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Custom Indigo Skill
+
 !!! warning "NOTE"
     **the Custom Skill is available in English-speaking regions only**.
 
@@ -17,6 +18,7 @@ Custom skill requests require that you preface your requests by saying *Alexa, t
 We are attempting to get Amazon to help us correct this, but we are unsure if it's going to be possible or not at this time.
 
 ## Speaking the Value of a Variable
+
 !!! note "Note"
     When naming variables for use with Alexa, you should use underscores_to_separate_words. That is how the plugin will map separate words from Alexa onto variables (which can't contain spaces).
 
@@ -46,6 +48,7 @@ You can adjust how Alexa responds in a couple of ways:
 
 
 ### Get a List of Variables
+
 You can hear a list of your variables as well. Here are a variety of ways to ask:
 
 - *Alexa, ask Indigo to get my variable list*
@@ -56,6 +59,7 @@ You can hear a list of your variables as well. Here are a variety of ways to ask
 You can also use *tell Indigo* interchangeably with *ask Indigo*.
 
 ### Execute an Action Group
+
 You can tell Indigo to execute an action group. Here are a variety of ways to ask (action group names are in quotes):
 
 - *Alexa, tell Indigo to arm "the kitchen zone"*
@@ -78,5 +82,5 @@ Action group names can contain letters, numbers, and spaces only. If you say "pl
 
 That will tell you the text that Alexa sent to the plugin, so you can name your action group exactly what's in single quotes and the next time it will work.
 
-!!! note 
+!!! note  "Note"
     What you say before the action group name will work for any action group name. We picked the above examples only because they are normal complete English sentences, but you could just as well say *Alexa, tell Indigo to arm "the laundry timer"* and the effect would be the same as saying *Alexa, tell Indigo to start "the laundry timer"*. You can also use *tell Indigo* interchangeably with *ask Indigo*.

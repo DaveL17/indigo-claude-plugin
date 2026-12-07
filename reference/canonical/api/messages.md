@@ -1,21 +1,25 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/api/messages/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/api/messages/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # API Messages
+
 As mentioned earlier, both the WebSocket and HTTP APIs use JSON as the message format. We have exposed JSON versions of main Indigo objects: devices, variables, action groups, and control pages. We are also exposing command messages, which parallel the IOM command namespaces (where appropriate) for each of these object types (i.e. [indigo.device](../scripting/reference/devices/base-class.md#commands-indigodevice), [indigo.variable](../scripting/reference/variables.md#commands-indigovariable), etc.), which will allow you to command devices, set variable values, execute action groups, etc.
 
-There are also two other message types: event log messages, which represent each message that flow into the Event Log window, and error messages, which is a standardized way to communicate error conditions with each API.
+There are also two other message types: event log messages, which represent each message that flows into the Event Log window, and error messages, which is a standardized way to communicate error conditions with each API.
 
 In this section, we will give examples of each message type and describe their use.
 
 If you are new to JSON, you might want to use the [JSON Validator website](https://jsonlint.com) to validate that your JSON messages are valid JSON.
 
 ## Device Messaging
+
 This section describes the messages that you'll use when implementing either the WebSocket or HTTP APIs. They fall into two categories: device objects and device commands.
 
 ### Device Objects
+
 You’ll receive full device JSON objects which represent an Indigo device instance. Each device will be slightly different based on the device class and the definition (if a custom device). See the [Indigo Object Model](../scripting/iom-concepts.md) docs for device details.
 
 #### Example device object
+
 This is an example of an Indigo device as a JSON object. Of course, to accommodate the wide variety of supported device types, each one will be somewhat different. This one represents an Insteon Dimmer.
 
 ```json
@@ -90,20 +94,22 @@ This is an example of an Indigo device as a JSON object. Of course, to accommoda
 }
 ```
 
-Message that contain device objects generate those objects by first converting the device to a python dictionary and then converting the python dictionary to JSON. See the [Generating a Dictionary for a device](../scripting/reference/devices/dictionary.md#generating-a-dictionary-for-a-device) section of the IOM Reference for details.
+Messages that contain device objects generate those objects by first converting the device to a python dictionary and then converting the python dictionary to JSON. See the [Generating a Dictionary for a device](../scripting/reference/devices/dictionary.md#generating-a-dictionary-for-a-device) section of the IOM Reference for details.
 
-!!! note
+!!! note "Note"
     The `folder` element is only available in the HTTP API. Folders are handled differently in the WebSocket API.
 
 #### Device Command Messages
+
 One thing you will notice as you are looking through these examples, is that they closely mirror the Python-based [IOM commands for controlling devices](../scripting/iom-concepts.md). This was intentional to make learning one API a stepping stone to another. The HTTP API messages and the WebSocket API messages are identical, and are very clearly a JSON-rendered version of the associated IOM command.
 
  The `id` key is optional, but may contain a user generated ID that will be logged and returned to help match up with message requests. Custom `id` values should be strings.
 
 #### indigo.device
+
 [indigo.device](../scripting/reference/devices/base-class.md#commands-indigodevice) command messages can be used for several Indigo device types - [indigo.RelayDevice](../scripting/reference/device-subclasses/relay.md#relaydevice), [indigo.DimmerDevice](../scripting/reference/device-subclasses/dimmer.md#dimmerdevice), [indigo.SpeedControl](../scripting/reference/device-subclasses/speedcontrol.md#speedcontroldevice) (fans), and some [indigo.SensorDevice](../scripting/reference/device-subclasses/sensor.md#sensordevice) instances.
 
-**status request** `[indigo.device.statusRequest(123456789)](../scripting/reference/devices/base-class.md#status-request)`
+**status request** [`indigo.device.statusRequest(123456789)`](../scripting/reference/devices/base-class.md#status-request)
 
 ```json
 {
@@ -117,7 +123,7 @@ One thing you will notice as you are looking through these examples, is that the
 
 This won't necessarily cause a device update message - if the device didn't have any changes after the status request, there will be no updates to the device in the server, so no update message will be sent out the websocket.
 
-**toggle** `[indigo.device.toggle(123456789, delay=5, duration=10)](../scripting/reference/devices/base-class.md#toggle)`
+**toggle** [`indigo.device.toggle(123456789, delay=5, duration=10)`](../scripting/reference/devices/base-class.md#toggle)
 
 ```json
 {
@@ -133,7 +139,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `parameters` dictionary is optional.
 
-**turn off** `[indigo.device.turnOff(123456789, delay=5, duration=10)](../scripting/reference/devices/base-class.md#turn-off)`
+**turn off** [`indigo.device.turnOff(123456789, delay=5, duration=10)`](../scripting/reference/devices/base-class.md#turn-off)
 
 ```json
 {
@@ -149,7 +155,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `parameters` dictionary is optional.
 
-**turn on** `[indigo.device.turnOn(123456789, delay=5, duration=10)](../scripting/reference/devices/base-class.md#turn-on)`
+**turn on** [`indigo.device.turnOn(123456789, delay=5, duration=10)`](../scripting/reference/devices/base-class.md#turn-on)
 
 ```json
 {
@@ -165,7 +171,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `parameters` dictionary is optional.
 
-**lock** `[indigo.device.lock(123456789, delay=5, duration=10)](../scripting/reference/devices/base-class.md#lock)`
+**lock** [`indigo.device.lock(123456789, delay=5, duration=10)`](../scripting/reference/devices/base-class.md#lock)
 
 ```json
 {
@@ -181,7 +187,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `parameters` dictionary is optional.
 
-**unlock** `[indigo.device.unlock(123456789, delay=5, duration=10)](../scripting/reference/devices/base-class.md#unlock)`
+**unlock** [`indigo.device.unlock(123456789, delay=5, duration=10)`](../scripting/reference/devices/base-class.md#unlock)
 
 ```json
 {
@@ -197,7 +203,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `parameters` dictionary is optional.
 
-**enable/disable** `[indigo.device.enable(123456789, value=True)](../scripting/reference/devices/base-class.md#enable-disable)`
+**enable/disable** [`indigo.device.enable(123456789, value=True)`](../scripting/reference/devices/base-class.md#enable-disable)
 
 ```json
 {
@@ -205,7 +211,7 @@ This won't necessarily cause a device update message - if the device didn't have
   "message": "indigo.device.enable",
   "objectId": 123456789,
   "parameters": {
-    "value": True,
+    "value": true,
   }
 }
 ```
@@ -213,9 +219,10 @@ This won't necessarily cause a device update message - if the device didn't have
 `objectId` is the id of the device. The `value` parameter is optional (`True` to enable, `False` to disable).
 
 #### indigo.dimmer
+
 [indigo.dimmer](../scripting/reference/devices/base-class.md#commands-indigodevice) command messages can be used for [indigo.DimmerDevice](../scripting/reference/device-subclasses/dimmer.md#dimmerdevice) instances.
 
-**brighten** `[indigo.dimmer.brighten(123456789, delay=5, duration=10)](../scripting/reference/device-subclasses/dimmer.md#brighten)`
+**brighten** [`indigo.dimmer.brighten(123456789, delay=5, duration=10)`](../scripting/reference/device-subclasses/dimmer.md#brighten)
 
 ```json
 {
@@ -231,7 +238,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `parameters` dictionary is optional.
 
-**dim** `[indigo.dimmer.dim(123456789, delay=5, duration=10)](../scripting/reference/device-subclasses/dimmer.md#dim)`
+**dim** [`indigo.dimmer.dim(123456789, delay=5, duration=10)`](../scripting/reference/device-subclasses/dimmer.md#dim)
 
 ```json
 {
@@ -247,7 +254,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `parameters` dictionary is optional.
 
-**set brightness** `[indigo.dimmer.setBrightness(123456789, value=50, delay=5)](../scripting/reference/device-subclasses/dimmer.md#set-brightness)`
+**set brightness** [`indigo.dimmer.setBrightness(123456789, value=50, delay=5)`](../scripting/reference/device-subclasses/dimmer.md#set-brightness)
 
 ```json
 {
@@ -264,9 +271,10 @@ This won't necessarily cause a device update message - if the device didn't have
 `objectId` is the id of the device. The `value` parameter is required and the `delay` parameter is optional.
 
 #### indigo.iodevice
-[indigo.iodevice](../scripting/reference/devices/base-class.md#commands-indigodevice) command messages can be used for [indigo.MultiIODevice](../scripting/reference/device-subclasses/dimmer.md#dimmerdevice) instances.
 
-**set binary output** `[indigo.iodevice.setBinaryOutput(123456789, index=2, value=True)](../scripting/reference/device-subclasses/multiio.md#set-binary-output)`
+[indigo.iodevice](../scripting/reference/device-subclasses/multiio.md#commands-indigoiodevice) command messages can be used for [indigo.MultiIODevice](../scripting/reference/device-subclasses/multiio.md) instances.
+
+**set binary output** [`indigo.iodevice.setBinaryOutput(123456789, index=2, value=True)`](../scripting/reference/device-subclasses/multiio.md#set-binary-output)
 
 ```json
 {
@@ -283,9 +291,10 @@ This won't necessarily cause a device update message - if the device didn't have
 `objectId` is the id of the device. The `index` and `value` parameters are required.
 
 #### indigo.sensor
+
 [indigo.sensor](../scripting/reference/device-subclasses/sensor.md#commands-indigosensor) command messages can be used for [indigo.sensorDevice](../scripting/reference/device-subclasses/sensor.md#sensordevice) instances.
 
-**set on state** `[indigo.sensor.setOnState(123456789, value=True)](../scripting/reference/device-subclasses/sensor.md#set-on-state)`
+**set on state** [`indigo.sensor.setOnState(123456789, value=True)`](../scripting/reference/device-subclasses/sensor.md#set-on-state)
 
 ```json
 {
@@ -301,9 +310,10 @@ This won't necessarily cause a device update message - if the device didn't have
 `objectId` is the id of the device. The `value` parameter is required.
 
 #### indigo.speedcontrol
+
 [indigo.speedcontrol](../scripting/reference/device-subclasses/speedcontrol.md#commands-indigospeedcontrol) command messages can be used for [indigo.speedcontrol](../scripting/reference/device-subclasses/speedcontrol.md#speedcontroldevice) instances.
 
-**decrease speed index** `[indigo.speedcontrol.decreaseSpeedIndex(123456789, by=2, delay=5)](../scripting/reference/device-subclasses/speedcontrol.md#decrease-speed-index)`
+**decrease speed index** [`indigo.speedcontrol.decreaseSpeedIndex(123456789, by=2, delay=5)`](../scripting/reference/device-subclasses/speedcontrol.md#decrease-speed-index)
 
 ```json
 {
@@ -319,7 +329,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `by` and `delay` parameters are optional.
 
-**increase speed index** `[indigo.speedcontrol.increaseSpeedIndex(123456789, by=2, delay=5)](../scripting/reference/device-subclasses/speedcontrol.md#increase-speed-index)`
+**increase speed index** [`indigo.speedcontrol.increaseSpeedIndex(123456789, by=2, delay=5)`](../scripting/reference/device-subclasses/speedcontrol.md#increase-speed-index)
 
 ```json
 {
@@ -335,7 +345,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `by` and `delay` parameters are optional.
 
-**set speed index** `[indigo.speedcontrol.setSpeedIndex(123456789, value=2, delay=5)](../scripting/reference/device-subclasses/speedcontrol.md#set-speed-index)`
+**set speed index** [`indigo.speedcontrol.setSpeedIndex(123456789, value=2, delay=5)`](../scripting/reference/device-subclasses/speedcontrol.md#set-speed-index)
 
 ```json
 {
@@ -351,7 +361,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `value` parameter is required and the `delay` parameter is optional.
 
-**set speed level** `[indigo.speedcontrol.setSpeedLevel(123456789, value=50, delay=5)](../scripting/reference/device-subclasses/speedcontrol.md#set-speed-level)`
+**set speed level** [`indigo.speedcontrol.setSpeedLevel(123456789, value=50, delay=5)`](../scripting/reference/device-subclasses/speedcontrol.md#set-speed-level)
 
 ```json
 {
@@ -368,9 +378,10 @@ This won't necessarily cause a device update message - if the device didn't have
 `objectId` is the id of the device. The `value` parameter is required and the `delay` parameter is optional.
 
 #### indigo.sprinkler
+
 [indigo.sprinkler](../scripting/reference/device-subclasses/sprinkler.md#commands-indigosprinkler) command messages can be used for [indigo.sprinkler](../scripting/reference/device-subclasses/sprinkler.md#sprinklerdevice) instances.
 
-**next zone**  `[indigo.sprinkler.nextZone(123456789)](../scripting/reference/device-subclasses/sprinkler.md#next-zone)`
+**next zone**  [`indigo.sprinkler.nextZone(123456789)`](../scripting/reference/device-subclasses/sprinkler.md#next-zone)
 
 ```json
 {
@@ -382,7 +393,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `next zone` command does not have any additional parameters.
 
-**pause schedule**  `[indigo.sprinkler.pause(123456789)](../scripting/reference/device-subclasses/sprinkler.md#pause-schedule)`
+**pause schedule**  [`indigo.sprinkler.pause(123456789)`](../scripting/reference/device-subclasses/sprinkler.md#pause-schedule)
 
 ```json
 {
@@ -392,9 +403,9 @@ This won't necessarily cause a device update message - if the device didn't have
 }
 ```
 
-`objectId` is the id of the device. The `next zone` command does not have any additional parameters.
+`objectId` is the id of the device. The `pause schedule` command does not have any additional parameters.
 
-**previous zone**  `[indigo.sprinkler.previousZone(123456789)](../scripting/reference/device-subclasses/sprinkler.md#previous-zone)`
+**previous zone**  [`indigo.sprinkler.previousZone(123456789)`](../scripting/reference/device-subclasses/sprinkler.md#previous-zone)
 
 ```json
 {
@@ -406,7 +417,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `previous zone` command does not have any additional parameters.
 
-**resume schedule**  `[indigo.sprinkler.resume(123456789)](../scripting/reference/device-subclasses/sprinkler.md#resume-schedule)`
+**resume schedule**  [`indigo.sprinkler.resume(123456789)`](../scripting/reference/device-subclasses/sprinkler.md#resume-schedule)
 
 ```json
 {
@@ -418,7 +429,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `resume schedule` command does not have any additional parameters.
 
-**run schedule**  `[indigo.sprinkler.run(123456789, schedule=[10, 15, 8, 0, 0, 0, 0, 0])](../scripting/reference/device-subclasses/sprinkler.md#run-schedule)`
+**run schedule**  [`indigo.sprinkler.run(123456789, schedule=[10, 15, 8, 0, 0, 0, 0, 0])`](../scripting/reference/device-subclasses/sprinkler.md#run-schedule)
 
 ```json
 {
@@ -433,7 +444,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `schedule` parameter is required.
 
-**stop schedule**  `[indigo.sprinkler.stop(123456789)](../scripting/reference/device-subclasses/sprinkler.md#stop-schedule)`
+**stop schedule**  [`indigo.sprinkler.stop(123456789)`](../scripting/reference/device-subclasses/sprinkler.md#stop-schedule)
 
 ```json
 {
@@ -443,9 +454,9 @@ This won't necessarily cause a device update message - if the device didn't have
 }
 ```
 
-`objectId` is the id of the device. The `resume schedule` command does not have any additional parameters.
+`objectId` is the id of the device. The `stop schedule` command does not have any additional parameters.
 
-**set active zone**  `[indigo.sprinkler.setActiveZone(123456789, index=2)](../scripting/reference/device-subclasses/sprinkler.md#set-active-zone)`
+**set active zone**  [`indigo.sprinkler.setActiveZone(123456789, index=2)`](../scripting/reference/device-subclasses/sprinkler.md#set-active-zone)
 
 ```json
 {
@@ -461,9 +472,10 @@ This won't necessarily cause a device update message - if the device didn't have
 `objectId` is the id of the device. The `index` parameter is required.
 
 #### indigo.thermostat
+
 [indigo.thermostatdevice](../scripting/reference/device-subclasses/thermostat.md#commands-indigothermostat) command messages can be used for [indigo.thermostat](../scripting/reference/device-subclasses/thermostat.md#thermostatdevice) instances.
 
-**decrease cool setpoint**  `[indigo.thermostat.decreaseCoolSetpoint(123456789, delta=2)](../scripting/reference/device-subclasses/thermostat.md#decrease-cool-setpoint)`
+**decrease cool setpoint**  [`indigo.thermostat.decreaseCoolSetpoint(123456789, delta=2)`](../scripting/reference/device-subclasses/thermostat.md#decrease-cool-setpoint)
 
 ```json
 {
@@ -476,9 +488,9 @@ This won't necessarily cause a device update message - if the device didn't have
 }
 ```
 
-`objectId` is the id of the device. The `value` parameter is optional.
+`objectId` is the id of the device. The `delta` parameter is optional.
 
-**decrease heat setpoint**  `[indigo.thermostat.decreaseHeatSetpoint(123456789, delta=2)](../scripting/reference/device-subclasses/thermostat.md#decrease-heat-setpoint)`
+**decrease heat setpoint**  [`indigo.thermostat.decreaseHeatSetpoint(123456789, delta=2)`](../scripting/reference/device-subclasses/thermostat.md#decrease-heat-setpoint)
 
 ```json
 {
@@ -491,9 +503,9 @@ This won't necessarily cause a device update message - if the device didn't have
 }
 ```
 
-`objectId` is the id of the device. The `value` parameter is optional.
+`objectId` is the id of the device. The `delta` parameter is optional.
 
-**increase cool setpoint**  `[indigo.thermostat.increaseCoolSetpoint(123456789, delta=2)](../scripting/reference/device-subclasses/thermostat.md#increase-cool-setpoint)`
+**increase cool setpoint**  [`indigo.thermostat.increaseCoolSetpoint(123456789, delta=2)`](../scripting/reference/device-subclasses/thermostat.md#increase-cool-setpoint)
 
 ```json
 {
@@ -506,9 +518,9 @@ This won't necessarily cause a device update message - if the device didn't have
 }
 ```
 
-`objectId` is the id of the device. The `value` parameter is optional.
+`objectId` is the id of the device. The `delta` parameter is optional.
 
-**increase heat setpoint**  `[indigo.thermostat.increaseHeatSetpoint(123456789, delta=2)](../scripting/reference/device-subclasses/thermostat.md#increase-heat-setpoint)`
+**increase heat setpoint**  [`indigo.thermostat.increaseHeatSetpoint(123456789, delta=2)`](../scripting/reference/device-subclasses/thermostat.md#increase-heat-setpoint)
 
 ```json
 {
@@ -521,9 +533,9 @@ This won't necessarily cause a device update message - if the device didn't have
 }
 ```
 
-`objectId` is the id of the device. The `value` parameter is optional.
+`objectId` is the id of the device. The `delta` parameter is optional.
 
-**set cool setpoint**  `[indigo.thermostat.setCoolSetpoint(123456789, value=76)](../scripting/reference/device-subclasses/thermostat.md#set-cool-setpoint)`
+**set cool setpoint**  [`indigo.thermostat.setCoolSetpoint(123456789, value=76)`](../scripting/reference/device-subclasses/thermostat.md#set-cool-setpoint)
 
 ```json
 {
@@ -536,9 +548,9 @@ This won't necessarily cause a device update message - if the device didn't have
 }
 ```
 
-`objectId` is the id of the device. The `value` parameters is required.
+`objectId` is the id of the device. The `value` parameter is required.
 
-**set fan mode**  `[indigo.thermostat.setFanMode(123456789, value=indigo.kFanMode.AlwaysOn)](../scripting/reference/device-subclasses/thermostat.md#set-fan-mode)`
+**set fan mode**  [`indigo.thermostat.setFanMode(123456789, value=indigo.kFanMode.AlwaysOn)`](../scripting/reference/device-subclasses/thermostat.md#set-fan-mode)
 
 ```json
 {
@@ -553,7 +565,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `value` parameter is required.
 
-**set heat setpoint**  `[indigo.thermostat.setHeatSetpoint(123456789, value=76)](../scripting/reference/device-subclasses/thermostat.md#set-heat-setpoint)`
+**set heat setpoint**  [`indigo.thermostat.setHeatSetpoint(123456789, value=76)`](../scripting/reference/device-subclasses/thermostat.md#set-heat-setpoint)
 
 ```json
 {
@@ -568,7 +580,7 @@ This won't necessarily cause a device update message - if the device didn't have
 
 `objectId` is the id of the device. The `value` parameter is required.
 
-**set hvac mode**  `[indigo.thermostat.setHvacMode(123456789, value=indigo.kHvacMode.HeatCool)](../scripting/reference/device-subclasses/thermostat.md#set-hvac-mode)`
+**set hvac mode**  [`indigo.thermostat.setHvacMode(123456789, value=indigo.kHvacMode.HeatCool)`](../scripting/reference/device-subclasses/thermostat.md#set-hvac-mode)
 
 ```json
 {
@@ -584,12 +596,15 @@ This won't necessarily cause a device update message - if the device didn't have
 `objectId` is the id of the device. The `value` parameter is required.
 
 ### Variable Messaging
-This section describes the messages that you'll use when implementing either the WebSocket or HTTP APIs when dealing with Indigo devices. They fall into two categories: device objects and device command messages.
+
+This section describes the messages that you'll use when implementing either the WebSocket or HTTP APIs when dealing with Indigo variables. They fall into two categories: variable objects and variable command messages.
 
 #### Variable Objects
-You’ll receive full variable JSON objects which represent an Indigo variable instance. See the [Indigo Object Model](../scripting/iom-concepts.md) docs for device details.
+
+You’ll receive full variable JSON objects which represent an Indigo variable instance. See the [Indigo Object Model](../scripting/iom-concepts.md) docs for variable details.
 
 ##### Example variable object
+
 ```json
 {
   "class": "indigo.Variable",
@@ -611,13 +626,14 @@ You’ll receive full variable JSON objects which represent an Indigo variable i
 
 Messages that contain variable objects generate those objects by first converting the variable to a python dictionary and then converting the python dictionary to JSON. See the [Generating a Dictionary for a variable](../scripting/reference/variables.md) section of the IOM Reference for details.
 
-!!! note
+!!! note "Note"
     The `folder` element is only available in the HTTP API. Folders are handled differently in the WebSocket API.
 
 #### Variable Command Messages
+
 The only action that can currently be performed on a variable is to update the value. The `id` key is optional, but may contain a user generated ID that will be logged and returned to help match up with message requests. Custom `id` values should be strings.
 
-**updateValue**  `[indigo.variable.updateValue(123456789, value="Some string value")](../scripting/reference/variables.md#update-value)`
+**updateValue**  [`indigo.variable.updateValue(123456789, value="Some string value")`](../scripting/reference/variables.md#update-value)
 
 ```json
 {
@@ -633,10 +649,13 @@ The only action that can currently be performed on a variable is to update the v
 `objectId` is the id of the variable. The `value` parameter is required and must be a string. Pass an empty string ("") to clear the variable value.
 
 ### Action Group Messaging
+
 #### Action Group Objects
-You’ll receive full variable JSON objects which represent an Indigo action group instance. See the [Indigo Object Model](../scripting/iom-concepts.md) docs for action group details.
+
+You’ll receive full action group JSON objects which represent an Indigo action group instance. See the [Indigo Object Model](../scripting/iom-concepts.md) docs for action group details.
 
 ##### Example action group object
+
 ```json
 {
   "class": "indigo.ActionGroup",
@@ -665,13 +684,14 @@ You’ll receive full variable JSON objects which represent an Indigo action gro
 }
 ```
 
-!!! note
+!!! note "Note"
     The `folder` element is only available in the HTTP API. Folders are handled differently in the WebSocket API.
 
 #### Action Group Command Messages
+
 There is only a single action group command, and that's to execute it. The `id` key is optional, but may contain a user generated ID that will be logged and returned to help match up with message requests. Custom `id` values should be strings.
 
-** execute **  `[indigo.actionGroup.execute(123456789)](../scripting/reference/action-groups.md#execute)`
+**execute**  [`indigo.actionGroup.execute(123456789)`](../scripting/reference/action-groups.md#execute)
 
 ```json
 {
@@ -684,8 +704,10 @@ There is only a single action group command, and that's to execute it. The `id` 
 `objectId` is the id of the action group.
 
 ### Schedule Messaging
+
 #### Schedule Objects
-You’ll receive full variable JSON objects which represent an Indigo schedule instance. See the [Indigo Object Model](../scripting/iom-concepts.md) docs for schedule details.
+
+You’ll receive full schedule JSON objects which represent an Indigo schedule instance. See the [Indigo Object Model](../scripting/iom-concepts.md) docs for schedule details.
 
 ```json
 {
@@ -714,21 +736,23 @@ You’ll receive full variable JSON objects which represent an Indigo schedule i
 ```
 
 #### Schedule Command Messages
+
 These are the available schedule commands. The `id` key is optional, but may contain a user generated ID that will be logged and returned to help match up with message requests. Custom `id` values should be strings.
 
-** execute **  `[indigo.schedule.execute(123456789)](../scripting/reference/schedules.md#execute)`
+**execute**  [`indigo.schedule.execute(123456789)`](../scripting/reference/schedules.md#execute)
 
 ```json
 {
   "id": "optional-custom-user-message",
   "message": "indigo.schedule.execute",
-  "objectId": 12345678,
+  "objectId": 12345678
 }
 ```
 
 `objectId` is the id of the schedule.
 
-** enable ** `[indigo.schedule.enable(123456789)](../scripting/reference/schedules.md#enable)`
+**enable** [`indigo.schedule.enable(123456789)`](../scripting/reference/schedules.md#enable)
+
 ```json
 {
   "id": "optional-custom-user-message",
@@ -739,8 +763,10 @@ These are the available schedule commands. The `id` key is optional, but may con
 ```
 
 ### Trigger Messaging
+
 #### Trigger Objects
-You’ll receive full variable JSON objects which represent an Indigo trigger instance. See the [Indigo Object Model](../scripting/iom-concepts.md) docs for trigger details.
+
+You’ll receive full trigger JSON objects which represent an Indigo trigger instance. See the [Indigo Object Model](../scripting/iom-concepts.md) docs for trigger details.
 
 ```json
 {
@@ -768,21 +794,23 @@ You’ll receive full variable JSON objects which represent an Indigo trigger in
 ```
 
 #### Trigger Command Messages
+
 These are the available trigger commands. The `id` key is optional, but may contain a user generated ID that will be logged and returned to help match up with message requests. Custom `id` values should be strings.
 
-** execute **  `[indigo.trigger.execute(123456789)](../scripting/reference/triggers.md#execute)`
+**execute**  [`indigo.trigger.execute(123456789)`](../scripting/reference/triggers.md#execute)
 
 ```json
 {
   "id": "optional-custom-user-message",
   "message": "indigo.trigger.execute",
-  "objectId": 12345678,
+  "objectId": 12345678
 }
 ```
 
 `objectId` is the id of the trigger.
 
-** enable **   `[indigo.trigger.enable(123456789)](../scripting/reference/triggers.md#enable)`
+**enable**   [`indigo.trigger.enable(123456789)`](../scripting/reference/triggers.md#enable)
+
 ```json
 {
   "id": "optional-custom-user-message",
@@ -792,16 +820,80 @@ These are the available trigger commands. The `id` key is optional, but may cont
 }
 ```
 
-### Log Messages
-We convert the event Indigo dictionary into a python dictionary in the `event_log_line_received` plugin method.
+### Control Page Messaging
 
-#### Example Log Message
+#### Control Page Objects
+
+You'll receive full JSON objects which represent an Indigo control page instance. See the [Indigo Object Model](../scripting/iom-concepts.md) docs for control page details.
+
+##### Example control page object
+
 ```json
 {
-  "message": "Stopping plugin \"Web Server 2025.1.0\" (pid 1020)",
+  "class": "indigo.ControlPage",
+  "backgroundImage": "",
+  "description": "",
+  "folderId": 1171166416,
+  "folder": {
+    "class": "indigo.Folder",
+    "id": 1171166416,
+    "name": "Older pages",
+    "remoteDisplay": true
+  },
+  "globalProps": {},
+  "height": 853,
+  "hideTabBar": true,
+  "id": 76400514,
+  "name": "actionbutton",
+  "pluginProps": {},
+  "remoteDisplay": true,
+  "sharedProps": {},
+  "tags": [],
+  "tagDetails": {},
+  "width": 1280
+}
+```
+
+!!! note "Note"
+    The `folder` element is only available in the HTTP API. Folders are handled differently in the WebSocket APIs, where they arrive as their own frames. `tagDetails` is likewise HTTP-only — see [Tags](#tags-on-objects-messaging) below.
+
+There are no control page command messages. Control pages are displayed and interacted with by clients rather than commanded through the API.
+
+### Tags On Objects { #tags-on-objects-messaging }
+
+<span class="release-badge">New in 2026.1</span> <span class="api-badge">[API v3.9](https://www.indigodomo.com/indigo/api_release_notes/3.9/)</span> Every object above carries two tag fields:
+
+| Field                                     | Shape                            | Where                                            |
+|-------------------------------------------|----------------------------------|--------------------------------------------------|
+| `tags`        | list of tag names                | everywhere - HTTP and both WebSocket APIs        |
+| `tagDetails`  | map of name to the tag's record  | HTTP reads only                                  |
+
+Empty is `[]` and `{}` respectively, never `null` and never absent.
+
+```json
+"tags": ["upstairs", "never-used"],
+"tagDetails": {
+  "upstairs":   {"color": "FFA500", "text_color": "412702", "border_color": "BF812C"},
+  "never-used": {"color": "107906", "text_color": "D8F9D4", "border_color": "47A43F"}
+}
+```
+
+An object carries tag **names** only. The colors live in the tag library, which you read at [`GET /v2/api/indigo.tags`](http.md#tag-library) or off the [WebSocket tag frames](websocket-v3.md#tags). `tagDetails` is a convenience on HTTP reads: it resolves the names on that one object for you, so a transactional caller doesn't need a second request.
+
+The WebSocket feeds deliberately don't carry it. A color cached onto an object would go stale the moment someone recolored the tag, and because a recolor rewrites no object, nothing would tell a live client to refresh it. See [Tags](../user/concepts/tags.md) for the model.
+
+### Log Messages
+
+We convert the Indigo event dictionary into a python dictionary in the `event_log_line_received` plugin method.
+
+#### Example Log Message
+
+```json
+{
+  "message": "Stopping plugin \"Web Server 2026.1.0\" (pid 1020)",
   "timeStamp": "2022-12-01T12:03:27.759000",
   "typeStr": "Application",
-  "typeVal": 0
+  "typeVal": 0,
   "objectType": "indigo.LogEvent"
 }
 ```
@@ -825,7 +917,8 @@ EVENT_TYPES = {
 You can use the values above to help determine any kind of decoration you want to use when displaying or otherwise interpreting the log event.
 
 #### Log Command Message
-In some situations, you might want to send a log message to the server and have that message appear in the Indigo Event Log. This is done using the *`indigo.server.log`* command namespace and the *`command`* API endpoint.  Here is full python example with a log message payload:
+
+In some situations, you might want to send a log message to the server and have that message appear in the Indigo Event Log. This is done using the *`indigo.server.log`* command namespace and the *`command`* API endpoint.  Here is a full python example with a log message payload:
 
 ```python
 import requests
@@ -851,12 +944,15 @@ else:
 ```
 
 ## Plugin Messaging
-There are two plugin-based command messages in the HTTP API: `*plugin.restart*` and `*plugin.executeAction*`.
+
+There are two plugin-based command messages in the HTTP API: `plugin.restart` and `plugin.executeAction`.
 
 ### Plugin Command Messages
-**restart plugin **
 
-When the `*plugin.restart*` command message is sent to the HTTP API, Indigo will restart the target plugin **only if it is installed and enabled.**
+**restart plugin**
+
+When the `plugin.restart` command message is sent to the HTTP API, Indigo will restart the target plugin **only if it is installed and enabled.**
+
 ```python
 {
     "id": "some-optional-message-text",
@@ -865,9 +961,10 @@ When the `*plugin.restart*` command message is sent to the HTTP API, Indigo will
 }
 ```
 
-** Execute Plugin Action **
+**Execute Plugin Action**
 
-When the `*plugin.executeAction*` command message is sent to the HTTP API, Indigo will attempt to fire the plugin action **as long as the plugin is installed and enabled.** Many plugin actions require additional properties to complete (such as plugin Action configuration settings) and those are included as `*props*`. The `*props*` payload must be valid JSON.
+When the `plugin.executeAction` command message is sent to the HTTP API, Indigo will attempt to fire the plugin action **as long as the plugin is installed and enabled.** Many plugin actions require additional properties to complete (such as plugin Action configuration settings) and those are included as `*props*`. The `*props*` payload must be valid JSON.
+
 ```python
 {
     "id": "some-optional-message-text",
@@ -881,11 +978,13 @@ When the `*plugin.executeAction*` command message is sent to the HTTP API, Indig
 ```
 
 ## Error Messaging
+
 Error messages will be returned to API clients in the event that something didn’t go as planned. The structure of messages returned will depend on what went wrong and how the message was sent. **Note that folder messages are added to the feed by the server; there are no folder endpoints to manage folders from a client at this time.**
 
 A generic example message is provided in JSON format:
 
 ### Generic Error Message
+
 ```json
 {
   "error": "Some error description",
@@ -899,6 +998,7 @@ A generic example message is provided in JSON format:
 where the value of the JSON name (or key) `validationErrors` is a dictionary with a field name and a description of the error in that field that came from the client. For instance, if you pass a float `value` to the `indigo.variable.updateValue` message:
 
 #### Example API Call
+
 ```json
 {
   "id": "a-random-id-for-this-message",
@@ -913,6 +1013,7 @@ where the value of the JSON name (or key) `validationErrors` is a dictionary wit
 You will receive the following error response:
 
 ##### Resulting Error Message
+
 ```json
 {
   "validationErrors": {
@@ -935,9 +1036,11 @@ based on the `indigo.variable.updateValue` message format (we do **no validation
 `id` is the ID you (may have) passed in when you sent the command message.
 
 #### Invalid JSON
+
 One other type of error that you may receive would be if you POST a string (or something else, like XML, etc.) that’s not JSON. This will result in the following message return:
 
 ##### Example Invalid JSON Message
+
 ```json
 {
   "request_body": "this is not valid JSON",
@@ -948,6 +1051,7 @@ One other type of error that you may receive would be if you POST a string (or s
 We will return the entire request body since it isn’t valid JSON, and we don’t know what else to do with it.
 
 #### Web Server Warnings
+
 Occasionally, you might see a warning from the Web Server written to the Indigo Event Log that might look something like this:
 
 *`Web Server Warning     HTTP 400 error for request /v2/api/command/ from 123.45.678.90`*
@@ -966,6 +1070,7 @@ The codes are standard HTTP response codes and may help you to determine what ha
 You might see another code from time to time, and a complete list of codes and their meanings can be found on the [Mozilla web docs](https://developer.mozilla.org/en-US/docs/Web/HTTP) site under "HTTP response status codes".
 
 #### Other Errors and Warnings
-From time to time, you might see other errors and warnings as you use the APIs. These messages can appear in the Indigo Events Log, the Web Server plugin log, and in your client's console. Sometimes, these messages can be somewhat generic (it's not possible to catch every conceivable error) so it can be helpful to know where to look for answers.
+
+From time to time, you might see other errors and warnings as you use the APIs. These messages can appear in the Indigo Event Log, the Indigo Web Server log, and in your client's console. Sometimes, these messages can be somewhat generic (it's not possible to catch every conceivable error) so it can be helpful to know where to look for answers.
 
 A likely place where errors can creep into your API scripting involves the payloads that are sent to and from the Indigo Web Server. For example, JSON payloads may be converted to XML behind the scenes, so bear in mind the XML conventions found in the [Plugin Developer's Guide](../plugin-dev/guide.md#indigo-plugin-xml-conventions).

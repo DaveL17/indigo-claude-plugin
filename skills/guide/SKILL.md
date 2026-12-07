@@ -8,7 +8,7 @@ description: >-
   action groups / conditions / variables work", "use Apple Shortcuts with Indigo",
   "variable substitutions", "upgrade Indigo", "move Indigo to a new Mac", or questions
   about a bundled Indigo plugin (SQL Logger, Email+, NOAA Weather, Timers & Pesters,
-  Alexa, Global Property Manager). Routes into the vendored Indigo 2025.2 user guide and
+  Alexa, Global Property Manager). Routes into the vendored Indigo 2026.1 user guide and
   bundled-plugin docs. For building plugins use /indigo:dev; for client API integration
   use /indigo:api.
 ---

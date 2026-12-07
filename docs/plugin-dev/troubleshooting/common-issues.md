@@ -313,7 +313,7 @@ The marker filename is version-keyed:
 
 | Indigo         | Success file (in `Contents/Packages/`)        |
 |----------------|-----------------------------------------------|
-| 2025.2         | `3.13-pip-install-log-success.txt`            |
+| 2025.2 / later | `3.13-pip-install-log-success.txt`            |
 | 2025.1 / older | `pip-install-log-success.txt`                 |
 
 Never `pip install` into the system Python — those packages disappear on any Python upgrade. `requirements.txt` is the **preferred** path (auto-install requires `ServerApiVersion` ≥ 3.4); manual bundling into `Contents/Packages/` with `pip3 install -t` is the fallback for older API levels and a few other cases, described in [Bundling packages by hand](#bundling-packages-by-hand-when-it-is-right-and-when-it-breaks). See also canonical `reference/canonical/scripting/guides/python-packages.md`.

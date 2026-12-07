@@ -1,7 +1,8 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/user/getting-started/interfaces/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/user/getting-started/interfaces/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Managing the Built-in Interfaces { #managing-the-built-in-interfaces }
-Indigo has 4 built in interfaces: Z-Wave, Insteon, X10, and Virtual Devices.
+
+Indigo has 4 built-in interfaces: Z-Wave, Insteon, X10, and Virtual Devices.
 
 You manage them from the Interfaces menu:
 

@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/scripting/reference/devices/dictionary/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/scripting/reference/devices/dictionary/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Generating a Dictionary for a device { .ref-head-no-code }
 

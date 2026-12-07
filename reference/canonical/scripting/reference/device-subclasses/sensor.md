@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/scripting/reference/device-subclasses/sensor/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/scripting/reference/device-subclasses/sensor/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # SensorDevice { .ref-head-no-code }
 
@@ -15,10 +15,10 @@ They generally send a command of some type when they detect some condition and s
 
 | Property                                            | Type             | Writable | [Min API](https://www.indigodomo.com/indigo/api_version_chart.html) | Description                                                                                               |
 |-----------------------------------------------------|------------------|----------|---------------------------------------|-----------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`allowOnStateChange`</span>     | boolean          | No       | 1.6                                   | True if UI controls should be shown or enabled to change the onState                                      |
-| <span class="nw cb">`allowSensorValueChange`</span> | boolean          | No       | 1.6                                   | True if UI controls should be shown or enabled to change the sensorValue                                  |
-| <span class="nw cb">`onState`</span>                | boolean          | No       | 1.0                                   | indicates that the device is currently in a triggered or ON state (None if sensor doesn't support ON/OFF) |
-| <span class="nw cb">`sensorValue`</span>            | integer or float | No       | 1.6                                   | the numerical value of a sensor, such as temperature  (None if sensor doesn't support sensor values)      |
+| `allowOnStateChange`     | boolean          | No       | <span class="api-badge">[API v1.6](https://www.indigodomo.com/indigo/api_release_notes/1.6/)</span> | True if UI controls should be shown or enabled to change the onState                                      |
+| `allowSensorValueChange` | boolean          | No       | <span class="api-badge">[API v1.6](https://www.indigodomo.com/indigo/api_release_notes/1.6/)</span> | True if UI controls should be shown or enabled to change the sensorValue                                  |
+| `onState`                | boolean          | No       |  | indicates that the device is currently in a triggered or ON state (None if sensor doesn't support ON/OFF) |
+| `sensorValue`            | integer or float | No       | <span class="api-badge">[API v1.6](https://www.indigodomo.com/indigo/api_release_notes/1.6/)</span> | the numerical value of a sensor, such as temperature  (None if sensor doesn't support sensor values)      |
 
 ## Commands (indigo.sensor.*) { .ref-head-no-code }
 
@@ -28,7 +28,7 @@ Set the sensor onState property. Normally this is unnecessary since Indigo will 
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.sensor.setOnState(123, value=True)`</span>
+`indigo.sensor.setOnState(123, value=True)`
 
 <span class="ca">**Parameters**</span>
 
@@ -37,5 +37,6 @@ Set the sensor onState property. Normally this is unnecessary since Indigo will 
 | <span class="nw">direct parameter</span> | Yes      | integer | id or instance of the device                             |
 | value                                    | Yes      | boolean | True to set Indigo’s state to on, False to set it to off |
 
-<span class="ca">**Examples**</span><br>
+<span class="ca">**Examples**</span>
+
 None

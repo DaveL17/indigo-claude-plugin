@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugin-dev/reference/plugin-py/variable-methods/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugin-dev/reference/plugin-py/variable-methods/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Variable Specific Methods { .ref-head-no-code }
 
@@ -10,13 +10,13 @@ This method will get called whenever a new variable is created. You can call the
 
 | Method                                                  | Required |
 |---------------------------------------------------------|----------|
-| <span class="nw cb">`variableCreated(self, var)`</span> | No       |
+| `variableCreated(self, var)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                        | Description                                                            |
 |----------------------------------|------------------------------------------------------------------------|
-| <span class="nw cb">`var`</span> | an `indigo.Variable` object representing the variable that was created |
+| `var` | an `indigo.Variable` object representing the variable that was created |
 
 <span class="ca">**Return Value:**</span>
 
@@ -45,13 +45,13 @@ Complementary to the `variableCreated()` method described above, but signals var
 
 | Method Name                                             | Required |
 |---------------------------------------------------------|----------|
-| <span class="nw cb">`variableDeleted(self, var)`</span> | No       |
+| `variableDeleted(self, var)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                        | Description                                                            |
 |----------------------------------|------------------------------------------------------------------------|
-| <span class="nw cb">`var`</span> | an `indigo.Variable` object representing the variable that was deleted |
+| `var` | an `indigo.Variable` object representing the variable that was deleted |
 
 <span class="ca">**Return Value:**</span>
 
@@ -80,14 +80,14 @@ Complementary to the `variableCreated()` method described above, but signals var
 
 | Method Name                                                         | Required |
 |---------------------------------------------------------------------|----------|
-| <span class="nw cb">`variableUpdated(self, origVar, newVar)`</span> | No       |
+| `variableUpdated(self, origVar, newVar)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                            | Description                                                             |
 |--------------------------------------|-------------------------------------------------------------------------|
-| <span class="nw cb">`origVar`</span> | an `indigo.Variable` object representing the variable before the change |
-| <span class="nw cb">`newVar`</span>  | an `indigo.Variable` object representing the variable after the change  |
+| `origVar` | an `indigo.Variable` object representing the variable before the change |
+| `newVar`  | an `indigo.Variable` object representing the variable after the change  |
 
 <span class="ca">**Return Value:**</span>
 

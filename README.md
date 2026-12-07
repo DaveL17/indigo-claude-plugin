@@ -45,7 +45,7 @@ Skills activate automatically when working on relevant files:
 ## Related
 
 - [Indigo](https://www.indigodomo.com) — Home automation platform for macOS
-- [Plugin Development (official docs)](https://docs.indigodomo.com/2025.2/plugin-dev/)
+- [Plugin Development (official docs)](https://docs.indigodomo.com/2026.1/plugin-dev/)
 - [Developer Forum](https://forums.indigodomo.com/viewforum.php?f=18)
 
 ## License

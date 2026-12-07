@@ -122,7 +122,7 @@ dev.replaceOnServer()
 ## Reference Documentation
 
 Reference facts come from `reference/canonical/**` (relative to `${CLAUDE_PLUGIN_ROOT}`) — vendored
-verbatim from Indigo 2025.2 docs via `tools/refresh_canonical.py`. Load only the page needed;
+verbatim from Indigo 2026.1 docs via `tools/refresh_canonical.py`. Load only the page needed;
 `reference/canonical/INDEX.md` lists all. A few docs under `docs/plugin-dev/` are workspace
 on-ramps/patterns kept alongside canonical. All paths below are relative to `${CLAUDE_PLUGIN_ROOT}`.
 
@@ -151,6 +151,8 @@ For the `indigo.*` object model, read from `reference/canonical/scripting/`:
 - `reference/device-subclasses/` — dimmer, relay, sensor, thermostat, sprinkler, speedcontrol, multiio
 - `reference/triggers.md` / `reference/schedules.md` / `reference/action-groups.md` / `reference/variables.md`
 - `reference/server-commands.md` — server properties & commands
+- `reference/plugin-info.md` — `PluginInfo` (`getPlugin`, restart, `executeAction`)
+- `reference/devices/capabilities.md` — device capabilities (`supports*` attributes)
 - `reference/folders.md`, `reference/insteon-commands.md`, `reference/x10-commands.md`, `reference/utils.md`
 
 ### SDK Examples

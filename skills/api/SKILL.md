@@ -90,7 +90,10 @@ Vendored verbatim from Indigo's published docs. Read relative to `${CLAUDE_PLUGI
 | Integration APIs overview / transport choice | `reference/canonical/api.md` |
 | HTTP API (endpoints, auth, curl/Python) | `reference/canonical/api/http.md` |
 | Message format (commands, events, errors) | `reference/canonical/api/messages.md` |
-| WebSocket API (feeds, refresh, patches) | `reference/canonical/api/websocket.md` |
+| WebSocket API v2 (typed feeds, refresh, patches) | `reference/canonical/api/websocket.md` |
+| WebSocket API v3 (new in 2026.1; use for new clients) | `reference/canonical/api/websocket-v3.md` |
+| Moving a client from WebSocket v2 to v3 | `reference/canonical/api/websocket-v2-to-v3.md` |
+| Built-in MCP server at `/v3/api/mcp` (new in 2026.1) | `reference/canonical/api/mcp.md` |
 | Webhooks (receiving external events) | `reference/canonical/api/webhooks.md` |
 | Migrating from the old REST API | `reference/canonical/api/rest-migration.md` |
 | Server auth setup: local secrets, ports, Start Local Server dialog | `reference/canonical/user/remote-access/web-server.md` |

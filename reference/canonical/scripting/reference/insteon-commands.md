@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/scripting/reference/insteon-commands/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/scripting/reference/insteon-commands/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Insteon Commands (indigo.insteon.*)
 
@@ -10,22 +10,22 @@ This command will send an Insteon Scene Decrease (dim on dimmable loads) command
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.insteon.sendSceneDecrease(11)`<br>
-`indigo.insteon.sendSceneDecrease(11, repeatCount=5)`<br>
-`indigo.insteon.sendSceneDecrease(11, suppressLogging=True)`<br>
-`indigo.insteon.sendSceneDecrease(11, updateStatesOnly=True)`<br>
-`indigo.insteon.sendSceneDecrease("working in office scene")`
-</span>
+```python
+indigo.insteon.sendSceneDecrease(123)
+indigo.insteon.sendSceneDecrease(123, repeatCount=5)
+indigo.insteon.sendSceneDecrease(123, suppressLogging=True)
+indigo.insteon.sendSceneDecrease(123, updateStatesOnly=True)
+indigo.insteon.sendSceneDecrease("working in office scene")
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                     | Required | Type              | Description                                                                                                                                                          |
 |-----------------------------------------------|----------|-------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span>      | Yes      | integer or string | either the scene number or the scene name - we encourage numbers since they won't change and the scene names can.                                                    |
-| <span class="nw cb">`repeatCount`</span>      | No       | integer           | a value from 1-32 for the number of times to repeat the decrease (default is 1)                                                                                      |
-| <span class="nw cb">`suppressLogging`</span>  | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                                                                             |
-| <span class="nw cb">`updateStatesOnly`</span> | No       | boolean           | use if you only want Indigo's internal device state representation to be updated - no actual Insteon command will be sent on RF or the power line (default is False) |
+| `repeatCount`      | No       | integer           | a value from 1-32 for the number of times to repeat the decrease (default is 1)                                                                                      |
+| `suppressLogging`  | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                                                                             |
+| `updateStatesOnly` | No       | boolean           | use if you only want Indigo's internal device state representation to be updated - no actual Insteon command will be sent on RF or the power line (default is False) |
 
 ## Send Scene Increase { .ref-head-no-code }
 
@@ -33,22 +33,22 @@ This command will send an Insteon Scene Increase (brighten on dimmable loads) co
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.insteon.sendSceneIncrease(11)`<br>
-`indigo.insteon.sendSceneIncrease(11, repeatCount=5)`<br>
-`indigo.insteon.sendSceneIncrease(11, suppressLogging=True)`<br>
-`indigo.insteon.sendSceneDecrease(11, updateStatesOnly=True)`<br>
-`indigo.insteon.sendSceneIncrease("working in office scene")`
-</span>
+```python
+indigo.insteon.sendSceneIncrease(123)
+indigo.insteon.sendSceneIncrease(123, repeatCount=5)
+indigo.insteon.sendSceneIncrease(123, suppressLogging=True)
+indigo.insteon.sendSceneIncrease(123, updateStatesOnly=True)
+indigo.insteon.sendSceneIncrease("working in office scene")
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                     | Required | Type              | Description                                                                                                                                                          |
 |-----------------------------------------------|----------|-------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span>      | Yes      | integer or string | either the scene number or the scene name - we encourage numbers since they won't change and the scene names can.                                                    |
-| <span class="nw cb">`repeatCount`</span>      | No       | integer           | a value from 1-32 for the number of times to repeat the increase (default is 1)                                                                                      |
-| <span class="nw cb">`suppressLogging`</span>  | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                                                                             |
-| <span class="nw cb">`updateStatesOnly`</span> | No       | boolean           | use if you only want Indigo's internal device state representation to be updated - no actual Insteon command will be sent on RF or the power line (default is False) |
+| `repeatCount`      | No       | integer           | a value from 1-32 for the number of times to repeat the increase (default is 1)                                                                                      |
+| `suppressLogging`  | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                                                                             |
+| `updateStatesOnly` | No       | boolean           | use if you only want Indigo's internal device state representation to be updated - no actual Insteon command will be sent on RF or the power line (default is False) |
 
 ## Send Scene ON { .ref-head-no-code }
 
@@ -56,25 +56,25 @@ This command will send an Insteon Scene ON command using the specified PowerLinc
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.insteon.sendSceneOn(11)`<br>
-`indigo.insteon.sendSceneOn(11)`<br>
-`indigo.insteon.sendSceneOn(11, sendCleanUps=False)`<br>
-`indigo.insteon.sendSceneOn(11, suppressLogging=True)`<br>
-`indigo.insteon.sendSceneOn(11, updateStatesOnly=True)`<br>
-`indigo.insteon.sendSceneOn("working in office scene")`<br>
-`indigo.insteon.sendSceneDecrease(11, updateStatesOnly=True)`<br>
-`indigo.insteon.sendSceneOn("working in office scene", sendCleanUps=False)`
-</span>
+```python
+indigo.insteon.sendSceneOn(11)
+indigo.insteon.sendSceneOn(11)
+indigo.insteon.sendSceneOn(11, sendCleanUps=False)
+indigo.insteon.sendSceneOn(11, suppressLogging=True)
+indigo.insteon.sendSceneOn(11, updateStatesOnly=True)
+indigo.insteon.sendSceneOn("working in office scene")
+indigo.insteon.sendSceneDecrease(11, updateStatesOnly=True)
+indigo.insteon.sendSceneOn("working in office scene", sendCleanUps=False)
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                     | Required | Type              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 |-----------------------------------------------|----------|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span>      | Yes      | integer or string | either the scene number or the scene name - we encourage numbers since they won't change and the scene names can.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| <span class="nw cb">`sendCleanUps`</span>     | No       | boolean           | True if cleanup messages should be sent to each device in the scene after the scene command - this will have the PowerLinc send each device a message to make sure it received the command. You might want to stop cleanup messages from being sent because it involves adding a lot of Insteon traffic and might affect performance (particularly if a group has a lot of responders). But, of course, disabling it may reduce reliability of some modules receiving the scene command so it's usually best to ignore this setting. (default is True) |
-| <span class="nw cb">`suppressLogging`</span>  | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| <span class="nw cb">`updateStatesOnly`</span> | No       | boolean           | use if you only want Indigo's internal device state representation to be updated - no actual Insteon command will be sent on RF or the power line (default is False)                                                                                                                                                                                                                                                                                                                                                                                   |
+| `sendCleanUps`     | No       | boolean           | True if cleanup messages should be sent to each device in the scene after the scene command - this will have the PowerLinc send each device a message to make sure it received the command. You might want to stop cleanup messages from being sent because it involves adding a lot of Insteon traffic and might affect performance (particularly if a group has a lot of responders). But, of course, disabling it may reduce reliability of some modules receiving the scene command so it's usually best to ignore this setting. (default is True) |
+| `suppressLogging`  | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `updateStatesOnly` | No       | boolean           | use if you only want Indigo's internal device state representation to be updated - no actual Insteon command will be sent on RF or the power line (default is False)                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ## Send Scene OFF { .ref-head-no-code }
 
@@ -82,23 +82,23 @@ This command will send an Insteon Scene OFF command using the specified PowerLin
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.insteon.sendSceneOff(11)`<br>
-`indigo.insteon.sendSceneOff(11, sendCleanUps=False)`<br>
-`indigo.insteon.sendSceneOff(11, suppressLogging=True)`<br>
-`indigo.insteon.sendSceneOff(11, updateStatesOnly=True)`<br>
-`indigo.insteon.sendSceneOff("working in office scene")`<br>
-`indigo.insteon.sendSceneOff("working in office scene", sendCleanUps=False)`
-</span>
+```python
+indigo.insteon.sendSceneOff(11)
+indigo.insteon.sendSceneOff(11, sendCleanUps=False)
+indigo.insteon.sendSceneOff(11, suppressLogging=True)
+indigo.insteon.sendSceneOff(11, updateStatesOnly=True)
+indigo.insteon.sendSceneOff("working in office scene")
+indigo.insteon.sendSceneOff("working in office scene", sendCleanUps=False)
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                     | Required | Type              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 |-----------------------------------------------|----------|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span>      | Yes      | integer or string | either the scene number or the scene name - we encourage numbers since they won't change and the scene names can.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| <span class="nw cb">`sendCleanUps`</span>     | No       | boolean           | True if cleanup messages should be sent to each device in the scene after the scene command - this will have the PowerLinc send each device a message to make sure it received the command. You might want to stop cleanup messages from being sent because it involves adding a lot of Insteon traffic and might affect performance (particularly if a group has a lot of responders). But, of course, disabling it may reduce reliability of some modules receiving the scene command so it's usually best to ignore this setting. (default is True) |
-| <span class="nw cb">`suppressLogging`</span>  | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| <span class="nw cb">`updateStatesOnly`</span> | No       | boolean           | use if you only want Indigo's internal device state representation to be updated - no actual Insteon command will be sent on RF or the power line (default is False)                                                                                                                                                                                                                                                                                                                                                                                   |
+| `sendCleanUps`     | No       | boolean           | True if cleanup messages should be sent to each device in the scene after the scene command - this will have the PowerLinc send each device a message to make sure it received the command. You might want to stop cleanup messages from being sent because it involves adding a lot of Insteon traffic and might affect performance (particularly if a group has a lot of responders). But, of course, disabling it may reduce reliability of some modules receiving the scene command so it's usually best to ignore this setting. (default is True) |
+| `suppressLogging`  | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `updateStatesOnly` | No       | boolean           | use if you only want Indigo's internal device state representation to be updated - no actual Insteon command will be sent on RF or the power line (default is False)                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ## Send Scene Fast ON { .ref-head-no-code }
 
@@ -106,23 +106,23 @@ This command will send an Insteon Scene Fast ON command using the specified Powe
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.insteon.sendSceneFastOn(11)`<br>
-`indigo.insteon.sendSceneFastOn(11, sendCleanUps=False)`<br>
-`indigo.insteon.sendSceneFastOn(11, suppressLogging=True)`<br>
-`indigo.insteon.sendSceneFastOn(11, updateStatesOnly=True)`<br>
-`indigo.insteon.sendSceneFastOn("working in office scene")`<br>
-`indigo.insteon.sendSceneFastOn("working in office scene", sendCleanUps=False)`
-</span>
+```python
+indigo.insteon.sendSceneFastOn(11)
+indigo.insteon.sendSceneFastOn(11, sendCleanUps=False)
+indigo.insteon.sendSceneFastOn(11, suppressLogging=True)
+indigo.insteon.sendSceneFastOn(11, updateStatesOnly=True)
+indigo.insteon.sendSceneFastOn("working in office scene")
+indigo.insteon.sendSceneFastOn("working in office scene", sendCleanUps=False)
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                     | Required | Type              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 |-----------------------------------------------|----------|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span>      | Yes      | integer or string | either the scene number or the scene name - we encourage numbers since they won't change and the scene names can.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| <span class="nw cb">`sendCleanUps`</span>     | No       | boolean           | True if cleanup messages should be sent to each device in the scene after the scene command - this will have the PowerLinc send each device a message to make sure it received the command. You might want to stop cleanup messages from being sent because it involves adding a lot of Insteon traffic and might affect performance (particularly if a group has a lot of responders). But, of course, disabling it may reduce reliability of some modules receiving the scene command so it's usually best to ignore this setting. (default is True) |
-| <span class="nw cb">`suppressLogging`</span>  | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| <span class="nw cb">`updateStatesOnly`</span> | No       | boolean           | use if you only want Indigo's internal device state representation to be updated - no actual Insteon command will be sent on RF or the power line (default is False)                                                                                                                                                                                                                                                                                                                                                                                   |
+| `sendCleanUps`     | No       | boolean           | True if cleanup messages should be sent to each device in the scene after the scene command - this will have the PowerLinc send each device a message to make sure it received the command. You might want to stop cleanup messages from being sent because it involves adding a lot of Insteon traffic and might affect performance (particularly if a group has a lot of responders). But, of course, disabling it may reduce reliability of some modules receiving the scene command so it's usually best to ignore this setting. (default is True) |
+| `suppressLogging`  | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `updateStatesOnly` | No       | boolean           | use if you only want Indigo's internal device state representation to be updated - no actual Insteon command will be sent on RF or the power line (default is False)                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ## Send Scene Fast OFF { .ref-head-no-code }
 
@@ -130,23 +130,23 @@ This command will send an Insteon Scene Fast OFF command using the specified Pow
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.insteon.sendSceneFastOff(11)`<br>
-`indigo.insteon.sendSceneFastOff(11, sendCleanUps=False)`<br>
-`indigo.insteon.sendSceneFastOff(11, suppressLogging=True)`<br>
-`indigo.insteon.sendSceneFastOff(11, updateStatesOnly=True)`<br>
-`indigo.insteon.sendSceneFastOff("working in office scene")`<br>
-`indigo.insteon.sendSceneFastOff("working in office scene", sendCleanUps=False)`
-</span>
+```python
+indigo.insteon.sendSceneFastOff(11)
+indigo.insteon.sendSceneFastOff(11, sendCleanUps=False)
+indigo.insteon.sendSceneFastOff(11, suppressLogging=True)
+indigo.insteon.sendSceneFastOff(11, updateStatesOnly=True)
+indigo.insteon.sendSceneFastOff("working in office scene")
+indigo.insteon.sendSceneFastOff("working in office scene", sendCleanUps=False)
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                     | Required | Type              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 |-----------------------------------------------|----------|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span>      | Yes      | integer or string | either the scene number or the scene name - we encourage numbers since they won't change and the scene names can.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| <span class="nw cb">`sendCleanUps`</span>     | No       | boolean           | True if cleanup messages should be sent to each device in the scene after the scene command - this will have the PowerLinc send each device a message to make sure it received the command. You might want to stop cleanup messages from being sent because it involves adding a lot of Insteon traffic and might affect performance (particularly if a group has a lot of responders). But, of course, disabling it may reduce reliability of some modules receiving the scene command so it's usually best to ignore this setting. (default is True) |
-| <span class="nw cb">`suppressLogging`</span>  | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| <span class="nw cb">`updateStatesOnly`</span> | No       | boolean           | use if you only want Indigo's internal device state representation to be updated - no actual Insteon command will be sent on RF or the power line (default is False)                                                                                                                                                                                                                                                                                                                                                                                   |
+| `sendCleanUps`     | No       | boolean           | True if cleanup messages should be sent to each device in the scene after the scene command - this will have the PowerLinc send each device a message to make sure it received the command. You might want to stop cleanup messages from being sent because it involves adding a lot of Insteon traffic and might affect performance (particularly if a group has a lot of responders). But, of course, disabling it may reduce reliability of some modules receiving the scene command so it's usually best to ignore this setting. (default is True) |
+| `suppressLogging`  | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `updateStatesOnly` | No       | boolean           | use if you only want Indigo's internal device state representation to be updated - no actual Insteon command will be sent on RF or the power line (default is False)                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ## Send Scene Start Change { .ref-head-no-code }
 
@@ -154,19 +154,19 @@ This command will tell the specified PowerLinc scene to begin increasing/decreas
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.insteon.sendSceneIncrease(11, increase=True)`<br>
-`indigo.insteon.sendSceneIncrease(11, suppressLogging=True)`<br>
-`indigo.insteon.sendSceneIncrease("working in office scene")`
-</span>
+```python
+indigo.insteon.sendSceneStartChange(11, increase=True)
+indigo.insteon.sendSceneStartChange(11, suppressLogging=True)
+indigo.insteon.sendSceneStartChange("working in office scene")
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                    | Required | Type              | Description                                                                                                       |
 |----------------------------------------------|----------|-------------------|-------------------------------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span>     | Yes      | integer or string | either the scene number or the scene name - we encourage numbers since they won't change and the scene names can. |
-| <span class="nw cb">`increase`</span>        | Yes      | boolean           | True if you want to ramp up, False if you want to ramp down                                                       |
-| <span class="nw cb">`suppressLogging`</span> | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                          |
+| `increase`        | Yes      | boolean           | True if you want to ramp up, False if you want to ramp down                                                       |
+| `suppressLogging` | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                          |
 
 ## Send Scene Stop Change { .ref-head-no-code }
 
@@ -174,18 +174,18 @@ This command will tell the specified PowerLinc scene to stop any ramping activit
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.insteon.sendSceneIncrease(11)`<br>
-`indigo.insteon.sendSceneIncrease(11, suppressLogging=True)`<br>
-`indigo.insteon.sendSceneIncrease("working in office scene")`
-</span>
+```python
+indigo.insteon.sendSceneStopChange(11)
+indigo.insteon.sendSceneStopChange(11, suppressLogging=True)
+indigo.insteon.sendSceneStopChange("working in office scene")
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                    | Required | Type              | Description                                                                                                       |
 |----------------------------------------------|----------|-------------------|-------------------------------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span>     | Yes      | integer or string | either the scene number or the scene name - we encourage numbers since they won't change and the scene names can. |
-| <span class="nw cb">`suppressLogging`</span> | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                          |
+| `suppressLogging` | No       | boolean           | True if entries in the event log should be suppressed (default is False)                                          |
 
 ## Send Status Request { .ref-head-no-code }
 
@@ -203,8 +203,8 @@ indigo.server.log("reply success: %d, ack value: %02X" % (reply.cmdSuccess, repl
 | Parameter                                    | Required | Type    | Description                                                              |
 |----------------------------------------------|----------|---------|--------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span>     | Yes      | string  | the target Insteon address as a hexadecimal string.                      |
-| <span class="nw cb">`waitUntilAck`</span>    | No       | boolean | true if the caller wants to wait for the result. (default is True)       |
-| <span class="nw cb">`suppressLogging`</span> | No       | boolean | True if entries in the event log should be suppressed (default is False) |
+| `waitUntilAck`    | No       | boolean | True if the caller wants to wait for the result. (default is True)       |
+| `suppressLogging` | No       | boolean | True if entries in the event log should be suppressed (default is False) |
 
 ## Send Raw { .ref-head-no-code }
 
@@ -222,11 +222,11 @@ indigo.server.log("reply success: %d, ack value: %02X" % (reply.cmdSuccess, repl
 | Parameter                                         | Required | Type    | Description                                                                                |
 |---------------------------------------------------|----------|---------|--------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span>          | Yes      | string  | the target Insteon address as a hexadecimal string.                                        |
-| <span class="nw cb">`cmdBytes`</span>             | Yes      | list    | a list of 2 integer bytes that represent the command to be sent.                           |
-| <span class="nw cb">`waitUntilAck`</span>         | No       | boolean | True if the caller wants to wait for the result. (default is True)                         |
-| <span class="nw cb">`waitForStandardReply`</span> | No       | boolean | True if the caller wants to wait for a follow-up direct standard reply. (default is False) |
-| <span class="nw cb">`waitForExtendedReply`</span> | No       | boolean | True if the caller wants to wait for a follow-up direct extended reply. (default is False) |
-| <span class="nw cb">`suppressLogging`</span>      | No       | boolean | True if entries in the event log should be suppressed (default is False)                   |
+| `cmdBytes`             | Yes      | list    | a list of 2 integer bytes that represent the command to be sent.                           |
+| `waitUntilAck`         | No       | boolean | True if the caller wants to wait for the result. (default is True)                         |
+| `waitForStandardReply` | No       | boolean | True if the caller wants to wait for a follow-up direct standard reply. (default is False) |
+| `waitForExtendedReply` | No       | boolean | True if the caller wants to wait for a follow-up direct extended reply. (default is False) |
+| `suppressLogging`      | No       | boolean | True if entries in the event log should be suppressed (default is False)                   |
 
 ## Send Raw Extended { .ref-head-no-code }
 
@@ -262,13 +262,13 @@ for brightness in [0x07, 0x44, 0x66, 0x7F]:
 | Parameter                                         | Required | Type    | Description                                                                                        |
 |---------------------------------------------------|----------|---------|----------------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span>          | Yes      | string  | the target Insteon address as a hexadecimal string.                                                |
-| <span class="nw cb">`cmdBytes`</span>             | Yes      | list    | a list of 2 to 16 integer bytes that represent the command to be sent.                             |
-| <span class="nw cb">`calcCrc`</span>              | No       | boolean | automatically calculate 8-bit CRC byte for message (used by i2CS firmware). (default is True)      |
-| <span class="nw cb">`calc16bitCrc`</span>         | No       | boolean | automatically calculate 16-bit CRC byte for message (used by specific modules). (default is False) |
-| <span class="nw cb">`waitUntilAck`</span>         | No       | boolean | True if the caller wants to wait for the result. (default is True)                                 |
-| <span class="nw cb">`waitForStandardReply`</span> | No       | boolean | True if the caller wants to wait for a follow-up direct standard reply. (default is False)         |
-| <span class="nw cb">`waitForExtendedReply`</span> | No       | boolean | True if the caller wants to wait for a follow-up direct extended reply. (default is False)         |
-| <span class="nw cb">`suppressLogging`</span>      | No       | boolean | True if entries in the event log should be suppressed (default is False)                           |
+| `cmdBytes`             | Yes      | list    | a list of 2 to 16 integer bytes that represent the command to be sent.                             |
+| `calcCrc`              | No       | boolean | automatically calculate 8-bit CRC byte for message (used by i2CS firmware). (default is True)      |
+| `calc16bitCrc`         | No       | boolean | automatically calculate 16-bit CRC byte for message (used by specific modules). (default is False) |
+| `waitUntilAck`         | No       | boolean | True if the caller wants to wait for the result. (default is True)                                 |
+| `waitForStandardReply` | No       | boolean | True if the caller wants to wait for a follow-up direct standard reply. (default is False)         |
+| `waitForExtendedReply` | No       | boolean | True if the caller wants to wait for a follow-up direct extended reply. (default is False)         |
+| `suppressLogging`      | No       | boolean | True if entries in the event log should be suppressed (default is False)                           |
 
 ## Send PowerLinc SET Button Press Message { .ref-head-no-code }
 
@@ -276,13 +276,13 @@ This will command the PowerLinc to send its SET Button Press Message, which can 
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`reply = indigo.insteon.sendPowerLincSetButtonPress()`</span>
+`reply = indigo.insteon.sendPowerLincSetButtonPress()`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                    | Required | Type    | Description                                                              |
 |----------------------------------------------|----------|---------|--------------------------------------------------------------------------|
-| <span class="nw cb">`suppressLogging`</span> | No       | boolean | True if entries in the event log should be suppressed (default is False) |
+| `suppressLogging` | No       | boolean | True if entries in the event log should be suppressed (default is False) |
 
 ## Subscribe to Events { .ref-head-no-code }
 
@@ -290,17 +290,18 @@ Use the lower-level `subscribeToIncoming()` and `subscribeToOutgoing()` methods 
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.insteon.subscribeToIncoming()`<br>
-`indigo.insteon.subscribeToOutgoing()`
-</span>
+```python
+indigo.insteon.subscribeToIncoming()
+indigo.insteon.subscribeToOutgoing()
+```
 
 For example,
+
 ```python
 def startup(self):
-        self.logger.debug("startup called -- subscribing to all Insteon commands")
-        indigo.insteon.subscribeToIncoming()
-        indigo.insteon.subscribeToOutgoing()
+    self.logger.debug("startup called -- subscribing to all Insteon commands")
+    indigo.insteon.subscribeToIncoming()
+    indigo.insteon.subscribeToOutgoing()
 
     ########################################
     def insteonCommandReceived(self, cmd):

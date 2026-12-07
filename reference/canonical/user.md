@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/user/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/user/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Indigo User Guide
 
@@ -10,7 +10,7 @@ Start with the [Getting Started guide](getting-started/index.md), which walks yo
 
 ## Setting up your hardware
 
-Indigo supports several hardware interfaces, which can be active simultaneously. Read the guide for the technology you use: [Z-Wave®](interfaces/z-wave/index.md), [Insteon](interfaces/insteon/index.md), or [X10](interfaces/x10/index.md). The [Virtual Devices Interface](interfaces/virtual-devices.md) helps you integrate devices from different technologies — and 3rd party plugins — together.
+Indigo supports several hardware interfaces, which can be active simultaneously. Read the guide for the technology you use: [Z-Wave®](interfaces/z-wave/index.md), [Insteon](interfaces/insteon/index.md), or [X10](interfaces/x10/index.md). The [Virtual Devices Interface](interfaces/virtual-devices.md) helps you integrate devices from different technologies — and third-party plugins — together.
 
 ## Accessing Indigo remotely
 

@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugin-dev/reference/plugin-py/helper-methods/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugin-dev/reference/plugin-py/helper-methods/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Helper Methods
 
@@ -10,7 +10,7 @@ What's returned is a scripting bridge SBApplication instance. See the [Scripting
 
 | Method Name                                                                  |
 |------------------------------------------------------------------------------|
-| <span class="nw cb">`applicationWithBundleIdentifier(self, bundleID)`</span> |
+| `applicationWithBundleIdentifier(self, bundleID)` |
 
 <span class="ca">**Return Value:**</span>
 
@@ -22,7 +22,7 @@ What's returned is a scripting bridge SBApplication instance. See the [Scripting
 
 | Parameter                             | Description                                                                                  |
 |---------------------------------------|----------------------------------------------------------------------------------------------|
-| <span class="nw cb">`bundleID`</span> | the bundle identifier for the app (usually a fully qualified string like `com.apple.iTunes`) |
+| `bundleID` | the bundle identifier for the app (usually a fully qualified string like `com.apple.iTunes`) |
 
 <span class="ca">**Exceptions Raised**</span>
 
@@ -46,7 +46,7 @@ This method will open the specified URL in the default browser. Note it does so 
 
 | Method Name                                         |
 |-----------------------------------------------------|
-| <span class="nw cb">`browserOpen(self, url)`</span> |
+| `browserOpen(self, url)` |
 
 <span class="ca">**Return Value:**</span>
 
@@ -58,7 +58,7 @@ This method will open the specified URL in the default browser. Note it does so 
 
 | Parameter                        | Description                    |
 |----------------------------------|--------------------------------|
-| <span class="nw cb">`url`</span> | the URL to open in the browser |
+| `url` | the URL to open in the browser |
 
 <span class="ca">**Exceptions Raised**</span>
 
@@ -81,7 +81,7 @@ self.browserOpen("https://www.indigodomo.com")
 
 | Method Name                                      |
 |--------------------------------------------------|
-| <span class="nw cb">`debugLog(self, msg)`</span> |
+| `debugLog(self, msg)` |
 
 <span class="ca">**Return Value:**</span>
 
@@ -93,7 +93,7 @@ self.browserOpen("https://www.indigodomo.com")
 
 | Parameter                        | Description                             |
 |----------------------------------|-----------------------------------------|
-| <span class="nw cb">`msg`</span> | the string to insert into the event log |
+| `msg` | the string to insert into the event log |
 
 <span class="ca">**Exceptions Raised**</span>
 
@@ -108,15 +108,16 @@ self.debugLog("This is a debug message")  # deprecated; use self.logger.debug() 
 ```
 
 ## errorLog() { .ref-head data-toc-label="errorLog" }
+
 !!! warning "Deprecated"
-    See Logging below If you want an error to show up in the event log (in red text), use this log method rather than `indigo.server.log()`.
+    See Logging below. If you want an error to show up in the event log (in red text), use this log method rather than `indigo.server.log()`.
 
 
 <span class="ca">**Method**</span>  
 
 | Method Name                                      |
 |--------------------------------------------------|
-| <span class="nw cb">`errorLog(self, msg)`</span> |
+| `errorLog(self, msg)` |
 
 <span class="ca">**Return Value:**</span>
 
@@ -128,7 +129,7 @@ self.debugLog("This is a debug message")  # deprecated; use self.logger.debug() 
 
 | Parameter                        | Description                             |
 |----------------------------------|-----------------------------------------|
-| <span class="nw cb">`msg`</span> | the string to insert into the event log |
+| `msg` | the string to insert into the event log |
 
 <span class="ca">**Exceptions Raised**</span>
 
@@ -144,13 +145,13 @@ self.errorLog("An error occurred")  # deprecated; use self.logger.error() instea
 
 ## openSerial() { .ref-head data-toc-label="openSerial" }
 
-This method is identical to creating a new [pySerial Serial object](http://pyserial.sourceforge.net/pyserial_api.html#classes) except that it never throws an exception. If the serial connection cannot be opened then None is returned and an error will be automatically logged to the Indigo Server event log.
+This method is identical to creating a new [pySerial Serial object](https://pyserial.readthedocs.io/en/latest/pyserial_api.html#classes) except that it never throws an exception. If the serial connection cannot be opened then None is returned and an error will be automatically logged to the Indigo Server event log.
 
 <span class="ca">**Method**</span>  
 
 | Method Name                                                                                                                                                               |
 |---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`openSerial(self, ownerName, portUrl, baudrate, bytesize, parity, stopbits, timeout, xonxoff, rtscts, writeTimeout, dsrdtr, interCharTimeout)`</span> |
+| `openSerial(self, ownerName, portUrl, baudrate, bytesize, parity, stopbits, timeout, xonxoff, rtscts, writeTimeout, dsrdtr, interCharTimeout)` |
 
 <span class="ca">**Return Value:**</span>
 
@@ -162,8 +163,8 @@ This method is identical to creating a new [pySerial Serial object](http://pyser
 
 | Parameter                                   | Description                                                                                                                         |
 |---------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`ownerName`</span>      | the name of the device or plugin that owns this serial port (used for error logging); must be ASCII text with no Unicode characters |
-| <span class="nw cb">`all other args`</span> | passed directly to [pySerial's Serial constructor](http://pyserial.sourceforge.net/pyserial_api.html#classes)                       |
+| `ownerName`      | the name of the device or plugin that owns this serial port (used for error logging); must be ASCII text with no Unicode characters |
+| `all other args` | passed directly to [pySerial's Serial constructor](https://pyserial.readthedocs.io/en/latest/pyserial_api.html#classes)                       |
 
 <span class="ca">**Exceptions Raised**</span>
 
@@ -193,7 +194,7 @@ This method should be called from within your plugin's `runConcurrentThread()` d
 
 | Method Name                                       |
 |---------------------------------------------------|
-| <span class="nw cb">`sleep(self, seconds)`</span> |
+| `sleep(self, seconds)` |
 
 <span class="ca">**Return Value:**</span>
 
@@ -205,7 +206,7 @@ This method should be called from within your plugin's `runConcurrentThread()` d
 
 | Parameter                            | Description                         |
 |--------------------------------------|-------------------------------------|
-| <span class="nw cb">`seconds`</span> | the sleep duration as a real number |
+| `seconds` | the sleep duration as a real number |
 
 <span class="ca">**Exceptions Raised**</span>
 
@@ -227,7 +228,7 @@ This method will allow any string with the following markup to have a variable v
 
 | Method Name                                                                         |
 |-------------------------------------------------------------------------------------|
-| <span class="nw cb">`substituteVariable(self, inString, validateOnly=False)`</span> |
+| `substituteVariable(self, inString, validateOnly=False)` |
 
 <span class="ca">**Return Value:**</span>
 
@@ -240,8 +241,8 @@ This method will allow any string with the following markup to have a variable v
 
 | Parameter                                 | Description                                                                                                                                                  |
 |-------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`inString`</span>     | the string which contains a valid variable ID                                                                                                                |
-| <span class="nw cb">`validateOnly`</span> | if False (default), returns the substituted string; if True, returns a `(bool, errStr)` tuple indicating whether the syntax is valid and the variable exists |
+| `inString`     | the string which contains a valid variable ID                                                                                                                |
+| `validateOnly` | if False (default), returns the substituted string; if True, returns a `(bool, errStr)` tuple indicating whether the syntax is valid and the variable exists |
 
 <span class="ca">**Exceptions Raised**</span>
 
@@ -266,7 +267,7 @@ This method will allow any string with the following markup to have a device sta
 
 | Method Name                                                                            |
 |----------------------------------------------------------------------------------------|
-| <span class="nw cb">`substituteDeviceState(self, inString, validateOnly=False)`</span> |
+| `substituteDeviceState(self, inString, validateOnly=False)` |
 
 <span class="ca">**Return Value:**</span>
 
@@ -279,8 +280,8 @@ This method will allow any string with the following markup to have a device sta
 
 | Parameter                                 | Description                                                                                                                                                |
 |-------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`inString`</span>     | the string which contains a valid device ID and state key                                                                                                  |
-| <span class="nw cb">`validateOnly`</span> | if False (default), returns the substituted string; if True, returns a `(bool, errStr)` tuple indicating whether the syntax is valid and the device exists |
+| `inString`     | the string which contains a valid device ID and state key                                                                                                  |
+| `validateOnly` | if False (default), returns the substituted string; if True, returns a `(bool, errStr)` tuple indicating whether the syntax is valid and the device exists |
 
 <span class="ca">**Exceptions Raised**</span>
 
@@ -305,7 +306,7 @@ Validation works the same and should be called when your dialog validates user i
 
 | Method Name                                                                 |
 |-----------------------------------------------------------------------------|
-| <span class="nw cb">`substitute(self, inString, validateOnly=False)`</span> |
+| `substitute(self, inString, validateOnly=False)` |
 
 <span class="ca">**Return Value:**</span>
 
@@ -318,7 +319,7 @@ Validation works the same and should be called when your dialog validates user i
 
 | Parameter                                                                                                                     | Description |
 |-------------------------------------------------------------------------------------------------------------------------------|-------------|
-| <span class="nw cb">`inString` and `validateOnly` as described in `substituteVariable()` and `substituteDeviceState()`</span> |             |
+| `inString` and `validateOnly` as described in `substituteVariable()` and `substituteDeviceState()` |             |
 
 <span class="ca">**Exceptions Raised**</span>
 

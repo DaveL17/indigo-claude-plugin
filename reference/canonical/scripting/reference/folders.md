@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/scripting/reference/folders/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/scripting/reference/folders/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Folders
 
@@ -8,9 +8,10 @@ The folder class represents a folder in the various Indigo user interfaces (Mac 
 
 | Property                                   | Type    | Description                                                                                                  |
 |--------------------------------------------|---------|--------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`id`</span>            | integer | the unique id of the folder, assigned on creation by IndigoServer                                            |
-| <span class="nw cb">`name`</span>          | string  | the name of the folder - no two folders in the same namespace (i.e. `indigo.devices`) can have the same name |
-| <span class="nw cb">`remoteDisplay`</span> | boolean | should this folder be displayed in remote clients (IWS, Indigo Touch, etc)                                   |
+| `id`            | integer | the unique id of the folder, assigned on creation by IndigoServer                                            |
+| `name`          | string  | the name of the folder - no two folders in the same namespace (e.g. `indigo.devices`) can have the same name |
+| `parentType`    | string  | <span class="api-badge">[API v3.9](https://www.indigodomo.com/indigo/api_release_notes/3.9/)</span> which list this folder belongs to - one of `"device"`, `"variable"`, `"actionGroup"`, `"schedule"`, `"trigger"`, `"controlPage"`. Read-only. Useful when a plugin [subscribes to folder changes](../../plugin-dev/reference/plugin-py/folder-and-tag-methods.md) on more than one list, since one set of callbacks serves all six |
+| `remoteDisplay` | boolean | should this folder be displayed in remote clients (IWS, Indigo Touch, etc)                                   |
 
 ## Commands (indigo.*.folder.*) { .ref-head-no-code }
 
@@ -22,13 +23,13 @@ Create a folder. This method returns a **copy** of the newly created folder.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.variables.folder.create("Folder Name Here")`</span>
+`indigo.variables.folder.create("Folder Name Here")`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                         | Required | Type   | Description            |
 |-----------------------------------|----------|--------|------------------------|
-| <span class="nw cb">`name`</span> | Yes      | string | the name of the folder |
+| `name` | Yes      | string | the name of the folder |
 
 ### Delete { .ref-head-no-code }
 
@@ -36,14 +37,14 @@ Delete the specified folder.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.devices.folder.delete(123, deleteAllChildren=True)`</span>
+`indigo.devices.folder.delete(123, deleteAllChildren=True)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                      | Required | Type    | Description                                                                                                      |
 |------------------------------------------------|----------|---------|------------------------------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span>       | Yes      | integer | id or instance of the folder to delete                                                                           |
-| <span class="nw cb">`deleteAllChildren`</span> | No       | boolean | a boolean to specify whether all objects contained in the folder should be deleted as well - defaults to `False` |
+| `deleteAllChildren` | No       | boolean | a boolean to specify whether all objects contained in the folder should be deleted as well - defaults to `False` |
 
 ### Duplicate { .ref-head-no-code }
 
@@ -51,14 +52,14 @@ Duplicate the specified folder. This method returns a copy of the new folder.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.controlPages.folder.duplicate(123, duplicateName="New Name")`</span>
+`indigo.controlPages.folder.duplicate(123, duplicateName="New Name")`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                  | Required | Type    | Description                               |
 |--------------------------------------------|----------|---------|-------------------------------------------|
 | <span class="nw">direct parameter</span>   | Yes      | integer | id or instance of the folder to duplicate |
-| <span class="nw cb">`duplicateName`</span> | No       | string  | name for the newly duplicated folder      |
+| `duplicateName` | No       | string  | name for the newly duplicated folder      |
 
 ### Get ID { .ref-head-no-code }
 
@@ -66,7 +67,7 @@ Returns the ID of the named folder under the specified object type (device, trig
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.device.folders.getId("Some Folder Name")`</span>
+`indigo.devices.folders.getId("Some Folder Name")`
 
 <span class="ca">**Parameters**</span>
 
@@ -80,17 +81,17 @@ Use this command to set the remote display flag for the folder.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.devices.folder.displayInRemoteUI(123, value=True)`<br>
-`indigo.schedules.folder.displayInRemoteUI(123, value=False)
-`</span>
+```python
+indigo.devices.folder.displayInRemoteUI(123, value=True)
+indigo.schedules.folder.displayInRemoteUI(123, value=False)
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                              |
 |------------------------------------------|----------|---------|--------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span> | Yes      | integer | id or instance of the folder                                             |
-| <span class="nw cb">`value`</span>       | Yes      | boolean | True to display the folder on remote user interfaces or False to hide it |
+| `value`       | Yes      | boolean | True to display the folder on remote user interfaces or False to hide it |
 
 ## Examples
 
@@ -106,7 +107,7 @@ if "My New Variable Folder" in indigo.variables.folders:
 # test to see if a folder exists by ID
 if newFolder.id in indigo.variables.folders:
     # should execute this because we just created it
-    indigo.server.log("folder id " + newFolder.id + " exists")
+    indigo.server.log("newFolder id " + newFolder.id + " exists")
 
 # set the remote display flag on the folder immediately
 indigo.variables.folder.displayInRemoteUI(newFolder, value=False)
@@ -144,5 +145,5 @@ if "My New Variable Folder" not in indigo.variables.folders:
 # test to see if a folder doesn't exist using ID (was deleted perhaps)
 if newFolder.id not in indigo.variables.folders:
     # should execute this because we just deleted it
-    indigo.server.log("folder id " + newFolder.id + " does not exist on the server")
+    indigo.server.log("newFolder id " + newFolder.id + " does not exist on the server")
 ```

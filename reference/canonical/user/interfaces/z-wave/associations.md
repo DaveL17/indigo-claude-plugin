@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/user/interfaces/z-wave/associations/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/user/interfaces/z-wave/associations/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Indigo Z-Wave® Association Management
 
@@ -11,7 +11,7 @@ To edit associations, select `Interfaces->Z-Wave->Manage Associations...`.
 
 ![Z-Wave Associations Image](../../../images/zwave_associations.png)
 
-The `Controlling device` popup lists all Z-Wave devices in your system that support control associations. Once you select one of those (if you have any), then the `Controlling group` popup will show how many different association groups the device can control. The `Responding devices` list shows all Z-Wave devices that are being controlled by the selected device/group. Select any you want to delete and click the `Remove Selected Device` button to remove them from the association. Select a device from the `Device to add popup` and click `Add Responding Device` to add the device to the association.
+The `Controlling device` popup lists all Z-Wave devices in your system that support control associations. Once you select one of those (if you have any), then the `Controlling group` popup will show how many different association groups the device can control. The `Responding devices` list shows all Z-Wave devices that are being controlled by the selected device/group. Select any you want to delete and click the `Remove Selected Device` button to remove them from the association. Select a device from the `Device to add` popup and click `Add Responding Device` to add the device to the association.
 
 ---
-*Z-Wave® is a registered trademark of Sigma Designs, Inc. Indigo's support of Z-Wave hardware is neither endorsed nor certified by Sigma Designs.*
+*Z-Wave® is a registered trademark of Silicon Labs. Indigo's support of Z-Wave hardware is neither endorsed nor certified by Sigma Designs.*
