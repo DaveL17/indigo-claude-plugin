@@ -6,12 +6,15 @@ Each entry points at a local vendored file — load only the page you need.
 
 ## Integration APIs
 
-- **Integration APIs** — Overview of the Integration APIs: choosing between the HTTP API and the WebSocket API to integrate external systems with Indigo. → `reference/canonical/api.md`
+- **Integration APIs** — Overview of the Integration APIs: the HTTP, WebSocket and MCP interfaces for integrating external systems with Indigo, how they are versioned, and how to ask a server which it speaks. → `reference/canonical/api.md`
 - **HTTP API** — HTTP API reference for querying and commanding Indigo objects via authenticated HTTP requests using JSON. → `reference/canonical/api/http.md`
+- **MCP API** — Reference for Indigo's MCP server: the endpoint and transport, the published tool catalog, readable and subscribable resources, the confirmation gate for sensitive devices, and what is deliberately not exposed. → `reference/canonical/api/mcp.md`
 - **API Messages** — JSON message format reference for WebSocket and HTTP API commands, events, plugin messaging, and error responses. → `reference/canonical/api/messages.md`
 - **Migrating from the REST API** — Examples showing how to convert legacy Indigo REST API calls to the new HTTP API format. → `reference/canonical/api/rest-migration.md`
 - **Webhooks** — How to configure Indigo to send and receive webhooks for integration with external services and automation platforms. → `reference/canonical/api/webhooks.md`
-- **WebSocket API** — WebSocket API reference: persistent bidirectional connections for receiving live Indigo object updates and sending commands. → `reference/canonical/api/websocket.md`
+- **Migrating v2 to v3** — Step-by-step port of an existing Indigo WebSocket client from the seven v2 typed feeds to the single v3 unified feed, with before-and-after code, what must not change, and a symptom-to-cause table. → `reference/canonical/api/websocket-v2-to-v3.md`
+- **WebSockets API v3** — The v3 unified WebSocket feed: one connection for every object type, with folders, the tag library, live updates, and commands for any namespace over the same socket. → `reference/canonical/api/websocket-v3.md`
+- **WebSockets API v2** — The seven typed v2 WebSocket feeds: persistent bidirectional connections for live device, variable, action group, schedule, trigger, control page and log updates. → `reference/canonical/api/websocket.md`
 
 ## Plugin Development
 
@@ -22,6 +25,7 @@ Each entry points at a local vendored file — load only the page you need.
 - **plugin.py Method Reference** — Reference for plugin.py: PluginBase lifecycle methods, device/action/event callbacks, logging, HTTP request handling, and message flow. → `reference/canonical/plugin-dev/reference/plugin-py.md`
 - **Additional Topics** — Additional plugin topics: the preferences file, bundling 3rd-party Python libraries, and setting up a development environment. → `reference/canonical/plugin-dev/reference/plugin-py/additional-topics.md`
 - **Device Methods** — Device-related plugin callbacks: device start/stop comm, config UI, and device action handling. → `reference/canonical/plugin-dev/reference/plugin-py/device-methods.md`
+- **Folder and Tag Methods** — Plugin callbacks for folder and tag library changes: subscribing per object type for folders and once globally for tags, and the folder_created/updated/deleted and tag_created/updated/deleted callbacks. → `reference/canonical/plugin-dev/reference/plugin-py/folder-and-tag-methods.md`
 - **General Plugin Methods** — General PluginBase lifecycle methods: startup, shutdown, runConcurrentThread, prefs, and update callbacks. → `reference/canonical/plugin-dev/reference/plugin-py/general-methods.md`
 - **Helper Methods** — Helper methods available to plugins for common tasks. → `reference/canonical/plugin-dev/reference/plugin-py/helper-methods.md`
 - **Processing HTTP Requests** — Handling HTTP requests inside a plugin: request, reply, and error handling. → `reference/canonical/plugin-dev/reference/plugin-py/http-requests.md`
@@ -74,12 +78,14 @@ Each entry points at a local vendored file — load only the page you need.
 - **Scripting Indigo** — Scripting Indigo with Python: the Script Editor, embedded and external scripts, the Indigo Object Model (IOM), and the complete IOM reference. → `reference/canonical/scripting.md`
 - **IOM Concepts** — Overview of the Indigo Object Model (IOM): the Python API namespaces for devices, variables, triggers, action groups, schedules, and server commands. → `reference/canonical/scripting/iom-concepts.md`
 - **Scripting Tutorial** — Tutorial for writing Indigo scripts: using the IOM from the Script Editor, accessing devices, variables, and sending commands. → `reference/canonical/scripting/tutorial.md`
-- **Python Packages** — List of Python packages bundled with Indigo 2025.2 and guidance on installing additional packages for use in plugins and scripts. → `reference/canonical/scripting/guides/python-packages.md`
+- **Python Packages** — List of Python packages bundled with Indigo 2026.1 and guidance on installing additional packages for use in plugins and scripts. → `reference/canonical/scripting/guides/python-packages.md`
 - **Action Groups** — Reference for the ActionGroup class: properties and the execute command for running action groups from scripts. → `reference/canonical/scripting/reference/action-groups.md`
 - **Actions** — Complete reference for the Actions class: properties, methods, and commands for all built-in action types. → `reference/canonical/scripting/reference/actions.md`
 - **Event Data Path Specifiers** — Reference for path specifier strings used to extract specific fields from event data objects in triggers and action scripts. → `reference/canonical/scripting/reference/event-data-paths.md`
 - **Folders** — Reference for the Folder class: properties and methods for working with Indigo organizational folders in scripts. → `reference/canonical/scripting/reference/folders.md`
 - **Insteon Commands** — Reference for the indigo.insteon.* command namespace: send raw Insteon commands, manage links, and control the interface. → `reference/canonical/scripting/reference/insteon-commands.md`
+- **Semantic Resolver (macsemantic)** — Reference for the macsemantic package bundled with Indigo 2026.1: the SemanticResolver class, its resolve() method and properties, the candidate and result dictionaries, the tier values, model constants, and exceptions. → `reference/canonical/scripting/reference/macsemantic.md`
+- **Plugin Info** — Reference for the PluginInfo object returned by getPlugin() and getPluginList(): plugin identity and Plugin Store properties, and the methods to enable, restart and execute actions on a plugin. → `reference/canonical/scripting/reference/plugin-info.md`
 - **Schedules** — Reference for the Schedule class: properties and the execute command for time-based automations in scripts. → `reference/canonical/scripting/reference/schedules.md`
 - **Server Properties & Commands** — Reference for indigo.server.* properties and commands: logging, speaking, sending email, launching URLs, and managing the server. → `reference/canonical/scripting/reference/server-commands.md`
 - **Triggers** — Reference for the Trigger class: properties, conditions, and commands for event-driven automation objects in scripts. → `reference/canonical/scripting/reference/triggers.md`
@@ -96,15 +102,19 @@ Each entry points at a local vendored file — load only the page you need.
 - **ThermostatDevice** — IOM reference for ThermostatDevice: properties, states, and commands. → `reference/canonical/scripting/reference/device-subclasses/thermostat.md`
 - **Devices** — Reference for the Indigo Device base class: properties, methods, and the dictionary representation used in scripting. → `reference/canonical/scripting/reference/devices.md`
 - **Device Base Class** — IOM reference for the Device base class: properties, plugin properties, custom states, and the indigo.device.* command namespace. → `reference/canonical/scripting/reference/devices/base-class.md`
+- **Device Capabilities** — The device capability model: how a device's capabilities (supports* attributes, subclass, and plugin properties) map to the controls a UI should offer — the cross-cutting companion to the per-subclass reference. → `reference/canonical/scripting/reference/devices/capabilities.md`
 - **Dictionary Representation** — How an Indigo device is represented as a Python dictionary, and the keys it contains. → `reference/canonical/scripting/reference/devices/dictionary.md`
 
 ## User Guide
 
 - **Indigo User Guide** — The Indigo User Guide: getting started, core concepts, the Mac client, hardware interfaces, remote access, automation techniques, and maintenance. → `reference/canonical/user.md`
 - **Glossary** — Definitions of key Indigo terms: devices, triggers, action groups, variables, control pages, and more. → `reference/canonical/user/glossary.md`
+- **Archive** — Release notes for older Indigo versions, newest first, from 2023.1 back to 2021.1 — the first Python 3 releases. For the current releases see Release Notes. → `reference/canonical/user/release-notes-archive.md`
+- **Release Notes** — What changed in each Indigo release, newest first, from the current version back to 2021.1: new features, changes, fixes, Z-Wave device additions and developer-facing changes, grouped by component. → `reference/canonical/user/release-notes.md`
 - **Apple Shortcuts** — How to use Apple Shortcuts with Indigo to trigger actions, control devices, and query status from iOS and macOS. → `reference/canonical/user/automation/apple-shortcuts.md`
 - **Event Data Passing** — How to pass data from the event that triggered an action — device state changes, variable values, and trigger metadata. → `reference/canonical/user/automation/event-data.md`
 - **Get Contents of URL** — How to use the Get Contents of URL action to fetch data from HTTP endpoints and store responses in Indigo variables. → `reference/canonical/user/automation/get-contents-of-url.md`
+- **Installing Node.js** — What Node.js is, the parts it installs (node, npm, npx), why an Indigo user might need it, and how to install it on a Mac and confirm it works. → `reference/canonical/user/automation/node-js.md`
 - **Substitutions** — How to use Indigo substitution syntax to embed dynamic device state, variable values, and date/time data in action parameters. → `reference/canonical/user/automation/substitutions.md`
 - **Core Concepts** — Overview of Indigo's building blocks: devices, triggers, schedules, actions and action groups, variables, control pages, conditions, and plugins. → `reference/canonical/user/concepts.md`
 - **Actions & Action Groups** — What Indigo actions and action groups are: the full catalog of device, server, variable, notification, Z-Wave, and Insteon actions, and grouping them for reuse. → `reference/canonical/user/concepts/actions.md`
@@ -113,6 +123,7 @@ Each entry points at a local vendored file — load only the page you need.
 - **Devices** — What Indigo devices are: representing Z-Wave, Insteon, X10, virtual, and plugin hardware, device options, and multi-personality devices. → `reference/canonical/user/concepts/devices.md`
 - **Managing Plugins** — What Indigo plugins are and how to manage them: installing and updating from the Plugin Store, the Plugins menu, preferences, and uninstalling. → `reference/canonical/user/concepts/plugins.md`
 - **Schedules** — What Indigo schedules are: time and date options for running actions on a schedule, including sunrise/sunset and randomization. → `reference/canonical/user/concepts/schedules.md`
+- **Tags** — Tags label Indigo objects across folder boundaries: what a tag is, the server-wide tag library, assigning and filtering by tag in the Mac client, and the colors a tag carries. → `reference/canonical/user/concepts/tags.md`
 - **Triggers** — What Indigo triggers are: every trigger event type, from device state changes and variable changes to email, interface, and plugin events. → `reference/canonical/user/concepts/triggers.md`
 - **Variables** — What Indigo variables are: storing state and data for use in triggers, conditions, and substitutions. → `reference/canonical/user/concepts/variables.md`
 - **Getting Started Guide** — Step-by-step guide to installing Indigo, configuring interfaces, adding devices, and setting up your first automations. → `reference/canonical/user/getting-started.md`
@@ -138,6 +149,9 @@ Each entry points at a local vendored file — load only the page you need.
 - **Moving to Another Mac** — Step-by-step guide to moving your Indigo software to another computer. → `reference/canonical/user/maintenance/moving.md`
 - **Uninstalling Indigo** — Step-by-step guide to uninstalling Indigo. → `reference/canonical/user/maintenance/uninstalling.md`
 - **Upgrading Indigo** — Step-by-step guide to upgrading the Indigo software. → `reference/canonical/user/maintenance/upgrading.md`
+- **MCP Control** — Talk to your Indigo system from an AI chat client or coding agent: what MCP Control is, what it deliberately cannot do, and why configuration is kept out of it. → `reference/canonical/user/mcp-control.md`
+- **Connecting a Chat Client** — Connect Claude (a claude.ai connector for web, desktop, mobile and voice mode, or a local Claude Desktop bridge), Claude Code, or any MCP client that can send an API key to Indigo: the server URL, authentication with an API key or local secret, and per-client setup. → `reference/canonical/user/mcp-control/connecting.md`
+- **Using Indigo from a Chat Client** — What you can ask an AI assistant to do with your Indigo system: controlling devices, running action groups, how it resolves which device you mean, visibility, confirmations, its limits, and troubleshooting when it can't find something. → `reference/canonical/user/mcp-control/using.md`
 - **Indigo Reflectors** — How to set up and use the Indigo Reflector Service to access your Indigo server remotely without port forwarding. → `reference/canonical/user/remote-access/reflector.md`
 - **SSL Certificates Examples** — How to configure SSL/TLS certificates for the Indigo Web Server to enable secure HTTPS connections. → `reference/canonical/user/remote-access/ssl-certificates.md`
 - **Indigo Touch for Web** — Guide to using Indigo Touch for Web — the browser-based control interface powered by the Indigo Web Server. → `reference/canonical/user/remote-access/touch-for-web.md`

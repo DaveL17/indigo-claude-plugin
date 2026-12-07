@@ -65,6 +65,10 @@ Commands use `message` + `objectId` (+ optional `parameters`) — **not** `name`
 
 ## WebSocket Quick Reference
 
+> This quick reference covers the **v2** typed feeds, which are unchanged and still supported in
+> Indigo 2026.1. For a **new** client, read `reference/canonical/api/websocket-v3.md` first: v3 is one
+> connection for every object type and is the feed Indigo recommends writing against.
+
 Connect to a **specific feed**, not a bare `/v2/api/ws`. Seven feeds:
 `device-feed`, `variable-feed`, `action-feed`, `schedule-feed`, `trigger-feed`, `page-feed`, `log-feed`.
 
@@ -72,7 +76,7 @@ Connect to a **specific feed**, not a bare `/v2/api/ws`. Seven feeds:
 ws[s]://<host>:<port>/v2/api/ws/device-feed?api-key=<key>
 ```
 
-- **Get current state**: send a `refresh` message (there is no "subscribe"):
+- **Get current state** (v2 feeds): send a `refresh` message (v2 has no "subscribe"; v3 does):
   ```json
   {"id": "req-1", "message": "refresh", "objectType": "indigo.Device", "objectId": 123456789}
   ```
@@ -90,7 +94,10 @@ Vendored verbatim from Indigo's published docs. Read relative to `${CLAUDE_PLUGI
 | Integration APIs overview / transport choice | `reference/canonical/api.md` |
 | HTTP API (endpoints, auth, curl/Python) | `reference/canonical/api/http.md` |
 | Message format (commands, events, errors) | `reference/canonical/api/messages.md` |
-| WebSocket API (feeds, refresh, patches) | `reference/canonical/api/websocket.md` |
+| WebSocket API v2 (typed feeds, refresh, patches) | `reference/canonical/api/websocket.md` |
+| WebSocket API v3 (new in 2026.1; use for new clients) | `reference/canonical/api/websocket-v3.md` |
+| Moving a client from WebSocket v2 to v3 | `reference/canonical/api/websocket-v2-to-v3.md` |
+| Built-in MCP server at `/v3/api/mcp` (new in 2026.1) | `reference/canonical/api/mcp.md` |
 | Webhooks (receiving external events) | `reference/canonical/api/webhooks.md` |
 | Migrating from the old REST API | `reference/canonical/api/rest-migration.md` |
 | Server auth setup: local secrets, ports, Start Local Server dialog | `reference/canonical/user/remote-access/web-server.md` |

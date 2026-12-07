@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugin-dev/reference/xml/pluginconfig/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugin-dev/reference/xml/pluginconfig/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # PluginConfig.xml { .ref-head-no-code #plugin-config }
 
@@ -28,4 +28,4 @@ We write each plugin’s preferences into individual files so that it will be ea
 
 ## Custom HTML Config Dialogs { #custom-html-config-dialogs }
 
-You can also implement your own custom configuration in HTML if you prefer. Rather than adding lots of `<Field>` definitions, you simply specify a `<URL>` element. The URL specified can either be a fully specified URL (protocol://host/path) or it may be a relative URL (/some/relative/path). If it's the latter, then Indigo will attempt to guess the [best base URL](../../../scripting/reference/server-commands.md#get-web-server-url). You would then handle those form requests using [the built-in request handling mechanism discussed below](../plugin-py/http-requests.md#processing-http-requests-in-your-plugin). See the **Example HTTP Responder** plugin in the [SDK](https://github.com/IndigoDomotics/IndigoSDK/releases/tag/v2025.1) for an example.
+You can also implement your own custom configuration in HTML if you prefer. Rather than adding lots of `<Field>` definitions, you simply specify a `<URL>` element. The URL specified can either be a fully specified URL (protocol://host/path) or it may be a relative URL (/some/relative/path). If it's the latter, then Indigo will attempt to guess the [best base URL](../../../scripting/reference/server-commands.md#get-web-server-url). You would then handle those form requests using [the built-in request handling mechanism discussed below](../plugin-py/http-requests.md#processing-http-requests-in-your-plugin). See the **Example HTTP Responder** plugin in the [SDK](https://github.com/IndigoDomotics/IndigoSDK/releases) for an example.

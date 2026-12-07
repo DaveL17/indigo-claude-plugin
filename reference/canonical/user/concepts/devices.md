@@ -1,9 +1,10 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/user/concepts/devices/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/user/concepts/devices/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Devices { #devices }
-Devices in Indigo are "things" that Indigo can interact with. Not only can Indigo interact with Z-Wave®, Insteon, and X10 devices but Indigo also supports devices provided by third party plugins. This greatly expands the kind of devices that can be defined in Indigo.
 
-There are two primary ways you can use a device in Indigo: you can use changes in its various states to [trigger](triggers.md#triggers) some actions (e.g. when the motion sensor detects motion) and you can tell a device to perform some action (e.g. turn on the porch light). Indigo also provides you various ways to interactively control these devices and inspect their state (Indigo Touch, Indigo Web Server web pages, etc.)
+Devices in Indigo are "things" that Indigo can interact with. Not only can Indigo interact with Z-Wave®, Insteon, and X10 devices but Indigo also supports devices provided by third-party plugins. This greatly expands the kind of devices that can be defined in Indigo.
+
+There are two primary ways you can use a device in Indigo: you can use changes in its various states to [trigger](triggers.md#triggers) some actions (e.g. when the motion sensor detects motion) and you can tell a device to perform some action (e.g. turn on the porch light). Indigo also provides you various ways to interactively control these devices and inspect their state (Indigo Touch, Indigo Web Server web pages, etc.).
 
 Here is the device dialog:
 
@@ -21,15 +22,17 @@ Once you've selected a device type, the fields and buttons between the `Type` po
 
 ![Device Dialog Z-Wave Image](../../images/device_dialog_zwave.png)
 
-Inside each tab, you have the `Name` field, which represents the unique name of this device. Next you have the `Notes` field - it's a free-form text field that you can put anything into you want - perhaps to help describe what features you're using, where it's physically located, or significant triggers that use it. You can put whatever you like in that field.
+Inside each tab, you have the `Name` field, which represents the unique name of this device. Next you have the `Notes` field - it's a free-form text field that you can put anything you want into - perhaps to help describe what features you're using, where it's physically located, or significant triggers that use it. You can put whatever you like in that field.
 
 ## Device Options
+
 At the bottom of the tab, you have two options for each device:
 
 1. `Enable Indigo communication` checkbox - this is useful if you have a device that you're temporarily taking out of service or moving. If you uncheck this checkbox, Indigo will not attempt to communicate with it in any way - so you won't receive errors in the Event Log when any action is taken for this device.
-1. `Display in remote UI` checkbox which, as it says, lets you see this device in remote client applications.
+2. `Display in remote UI` checkbox which, as it says, lets you see this device in remote client applications.
 
 ## Devices with Multiple Personalities
+
 Some devices have multiple "personalities" - in other words a single physical device can actually represent multiple devices. The Insteon FanLinc is one example: it's a single module that has Fan Speed controls and Dimmer controls. In Indigo, each of these is represented as a different device in the various device lists. However, when you edit one of them, each device will be represented in a single dialog with multiple tabs:
 
 ![Fanlinc Dimmer Image](../../images/fanlinc_dimmer.png)

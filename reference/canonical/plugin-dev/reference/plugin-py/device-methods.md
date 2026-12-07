@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugin-dev/reference/plugin-py/device-methods/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugin-dev/reference/plugin-py/device-methods/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Device Specific Methods
 
@@ -12,13 +12,13 @@ You can also have this method called for devices that don't belong to your plugi
 
 | Method Name                                           | Required |
 |-------------------------------------------------------|----------|
-| <span class="nw cb">`deviceCreated(self, dev)`</span> | No       |
+| `deviceCreated(self, dev)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                        | Description                                                        |
 |----------------------------------|--------------------------------------------------------------------|
-| <span class="nw cb">`dev`</span> | an `indigo.Device` object representing the device that was created |
+| `dev` | an `indigo.Device` object representing the device that was created |
 
 <span class="ca">**Return Value:**</span>
 
@@ -47,13 +47,13 @@ Complementary to the `deviceCreated()` method described above, but signals devic
 
 | Method Name                                           | Required |
 |-------------------------------------------------------|----------|
-| <span class="nw cb">`deviceDeleted(self, dev)`</span> | No       |
+| `deviceDeleted(self, dev)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                        | Description                                                        |
 |----------------------------------|--------------------------------------------------------------------|
-| <span class="nw cb">`dev`</span> | an `indigo.Device` object representing the device that was deleted |
+| `dev` | an `indigo.Device` object representing the device that was deleted |
 
 <span class="ca">**Return Value:**</span>
 
@@ -76,19 +76,19 @@ def deviceDeleted(self, dev):
 
 ## deviceStartComm() { .ref-head data-toc-label="deviceStartComm" }
 
-If your plugin defines devices, this is likely the place where you'll want to do the work of starting your device up. For instance, let's say that you have a device somewhere out on the network - the easiest way to "start" your device is to implement this method. You would open the network address:port (that's defined in `dev.pluginProps`), get it's current state(s) and tell the IndigoServer to set those states (using the `dev.updateStateOnServer()` method).
+If your plugin defines devices, this is likely the place where you'll want to do the work of starting your device up. For instance, let's say that you have a device somewhere out on the network - the easiest way to "start" your device is to implement this method. You would open the network address:port (that's defined in `dev.pluginProps`), get its current state(s) and tell the IndigoServer to set those states (using the `dev.updateStateOnServer()` method).
 
 <span class="ca">**Method**</span>  
 
 | Method Name                                             | Required |
 |---------------------------------------------------------|----------|
-| <span class="nw cb">`deviceStartComm(self, dev)`</span> | No       |
+| `deviceStartComm(self, dev)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                        | Description                                       |
 |----------------------------------|---------------------------------------------------|
-| <span class="nw cb">`dev`</span> | an `indigo.Device` object representing the device |
+| `dev` | an `indigo.Device` object representing the device |
 
 <span class="ca">**Return Value:**</span>
 
@@ -106,7 +106,7 @@ If your plugin defines devices, this is likely the place where you'll want to do
 
 ```python
 def deviceStartComm(self, dev):
-    # Perform any clean up tasks after communication with a plugin device is (re)established.
+    # Perform any clean up tasks related to starting communication with your device(s).
 ```
 
 ## deviceStopComm() { .ref-head data-toc-label="deviceStopComm" }
@@ -117,13 +117,13 @@ This is the complementary method to `deviceStartComm()` - it gets called when th
 
 | Method Name                                            | Required |
 |--------------------------------------------------------|----------|
-| <span class="nw cb">`deviceStopComm(self, dev)`</span> | No       |
+| `deviceStopComm(self, dev)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                        | Description                                       |
 |----------------------------------|---------------------------------------------------|
-| <span class="nw cb">`dev`</span> | an `indigo.Device` object representing the device |
+| `dev` | an `indigo.Device` object representing the device |
 
 <span class="ca">**Return Value:**</span>
 
@@ -152,14 +152,14 @@ Complementary to the `deviceCreated()` method described above, but signals devic
 
 | Method Name                                                       | Required |
 |-------------------------------------------------------------------|----------|
-| <span class="nw cb">`deviceUpdated(self, origDev, newDev)`</span> | No       |
+| `deviceUpdated(self, origDev, newDev)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                            | Description                                                         |
 |--------------------------------------|---------------------------------------------------------------------|
-| <span class="nw cb">`origDev`</span> | an `indigo.Device` object representing the device before the change |
-| <span class="nw cb">`newDev`</span>  | an `indigo.Device` object representing the device after the change  |
+| `origDev` | an `indigo.Device` object representing the device before the change |
+| `newDev`  | an `indigo.Device` object representing the device after the change  |
 
 <span class="ca">**Return Value:**</span>
 
@@ -177,7 +177,7 @@ Complementary to the `deviceCreated()` method described above, but signals devic
 
 ```python
 def deviceUpdated(self, origDev, newDev):
-    # You are responsible for isolating the te difference(s) between the old and new device objects as needed.
+    # You are responsible for isolating the difference(s) between the old and new device objects as needed.
 ```
 
 ## didDeviceCommPropertyChange() { .ref-head data-toc-label="didDeviceCommPropertyChange" }
@@ -188,14 +188,14 @@ This method gets called by the default implementation of `deviceUpdated()` to de
 
 | Method Name                                                                     | Required |
 |---------------------------------------------------------------------------------|----------|
-| <span class="nw cb">`didDeviceCommPropertyChange(self, origDev, newDev)`</span> | No       |
+| `didDeviceCommPropertyChange(self, origDev, newDev)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                            | Description                                                         |
 |--------------------------------------|---------------------------------------------------------------------|
-| <span class="nw cb">`origDev`</span> | an `indigo.Device` object representing the device before the change |
-| <span class="nw cb">`newDev`</span>  | an `indigo.Device` object representing the device after the change  |
+| `origDev` | an `indigo.Device` object representing the device before the change |
+| `newDev`  | an `indigo.Device` object representing the device after the change  |
 
 <span class="ca">**Return Value:**</span>
 
@@ -213,7 +213,7 @@ This method gets called by the default implementation of `deviceUpdated()` to de
 
 ```python
 def didDeviceCommPropertyChange(self, origDev, newDev):
-    # You are responsible for isolating the te difference(s) between the old and new device objects as needed.
+    # You are responsible for isolating the difference(s) between the old and new device objects as needed.
 ```
 
 ## getDeviceConfigUiValues() { .ref-head data-toc-label="getDeviceConfigUiValues" }
@@ -224,15 +224,15 @@ This method will get called whenever a Device configuration is opened. Indigo wi
 
 | Method Name                                                                            | Required |
 |----------------------------------------------------------------------------------------|----------|
-| <span class="nw cb">`getDeviceConfigUiValues(self, pluginProps, typeId, devId)`</span> | No       |
+| `getDeviceConfigUiValues(self, pluginProps, typeId, devId)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                                | Description                                            |
 |------------------------------------------|--------------------------------------------------------|
-| <span class="nw cb">`pluginProps`</span> | a dictionary of the device's current plugin properties |
-| <span class="nw cb">`typeId`</span>      | the device type ID string as defined in Devices.xml    |
-| <span class="nw cb">`devId`</span>       | the integer ID of the device being configured          |
+| `pluginProps` | a dictionary of the device's current plugin properties |
+| `typeId`      | the device type ID string as defined in Devices.xml    |
+| `devId`       | the integer ID of the device being configured          |
 
 <span class="ca">**Return Value:**</span>
 
@@ -265,13 +265,13 @@ If your plugin defines custom devices, this method will be called by the server 
 
 | Method Name                                                     | Required |
 |-----------------------------------------------------------------|----------|
-| <span class="nw cb">`getDeviceDisplayStateId(self, dev)`</span> | No       |
+| `getDeviceDisplayStateId(self, dev)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                        | Description                                       |
 |----------------------------------|---------------------------------------------------|
-| <span class="nw cb">`dev`</span> | an `indigo.Device` object representing the device |
+| `dev` | an `indigo.Device` object representing the device |
 
 <span class="ca">**Return Value:**</span>
 
@@ -289,7 +289,7 @@ If your plugin defines custom devices, this method will be called by the server 
 
 ```python
 def getDeviceDisplayStateId(self, dev):
-   return dev.states['some_state_id']
+    return dev.states['some_state_id']
 ```
 
 ## getDeviceStateList() { .ref-head data-toc-label="getDeviceStateList" }
@@ -302,13 +302,13 @@ Most plugins will not need to subclass `get_device_state_list()` because -- by d
 
 | Method Name                                                | Required |
 |------------------------------------------------------------|----------|
-| <span class="nw cb">`getDeviceStateList(self, dev)`</span> | No       |
+| `getDeviceStateList(self, dev)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                        | Description                                       |
 |----------------------------------|---------------------------------------------------|
-| <span class="nw cb">`dev`</span> | an `indigo.Device` object representing the device |
+| `dev` | an `indigo.Device` object representing the device |
 
 <span class="ca">**Return Value:**</span>
 

@@ -1,8 +1,8 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugin-dev/reference/xml/configui/validation/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugin-dev/reference/xml/configui/validation/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Validation Methods { .ref-head-no-code #validation-methods }
 
-When the user clicks on the save button, a validation method is automatically called with all the field/value pairs from your dialog. This table shows which method names are called based on the calling dialog type:
+When the user clicks on the save button, a validation method is automatically called with all the field/value pairs from your dialog.
 
 ---
 
@@ -12,16 +12,16 @@ Validate the configuration settings of a device.
 
 <span class="ca">**Method**</span> 
 
-<span class="nw cb">`validateDeviceConfigUi(self, valuesDict, typeId, devId)`</span>
-<span class="nw cb">`validate_device_config_ui(self, valuesDict, typeId, devId)`</span>
+`validateDeviceConfigUi(self, valuesDict, typeId, devId)`
+`validate_device_config_ui(self, valuesDict, typeId, devId)`
 
 <span class="ca">**Parameters**</span>
 
-| Parameter                           | Type                                  | Signature                                                                    |
-|-------------------------------------|---------------------------------------|------------------------------------------------------------------------------|
-| <span class="nw">`valuesDict`<span> | <span class="nw">`indigo.Dict`</span> | the dictionary of values currently specified in the dialog                   |
-| <span class="nw">`typeId`</span>    | <span class="nw">`str`</span>         | device type specified in the `type` attribute                                |
-| <span class="nw">`deviceId`</span>  | <span class="nw">`int`</span>         | the unique device ID for the device being edited (or 0 of it's a new device) |
+| Parameter                            | Type                                  | Signature                                                                    |
+|--------------------------------------|---------------------------------------|------------------------------------------------------------------------------|
+| <span class="nw">`valuesDict`</span> | <span class="nw">`indigo.Dict`</span> | the dictionary of values currently specified in the dialog                   |
+| <span class="nw">`typeId`</span>     | <span class="nw">`str`</span>         | device type specified in the `type` attribute                                |
+| <span class="nw">`devId`</span>      | <span class="nw">`int`</span>         | the unique device ID for the device being edited (or 0 if it's a new device) |
 
 <span class="ca">**Return**</span>
 
@@ -35,8 +35,8 @@ Validate the configuration of an event.
 
 <span class="ca">**Method**</span>
 
-<span class="nw cb">`validateEventConfigUi(self, valuesDict, typeId, eventId)`</span>
-<span class="nw cb">`validate_event_config_ui(self, valuesDict, typeId, eventId)`</span>
+`validateEventConfigUi(self, valuesDict, typeId, eventId)`
+`validate_event_config_ui(self, valuesDict, typeId, eventId)`
 
 <span class="ca">**Parameters**</span>
 
@@ -58,8 +58,8 @@ Validate the configuration of an action.
 
 <span class="ca">**Method**</span>
 
-<span class="nw cb">`validateActionConfigUi(self, valuesDict, typeId, deviceId)`</span>
-<span class="nw cb">`validate_action_config_ui(self, valuesDict, typeId, deviceId)`</span>
+`validateActionConfigUi(self, valuesDict, typeId, deviceId)`
+`validate_action_config_ui(self, valuesDict, typeId, deviceId)`
 
 <span class="ca">**Parameters**</span>
 
@@ -81,8 +81,8 @@ Validate a plugin's configuration settings.
 
 <span class="ca">**Method**</span>
 
-<span class="nw cb">`validatePrefsConfigUi(self, valuesDict)`</span>  
-<span class="nw cb">`validate_prefs_config_ui(self, valuesDict)`</span>
+`validatePrefsConfigUi(self, valuesDict)`  
+`validate_prefs_config_ui(self, valuesDict)`
 
 <span class="ca">**Parameters**</span>
 
@@ -116,8 +116,8 @@ def validateEventConfigUi(self, valuesDict, typeId, eventId):
 If you have errors that the user must correct, then you’ll return 3 things:
 
 1. `False`, to indicate that validation failed
-1. The values dictionary (with or without any changes)
-1. An error dictionary. The keys will be the fieldId and the value will be the error string. When the dialog receives this return, it will turn each field with an error red and add a tooltip to the label part of the field so the user can mouse over the label to see what’s wrong. <span class="dw-color-green">API v1.4+</span>: You can also add a special dictionary entry to your error message dictionary that will cause a sheet to drop down with the specified text. This will help the user identify what went wrong in the validation method. Just add a string with the key "showAlertText" to your error dictionary before return from your dialog.
+2. The values dictionary (with or without any changes)
+3. An error dictionary. The keys will be the fieldId and the value will be the error string. When the dialog receives this return, it will turn each field with an error red and add a tooltip to the label part of the field so the user can mouse over the label to see what’s wrong. <span class="dw-color-green">API v1.4+</span>: You can also add a special dictionary entry to your error message dictionary that will cause a sheet to drop down with the specified text. This will help the user identify what went wrong in the validation method. Just add a string with the key "showAlertText" to your error dictionary before returning from your validation method.
 
 ```python
 def validateEventConfigUi(self, valuesDict, typeId, eventId):
@@ -173,7 +173,7 @@ def validateDeviceConfigUi(self, valuesDict, typeId, devId):
     errorsDict = indigo.Dict()
     self.validateSerialPortUi(valuesDict, errorsDict, u"devicePortFieldId")
 
-    # Put other config UI validation here -- add errors to errorDict.
+    # Put other config UI validation here -- add errors to errorsDict.
 
     if len(errorsDict) > 0:
         # Some UI fields are not valid, return corrected fields and error messages (client
@@ -184,6 +184,6 @@ def validateDeviceConfigUi(self, valuesDict, typeId, devId):
     return (True, valuesDict)
 ```
 
-Notice that at the top of the validation method after we define the errorsDict, we call `self.validateSerialPortUi()`. This method will look for the fields that make up the specified field ("devicePortFieldId" in this case). It will make sure that a valid serial port is selected if it's a physical connection or that the address field is formatted properly if it's one of the network connections. If not, it will automatically add the appropriate errors to the errorsDict and will attempt to correct any URL prefix errors ("socket:%%*%%" or "rfc2217:%%*%%"). You can then continue to validate the rest of the fields in your dialog and use the length check on errorsDict to see if there were any errors discovered. If so, return False along with both dicts. If it's empty, just return true with the valuesDict.
+Notice that at the top of the validation method after we define the errorsDict, we call `self.validateSerialPortUi()`. This method will look for the fields that make up the specified field ("devicePortFieldId" in this case). It will make sure that a valid serial port is selected if it's a physical connection or that the address field is formatted properly if it's one of the network connections. If not, it will automatically add the appropriate errors to the errorsDict and will attempt to correct any URL prefix errors ("socket://" or "rfc2217://"). You can then continue to validate the rest of the fields in your dialog and use the length check on errorsDict to see if there were any errors discovered. If so, return False along with both dicts. If it's empty, just return True with the valuesDict.
 
 [Back to Configuration Dialogs](index.md)

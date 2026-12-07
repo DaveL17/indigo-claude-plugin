@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/scripting/reference/device-subclasses/speedcontrol/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/scripting/reference/device-subclasses/speedcontrol/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # SpeedControlDevice { .ref-head-no-code }
 
@@ -8,10 +8,10 @@ Speed control devices are generally controllers for motors of some type. The fir
 
 | Property                                     | Type    | Writable | Description                                                                                                                |
 |----------------------------------------------|---------|----------|----------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`onState`</span>         | boolean | No       | indicates whether the device is on - shortcut to `dev.states['onOffState']`                                                |
-| <span class="nw cb">`speedIndex`</span>      | integer | No       | indicates the current speed index for devices that support some fixed # of speeds - shortcut to `dev.states['speedIndex']` |
-| <span class="nw cb">`speedIndexCount`</span> | integer | No       | indicates the number of indexes available for this device (defaults to 4)                                                  |
-| <span class="nw cb">`speedLevel`</span>      | integer | No       | indicates the level the device is set to (0-100) - shortcut to `dev.states['speedLevel']`                                  |
+| `onState`         | boolean | No       | indicates whether the device is on - shortcut to `dev.states['onOffState']`                                                |
+| `speedIndex`      | integer | No       | indicates the current speed index for devices that support some fixed # of speeds - shortcut to `dev.states['speedIndex']` |
+| `speedIndexCount` | integer | No       | indicates the number of indexes available for this device (defaults to 4)                                                  |
+| `speedLevel`      | integer | No       | indicates the level the device is set to (0-100) - shortcut to `dev.states['speedLevel']`                                  |
 
 ## Device States { .ref-head-no-code }
 
@@ -19,10 +19,10 @@ These are the states provided by this device type and accessible through the `de
 
 | State ID                                   | Type    | Property Name | Notes                                                                                                                           |
 |--------------------------------------------|---------|---------------|---------------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`onOffState`</span>    | boolean | `onState`     | indicates whether the device is on - use `dev.onState` property as a shortcut                                                   |
-| <span class="nw cb">`speedIndex`</span>    | boolean | `speedIndex`  | indicates the current speed index for devices that support some fixed # of speeds - use `dev.speedIndex` property as a shortcut |
-| <span class="nw cb">`speedIndex.ui`</span> | string  | n/a           | a more user friendly name for the current index (e.g. high, medium, low, off)                                                   |
-| <span class="nw cb">`speedLevel`</span>    | integer | `speedLevel`  | indicates the level the device is set to (0-100) - use `dev.speedLevel` property as a shortcut                                  |
+| `onOffState`    | boolean | `onState`     | indicates whether the device is on - use `dev.onState` property as a shortcut                                                   |
+| `speedIndex`    | int     | `speedIndex`  | indicates the current speed index for devices that support some fixed # of speeds - use `dev.speedIndex` property as a shortcut |
+| `speedIndex.ui` | string  | n/a           | a more user-friendly name for the current index (e.g. high, medium, low, off)                                                   |
+| `speedLevel`    | integer | `speedLevel`  | indicates the level the device is set to (0-100) - use `dev.speedLevel` property as a shortcut                                  |
 
 ## Commands (indigo.speedcontrol.*) { .ref-head-no-code }
 
@@ -32,19 +32,19 @@ Decreases the speed index.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.speedcontrol.decreaseSpeedIndex(123)`<br>
-`indigo.speedcontrol.decreaseSpeedIndex(123, by=2)`<br>
-`indigo.speedcontrol.decreaseSpeedIndex(123, delay=10)`
-</span>
+```python
+indigo.speedcontrol.decreaseSpeedIndex(123)
+indigo.speedcontrol.decreaseSpeedIndex(123, by=2)
+indigo.speedcontrol.decreaseSpeedIndex(123, delay=10)
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                                                   |
 |------------------------------------------|----------|---------|-----------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span> | Yes      | integer | id or instance of the device                                                                  |
-| <span class="nw cb">`by`</span>          | No       | integer | the number of index positions to decrease by. Defaults to 1 if not specified.                 |
-| <span class="nw cb">`delay`</span>       | No       | integer | delays the command by the specified number of seconds. Defaults to no delay if not specified. |
+| `by`          | No       | integer | the number of index positions to decrease by. Defaults to 1 if not specified.                 |
+| `delay`       | No       | integer | delays the command by the specified number of seconds. Defaults to no delay if not specified. |
 
 ### Increase Speed Index { .ref-head-no-code }
 
@@ -52,19 +52,19 @@ Increases the speed index.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.speedcontrol.increaseSpeedIndex(123)`<br>
-`indigo.speedcontrol.increaseSpeedIndex(123, by=2)`<br>
-`indigo.speedcontrol.increaseSpeedIndex(123, delay=10)`
-</span>
+```python
+indigo.speedcontrol.increaseSpeedIndex(123)
+indigo.speedcontrol.increaseSpeedIndex(123, by=2)
+indigo.speedcontrol.increaseSpeedIndex(123, delay=10)
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                                                   |
 |------------------------------------------|----------|---------|-----------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span> | Yes      | integer | id or instance of the device                                                                  |
-| <span class="nw cb">`by`</span>          | No       | integer | the number of index positions to increase by. Defaults to 1 if not specified.                 |
-| <span class="nw cb">`delay`</span>       | No       | integer | delays the command by the specified number of seconds. Defaults to no delay if not specified. |
+| `by`          | No       | integer | the number of index positions to increase by. Defaults to 1 if not specified.                 |
+| `delay`       | No       | integer | delays the command by the specified number of seconds. Defaults to no delay if not specified. |
 
 ### Set Speed Index { .ref-head-no-code }
 
@@ -72,34 +72,34 @@ Sets the speed index to the specified value.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.speedcontrol.setSpeedIndex(123, value=2)`<br>
-`indigo.speedcontrol.increaseSpeedIndex(123, value=2, delay=10)`
-</span>
+```python
+indigo.speedcontrol.setSpeedIndex(123, value=2)
+indigo.speedcontrol.setSpeedIndex(123, value=2, delay=10)
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                                                   |
 |------------------------------------------|----------|---------|-----------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span> | Yes      | integer | id or instance of the device                                                                  |
-| <span class="nw cb">`value`</span>       | Yes      | integer | index position to set the index to.                                                           |
-| <span class="nw cb">`delay`</span>       | No       | integer | delays the command by the specified number of seconds. Defaults to no delay if not specified. |
+| `value`       | Yes      | integer | index position to set the index to.                                                           |
+| `delay`       | No       | integer | delays the command by the specified number of seconds. Defaults to no delay if not specified. |
 
 ### Set Speed Level { .ref-head-no-code }
 
-Sets the speed index to the specified value.
+Sets the speed level to the specified value.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.speedcontrol.setSpeedLevel(123, value=50)`<br>
-`indigo.speedcontrol.setSpeedLevel(123, value=75, delay=10)`
-</span>
+```python
+indigo.speedcontrol.setSpeedLevel(123, value=50)
+indigo.speedcontrol.setSpeedLevel(123, value=75, delay=10)
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                                                   |
 |------------------------------------------|----------|---------|-----------------------------------------------------------------------------------------------|
 | <span class="nw">direct parameter</span> | Yes      | integer | id or instance of the device                                                                  |
-| <span class="nw cb">`value`</span>       | Yes      | integer | level of the motor control, from 0-100.                                                       |
-| <span class="nw cb">`delay`</span>       | No       | integer | delays the command by the specified number of seconds. Defaults to no delay if not specified. |
+| `value`       | Yes      | integer | level of the motor control, from 0-100.                                                       |
+| `delay`       | No       | integer | delays the command by the specified number of seconds. Defaults to no delay if not specified. |

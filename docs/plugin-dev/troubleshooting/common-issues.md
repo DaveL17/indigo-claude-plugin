@@ -11,8 +11,8 @@
 1. **Wrong Location**
    ```bash
    # Plugins should be in one of these locations (substitute your Indigo version):
-   ~/Library/Application Support/Perceptive Automation/Indigo 2025.2/Plugins/
-   ~/Library/Application Support/Perceptive Automation/Indigo 2025.2/Plugins (Disabled)/
+   /Library/Application Support/Perceptive Automation/Indigo 2026.1/Plugins/
+   /Library/Application Support/Perceptive Automation/Indigo 2026.1/Plugins (Disabled)/
    ```
 
 2. **Bundle Extension Wrong**
@@ -313,7 +313,7 @@ The marker filename is version-keyed:
 
 | Indigo         | Success file (in `Contents/Packages/`)        |
 |----------------|-----------------------------------------------|
-| 2025.2         | `3.13-pip-install-log-success.txt`            |
+| 2025.2, 2026.1 | `3.13-pip-install-log-success.txt`            |
 | 2025.1 / older | `pip-install-log-success.txt`                 |
 
 Never `pip install` into the system Python — those packages disappear on any Python upgrade. `requirements.txt` is the **preferred** path (auto-install requires `ServerApiVersion` ≥ 3.4); manual bundling into `Contents/Packages/` with `pip3 install -t` is the fallback for older API levels and a few other cases, described in [Bundling packages by hand](#bundling-packages-by-hand-when-it-is-right-and-when-it-breaks). See also canonical `reference/canonical/scripting/guides/python-packages.md`.
@@ -379,7 +379,7 @@ Rules either way:
 
 ## Upgrading to Indigo 2025.2 / Python 3.13
 
-*Applies to 2025.2 only — earlier Indigo versions ship Python 3.10 or 3.11.*
+*Applies when moving from 2025.1 or older to 2025.2 or later (2026.1 also ships Python 3.13) — earlier Indigo versions ship Python 3.10 or 3.11.*
 
 Indigo 2025.2 ships Python 3.13.9. Several stdlib and popular-library changes between 3.11 and 3.13 break plugins that worked on 2025.1.
 

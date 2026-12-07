@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/scripting/reference/triggers/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/scripting/reference/triggers/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Triggers
 
@@ -11,7 +11,7 @@ All triggers will inherit properties from the Trigger base class - including plu
 Like other high-level objects in Indigo, there are rules for modifying triggers. For Scripters and Plugin Developers:
 
 1. To create, duplicate, delete, and send commands to a trigger, use the command namespace as described below
-1. To modify an object's definition get a copy of the trigger, make the necessary changes, then call `myTrigger.replaceOnServer(newPropsDict)`
+2. To modify an object's definition get a copy of the trigger, make the necessary changes, then call `myTrigger.replaceOnServer(newPropsDict)`
 
 For Plugin Developers:
 
@@ -21,12 +21,12 @@ Unlike [Devices](devices/index.md), you can't call `create()` in the trigger bas
 
 ### Firing Plugin Defined Triggers { .ref-head-no-code }
 
-If you are a plugin developer and your plugin defines events, The process for executing your plugin's events is this:
+If you are a plugin developer and your plugin defines events, the process for executing your plugin's events is this:
 
 1. User creates a trigger of type plugin and selects one of your plugin events - configures it (if necessary) and saves.
-1. Indigo Server sends the new trigger object to your plugin via the various Trigger Specific Methods in `plugin.py`. The easiest one (parallel to the various device events) is `triggerStartProcessing(self, trigger)`. This method is also called when the server first starts up your plugin - it will pass all triggers defined to your plugin, one at a time, through this method.
-1. Your trigger catches the trigger passed in that method and stores it so that it can watch for the conditions that define the event.
-1. When the conditions are met that would cause that trigger to fire (plugin implementation specific), you tell the server to [execute the trigger](#execute) using the `indigo.trigger.execute(triggerRef)` method. Note that the execute method will allow you to optionally bypass any conditions - you should NOT do this unless you're providing some kind of override/bypass. Users will clearly want conditions to be taken into account under normal circumstances (that's the default behavior).
+2. Indigo Server sends the new trigger object to your plugin via the various Trigger Specific Methods in `plugin.py`. The easiest one (parallel to the various device events) is `triggerStartProcessing(self, trigger)`. This method is also called when the server first starts up your plugin - it will pass all triggers defined to your plugin, one at a time, through this method.
+3. Your plugin catches the trigger passed in that method and stores it so that it can watch for the conditions that define the event.
+4. When the conditions are met that would cause that trigger to fire (plugin implementation specific), you tell the server to [execute the trigger](#execute) using the `indigo.trigger.execute(triggerRef)` method. Note that the execute method will allow you to optionally bypass any conditions - you should NOT do this unless you're providing some kind of override/bypass. Users will clearly want conditions to be taken into account under normal circumstances (that's the default behavior).
 
 You will also need to implement `triggerStopProcessing(self,trigger)` so that you can remove disabled/deleted triggers from your watch list. So, the Server isn't really involved at all with the trigger firing (except to execute the trigger when you tell it to) - it only notifies your plugin of events it's supposed to be watching for and your plugin does the rest.
 
@@ -34,22 +34,23 @@ You will also need to implement `triggerStopProcessing(self,trigger)` so that yo
 
 | Property                                     | Type       | Writable | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 |----------------------------------------------|------------|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`description`</span>     | string     | Yes      | description of the trigger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| <span class="nw cb">`enabled`</span>         | boolean    | Yes      | true if this trigger is enabled                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| <span class="nw cb">`folderId`</span>        | integer    | No       | unique ID of the folder this trigger is in                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| <span class="nw cb">`globalProps`</span>     | dictionary | No       | an `indigo.Dict()` representing all name/value pairs associated with this trigger - each plugin will have its own dictionary (`globalProps[pluginId]`) - see [About Plugin Properties](#about-plugin-properties) below for details                                                                                                                                                                                                                                                                                                                                                      |
-| <span class="nw cb">`id`</span>              | integer    | No       | a unique id of the trigger, assigned on creation by IndigoServer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| <span class="nw cb">`name`</span>            | string     | Yes      | the unique name of the trigger - no two triggers can have the same name                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| <span class="nw cb">`pluginProps`</span>     | dictionary | No       | an `indigo.Dict()` representing the name/value pairs defined by your plugin for the trigger - plugin developers should publish this information if you want other plugins/scripts to create triggers of this type - see [About Plugin Properties](#about-plugin-properties) below for details                                                                                                                                                                                                                                                                                           |
-| <span class="nw cb">`sharedProps`</span>     | dictionary | No       | **[API v2.3](https://www.indigodomo.com/indigo/api_release_notes/2.3/)**  : an `indigo.Dict()` representing the name/value pairs that are shared by all plugins. This is the property dictionary that you can edit via the Global Properties plugin, and your plugin may manage properties in this dictionary as well to add metadata to devices that your plugin can use for other purposes. Use `trigger.replaceSharedPropsOnServer()` to update them (as with pluginProps, you should get copy first, update the copy, then set them back to that copy to avoid accidentally removing some other plugin's props). |
-| <span class="nw cb">`suppressLogging`</span> | boolean    | Yes      | true if execution of this trigger will not be logged into the event log                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| <span class="nw cb">`upload`</span>          | boolean    | Yes      | true if IndigoServer should attempt to upload this trigger to the interface - will always be false for plugin triggers                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `description`     | string     | Yes      | description of the trigger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `enabled`         | boolean    | Yes      | true if this trigger is enabled                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `folderId`        | integer    | No       | unique ID of the folder this trigger is in                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `globalProps`     | dictionary | No       | an `indigo.Dict()` representing all name/value pairs associated with this trigger - each plugin will have its own dictionary (`globalProps[pluginId]`) - see [About Plugin Properties](#about-plugin-properties) below for details                                                                                                                                                                                                                                                                                                                                                      |
+| `id`              | integer    | No       | a unique id of the trigger, assigned on creation by IndigoServer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `name`            | string     | Yes      | the unique name of the trigger - no two triggers can have the same name                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `pluginProps`     | dictionary | No       | an `indigo.Dict()` representing the name/value pairs defined by your plugin for the trigger - plugin developers should publish this information if you want other plugins/scripts to create triggers of this type - see [About Plugin Properties](#about-plugin-properties) below for details                                                                                                                                                                                                                                                                                           |
+| `sharedProps`     | dictionary | No       | <span class="api-badge">[API v2.3](https://www.indigodomo.com/indigo/api_release_notes/2.3/)</span> an `indigo.Dict()` representing the name/value pairs that are shared by all plugins. This is the property dictionary that you can edit via the Global Properties plugin, and your plugin may manage properties in this dictionary as well to add metadata to devices that your plugin can use for other purposes. Use `trigger.replaceSharedPropsOnServer()` to update them (as with pluginProps, you should get copy first, update the copy, then set them back to that copy to avoid accidentally removing some other plugin's props). |
+| `suppressLogging` | boolean    | Yes      | true if execution of this trigger will not be logged into the event log                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `tags`            | list       | No       | <span class="api-badge">[API v3.9](https://www.indigodomo.com/indigo/api_release_notes/3.9/)</span> read-only list of the [tag](../../user/concepts/tags.md) names on this trigger - use `add_tag()` and `remove_tag()` below to change it, and [`indigo.server.tags`](server-commands.md#tag-library) to look up a tag's colors |
+| `upload`          | boolean    | Yes      | true if IndigoServer should attempt to upload this trigger to the interface - will always be false for plugin triggers                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 ### About Plugin Properties { .ref-head-no-code }
 
 Triggers have properties - some are class properties, defined by the class itself. One of the biggest requests we've gotten in the past is some way to add arbitrary properties to an object - so that you could store your own data with the object in the database. And with plugin defined triggers, we needed a place to store the properties that you need to operate the trigger. That's what the `pluginProps` and `globalProps` represent - the additional properties that are not defined by the class. `globalProps` is a dictionary of every additional property defined for the trigger - each plugin has its own dictionary of props in here which are readable by anyone. `pluginProps` is a shortcut to get to your plugin's props and are only writable by your plugin.
 
-We mentioned before that triggers were read-only, and that's true, and that you'd need to use commands in a different command name space. That's ***mostly*** true. Here's another exception to that rule: to change a trigger's pluginProps (it must be "owned" by your plugin - that is, the pluginId must be set to your id), you use a method that's in the trigger's class: replacePluginPropsOnServer(). Here's an example:
+We mentioned before that triggers were read-only, and that's true, and that you'd need to use commands in a different command namespace. That's ***mostly*** true. Here's another exception to that rule: to change a trigger's pluginProps (it must be "owned" by your plugin - that is, the pluginId must be set to your id), you use a method that's in the trigger's class: replacePluginPropsOnServer(). Here's an example:
 
 ```python
 trigger=indigo.triggers[123]
@@ -97,13 +98,32 @@ That will completely remove your properties from the trigger.
 
 The commands in this section are common to all triggers regardless of type.
 
+#### Add Tag { .ref-head-no-code }
+
+<span class="api-badge">[API v3.9](https://www.indigodomo.com/indigo/api_release_notes/3.9/)</span> Puts a [tag](../../user/concepts/tags.md) on the trigger. The tag must already be in the server's [tag library](server-commands.md#tag-library) - this command assigns an existing tag rather than creating one. Create tags with [`indigo.server.create_tag()`](server-commands.md#create-tag).
+
+<span class="ca">**Command Syntax Examples**</span>
+
+`indigo.trigger.add_tag(123, "kitchen")`
+
+<span class="ca">**Parameters**</span>
+
+| Parameter                                | Required | Type    | Description                                            |
+|------------------------------------------|----------|---------|--------------------------------------------------------|
+| <span class="nw">direct parameter</span> | Yes      | integer | id or instance of the trigger to tag                     |
+| <span class="nw">second parameter</span> | Yes      | string  | the tag name, which must be in the tag library         |
+
+Does nothing if the trigger already has the tag. Raises if the tag isn't in the library.
+
+The same pair of commands exists for every taggable object type: `indigo.device`, `indigo.variable`, `indigo.trigger`, `indigo.schedule`, `indigo.actionGroup`, and `indigo.controlPage`.
+
 #### Delete { .ref-head-no-code }
 
 Delete the specified trigger regardless of its type.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.trigger.delete(123)`</span>
+`indigo.trigger.delete(123)`
 
 <span class="ca">**Parameters**</span>
 
@@ -117,14 +137,14 @@ Duplicate the specified trigger regardless of the type. This method returns a co
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.trigger.duplicate(123, duplicateName="New Name")`</span>
+`indigo.trigger.duplicate(123, duplicateName="New Name")`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                  | Required | Type    | Description                                |
 |--------------------------------------------|----------|---------|--------------------------------------------|
 | direct parameter                           | Yes      | integer | id or instance of the trigger to duplicate |
-| <span class="nw cb">`duplicateName`</span> | No       | string  | name for the newly duplicated trigger      |
+| `duplicateName` | No       | string  | name for the newly duplicated trigger      |
 
 #### Enable/Disable Trigger { #enable .ref-head-no-code }
 
@@ -132,20 +152,20 @@ Disables or enables the trigger, optionally delaying for some period of time and
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">
-`indigo.trigger.enable(123,value=False)`<br>
-`indigo.trigger.enable(123,value=True)`<br>
-`indigo.trigger.enable(123, value=True, duration=360, delay=60)`
-</span>
+```python
+indigo.trigger.enable(123,value=False)
+indigo.trigger.enable(123,value=True)
+indigo.trigger.enable(123, value=True, duration=360, delay=60)
+```
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                             | Required | Type    | Description                                                                 |
 |---------------------------------------|----------|---------|-----------------------------------------------------------------------------|
 | direct parameter                      | Yes      | integer | id or instance of the trigger                                               |
-| <span class="nw cb">`value`</span>    | Yes      | boolean | True to enable, False to disable                                            |
-| <span class="nw cb">`delay`</span>    | No       | integer | number of seconds to delay before disabling or enabling the trigger         |
-| <span class="nw cb">`duration`</span> | No       | integer | number of seconds before the trigger is switched back to its original state |
+| `value`    | Yes      | boolean | True to enable, False to disable                                            |
+| `delay`    | No       | integer | number of seconds to delay before disabling or enabling the trigger         |
+| `duration` | No       | integer | number of seconds before the trigger is switched back to its original state |
 
 #### Execute Trigger { #execute .ref-head-no-code }
 
@@ -155,15 +175,15 @@ This method can also be called by scripters to immediately execute the actions a
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.trigger.execute(123, ignoreConditions=False)`</span>
+`indigo.trigger.execute(123, ignoreConditions=False)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                     | Required | Type    | Description                                                                                                        |
 |-----------------------------------------------|----------|---------|--------------------------------------------------------------------------------------------------------------------|
 | direct parameter                              | Yes      | integer | id or instance of the trigger                                                                                      |
-| <span class="nw cb">`ignoreConditions`</span> | No       | boolean | will ignore any conditions associated with the trigger if True and will evaluate conditions if False (the default) |
-| <span class="nw cb">`trigger_data`</span>     | No       | object  | an `indigo.Dict` to be passed to the trigger before it is executed                                                 |
+| `ignoreConditions` | No       | boolean | will ignore any conditions associated with the trigger if True and will evaluate conditions if False (the default) |
+| `trigger_data`     | No       | object  | an `indigo.Dict` to be passed to the trigger before it is executed                                                 |
 
 A note on `trigger_data` - Indigo will automatically add a `source` key to your dictionary to represent where the action execution came from:
 
@@ -182,7 +202,8 @@ my_dict["foo"] = "bar"
 indigo.trigger.execute(8974982742, trigger_data=my_dict)
 ```
 
-The schedule you executed will receive something like this:
+The trigger you executed will receive something like this:
+
 ```json
 {"event-indigo-id": 8974982742, "event-type": "Trigger", "foo": "bar", "source": "python", "timestamp": "1970-01-01T09:09:40"}
 ```
@@ -193,7 +214,7 @@ Return an indigo.Dict with all the dependencies on this trigger.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.trigger.getDependencies(123)`</span>
+`indigo.trigger.getDependencies(123)`
 
 <span class="ca">**Parameters**</span>
 
@@ -224,18 +245,18 @@ So, the dictionary will have 6 top-level keys: "actionGroups", "controlPages", "
 
 #### Move To Folder { .ref-head-no-code }
 
-Use this command to move the trigger to a different folder. You can get a list of folder id’s by using indigo.triggers.folders, which will return a dictionary. The key to the dictionary is the ID, the value is the folder name.
+Use this command to move the trigger to a different folder. You can get a list of folder ID’s by using indigo.triggers.folders, which will return a dictionary. The key to the dictionary is the ID, the value is the folder name.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.trigger.moveToFolder(123, value=987)`</span>
+`indigo.trigger.moveToFolder(123, value=987)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                          | Required | Type    | Description                                         |
 |------------------------------------|----------|---------|-----------------------------------------------------|
 | direct parameter                   | Yes      | integer | id or instance of the trigger                       |
-| <span class="nw cb">`value`</span> | Yes      | integer | id or instance of the folder to move the trigger to |
+| `value` | Yes      | integer | id or instance of the folder to move the trigger to |
 
 #### Remove Delayed Actions { .ref-head-no-code }
 
@@ -243,7 +264,7 @@ This command will remove delayed actions for the specified trigger.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.trigger.removeDelayedActions(123)`</span>
+`indigo.trigger.removeDelayedActions(123)`
 
 <span class="ca">**Parameters**</span>
 
@@ -251,9 +272,26 @@ This command will remove delayed actions for the specified trigger.
 |------------------|----------|---------|-------------------------------|
 | direct parameter | No       | integer | id or instance of the trigger |
 
+#### Remove Tag { .ref-head-no-code }
+
+<span class="api-badge">[API v3.9](https://www.indigodomo.com/indigo/api_release_notes/3.9/)</span> Takes a [tag](../../user/concepts/tags.md) off the trigger. The tag stays in the server's [tag library](server-commands.md#tag-library) and on any other object carrying it.
+
+<span class="ca">**Command Syntax Examples**</span>
+
+`indigo.trigger.remove_tag(123, "kitchen")`
+
+<span class="ca">**Parameters**</span>
+
+| Parameter                                | Required | Type    | Description                                            |
+|------------------------------------------|----------|---------|--------------------------------------------------------|
+| <span class="nw">direct parameter</span> | Yes      | integer | id or instance of the trigger to untag                   |
+| <span class="nw">second parameter</span> | Yes      | string  | the tag name to remove                                 |
+
+Does nothing if the trigger doesn't have the tag.
+
 ### Examples { .ref-head-no-code }
 
-While several of a trigger's properties are read-only (the trigger ID for example), other properties can be changed programmatically. These are noted as "writeable" above. For example,
+While several of a trigger's properties are read-only (the trigger ID for example), other properties can be changed programmatically. These are noted as "writable" above. For example,
 
 ```python
 # Change a trigger's name:
@@ -275,13 +313,13 @@ The DeviceStateChangeTrigger class represents an event that is described by vari
 
 | Property                                        | Type                                           | Writable | Description                                                                                                                               |
 |-------------------------------------------------|------------------------------------------------|----------|-------------------------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`deviceId`</span>           | integer                                        | Yes      | the unique device id                                                                                                                      |
-| <span class="nw cb">`stateChangeType`</span>    | [kStateChange](#state-change-type-enumeration) | Yes      | the type of state change                                                                                                                  |
-| <span class="nw cb">`stateSelector`</span>      | [kStateSelector](#state-selector-enumeration)  | Yes      | can use either a string or one of the enumerations listed in the state selector enumeration                                               |
-| <span class="nw cb">`stateSelectorIndex`</span> | integer                                        | Yes      | a 0-based integer value to specify which of multiple options to monitor - see the About State Selector section below for more information |
-| <span class="nw cb">`stateValue`</span>         | string                                         | Yes      | the value the current state should be compared against - will be converted to the right type by the server                                |
+| `deviceId`           | integer                                        | Yes      | the unique device id                                                                                                                      |
+| `stateChangeType`    | [kStateChange](#state-change-type-enumeration) | Yes      | the type of state change                                                                                                                  |
+| `stateSelector`      | [kStateSelector](#state-selector-enumeration)  | Yes      | can use either a string or one of the enumerations listed in the state selector enumeration                                               |
+| `stateSelectorIndex` | integer                                        | Yes      | a 0-based integer value to specify which of multiple options to monitor - see the About State Selector section below for more information |
+| `stateValue`         | string                                         | Yes      | the value the current state should be compared against - will be converted to the right type by the server                                |
 
-These events are rather complex for a variety of reasons, but the primary is that device states can be of multiple types which require a different set of controls. Indigo solves the problem by showing the right control options given the type. If your plugin is defining its own states, you’ll have to specify each state and it’s associated type so that Indigo will know what kind of controls to display to the user.
+These events are rather complex for a variety of reasons, but the primary is that device states can be of multiple types which require a different set of controls. Indigo solves the problem by showing the right control options given the type. If your plugin is defining its own states, you’ll have to specify each state and its associated type so that Indigo will know what kind of controls to display to the user.
 
 For instance, a temperature reported from a thermostat may be a floating point number. Possible events that you could trigger off of would be greater than, less than, equal, not equal, or has any change. However, becomes true or becomes false doesn’t make any sense. Conversely, an I/O device with binary inputs would really only need becomes true, becomes false, and has any change. The other options don’t make sense. To help you define the appropriate state changes, we’ve created the State Change Enumeration that lists all possible state changes.
 
@@ -291,53 +329,53 @@ However, that’s only one side of the issue. The other important concept is the
 
 | indigo.kStateChange                             |                                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 |-------------------------------------------------|---------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Value                                           | Description                                       | Valid for kStateSelector’s                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| <span class="nw cb">`BecomesEqual`</span>       | `stateSelector` becomes equal to `stateValue`     | `ActiveZone`<br>`AnalogInput`<br>`BrightnessLevel`<br>`HumidityInput`<br>`SensorInput`<br>`SetpointCool`<br>`SetpointHeat`<br>`TemperatureInput`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| <span class="nw cb">`BecomesFalse`</span>       | `stateSelector` becomes `False`                   | `BinaryInput`<br>`BinaryOutput`<br>`HvacCoolerIsOn`<br>`HvacFanIsOn`<br>`HvacFanModeIsAlwaysOn`<br>`HvacFanModeIsAuto`<br>`HvacHeaterIsOn`<br>`HvacOperationModeIsAuto`<br>`HvacOperationModeIsCool`<br>`HvacOperationModeIsHeat`<br>`HvacOperationModeIsOff`<br>`HvacOperationModeIsProgramAuto`<br>`HvacOperationModeIsProgramCool`<br>`HvacOperationModeIsProgramHeat`<br>`OnOffState`<br>`Zone`                                                                                                                                                                                                                                                                                                            |
-| <span class="nw cb">`BecomesGreaterThan`</span> | `stateSelector` becomes greater than `stateValue` | `AnalogInput`<br>`BrightnessLevel`<br>`HumidityInput`<br>`SensorInput`<br>`SetpointCool`<br>`SetpointHeat`<br>`TemperatureInput`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| <span class="nw cb">`BecomesLessThan`</span>    | `stateSelector` becomes less than `stateValue`    | `AnalogInput`<br>`BrightnessLevel`<br>`HumidityInput`<br>`SensorInput`<br>`SetpointCool`<br>`SetpointHeat`<br>`TemperatureInput`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| <span class="nw cb">`BecomesNotEqual`</span>    | `stateSelector` becomes not equal to `stateValue` | `ActiveZone`<br>`AnalogInput`<br>`BrightnessLevel`<br>`HumidityInput`<br>`SensorInput`<br>`SetpointCool`<br>`SetpointHeat`<br>`TemperatureInput`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| <span class="nw cb">`BecomesTrue`</span>        | `stateSelector` becomes True                      | `BinaryInput`<br>`BinaryOutput`<br>`HvacCoolerIsOn`<br>`HvacFanIsOn`<br>`HvacFanModeIsAlwaysOn`<br>`HvacFanModeIsAuto`<br>`HvacHeaterIsOn`<br>`HvacOperationModeIsAuto`<br>`HvacOperationModeIsCool`<br>`HvacOperationModeIsHeat`<br>`HvacOperationModeIsOff`<br>`HvacOperationModeIsProgramAuto`<br>`HvacOperationModeIsProgramCool`<br>`HvacOperationModeIsProgramHeat`<br>`OnOffState`<br>`Zone`                                                                                                                                                                                                                                                                                                            |
-| <span class="nw cb">`Changes`</span>            | `stateSelector` has any change                    | `ActiveZone`<br>`AnalogInput`<br>`AnalogInputsAll`<br>`BinaryInput`<br>`BinaryInputsAll`<br>`BinaryOutput`<br>`BinaryOutputsAll`<br>`BrightnessLevel`<br>`HumidityInput`<br>`HumidityInputsAll`<br>`HvacCoolerIsOn`<br>`HvacFanIsOn`<br>`HvacFanMode`<br>`HvacFanModeIsAlwaysOn`<br>`HvacFanModeIsAuto`<br>`HvacHeaterIsOn`<br>`HvacOperationModeIsAuto`<br>`HvacOperationModeIsCool`<br>`HvacOperationModeIsHeat`<br>`HvacOperationModeIsOff`<br>`HvacOperationModeIsProgramAuto`<br>`HvacOperationModeIsProgramCool`<br>`HvacOperationModeIsProgramHeat`<br>`OnOffState`<br>`SensorInput`<br>`SensorInputsAll`<br>`SetpointCool`<br>`SetpointHeat`<br>`TemperatureInput`<br>`TemperatureInputsAll`<br>`Zone` |
+| Value                                           | Description                                       | Valid for kStateSelectors                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `BecomesEqual`       | `stateSelector` becomes equal to `stateValue`     | `ActiveZone`<br>`AnalogInput`<br>`BrightnessLevel`<br>`HumidityInput`<br>`SensorInput`<br>`SetpointCool`<br>`SetpointHeat`<br>`TemperatureInput`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `BecomesFalse`       | `stateSelector` becomes `False`                   | `BinaryInput`<br>`BinaryOutput`<br>`HvacCoolerIsOn`<br>`HvacFanIsOn`<br>`HvacFanModeIsAlwaysOn`<br>`HvacFanModeIsAuto`<br>`HvacHeaterIsOn`<br>`HvacOperationModeIsAuto`<br>`HvacOperationModeIsCool`<br>`HvacOperationModeIsHeat`<br>`HvacOperationModeIsOff`<br>`HvacOperationModeIsProgramAuto`<br>`HvacOperationModeIsProgramCool`<br>`HvacOperationModeIsProgramHeat`<br>`OnOffState`<br>`Zone`                                                                                                                                                                                                                                                                                                            |
+| `BecomesGreaterThan` | `stateSelector` becomes greater than `stateValue` | `AnalogInput`<br>`BrightnessLevel`<br>`HumidityInput`<br>`SensorInput`<br>`SetpointCool`<br>`SetpointHeat`<br>`TemperatureInput`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `BecomesLessThan`    | `stateSelector` becomes less than `stateValue`    | `AnalogInput`<br>`BrightnessLevel`<br>`HumidityInput`<br>`SensorInput`<br>`SetpointCool`<br>`SetpointHeat`<br>`TemperatureInput`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `BecomesNotEqual`    | `stateSelector` becomes not equal to `stateValue` | `ActiveZone`<br>`AnalogInput`<br>`BrightnessLevel`<br>`HumidityInput`<br>`SensorInput`<br>`SetpointCool`<br>`SetpointHeat`<br>`TemperatureInput`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `BecomesTrue`        | `stateSelector` becomes True                      | `BinaryInput`<br>`BinaryOutput`<br>`HvacCoolerIsOn`<br>`HvacFanIsOn`<br>`HvacFanModeIsAlwaysOn`<br>`HvacFanModeIsAuto`<br>`HvacHeaterIsOn`<br>`HvacOperationModeIsAuto`<br>`HvacOperationModeIsCool`<br>`HvacOperationModeIsHeat`<br>`HvacOperationModeIsOff`<br>`HvacOperationModeIsProgramAuto`<br>`HvacOperationModeIsProgramCool`<br>`HvacOperationModeIsProgramHeat`<br>`OnOffState`<br>`Zone`                                                                                                                                                                                                                                                                                                            |
+| `Changes`            | `stateSelector` has any change                    | `ActiveZone`<br>`AnalogInput`<br>`AnalogInputsAll`<br>`BinaryInput`<br>`BinaryInputsAll`<br>`BinaryOutput`<br>`BinaryOutputsAll`<br>`BrightnessLevel`<br>`HumidityInput`<br>`HumidityInputsAll`<br>`HvacCoolerIsOn`<br>`HvacFanIsOn`<br>`HvacFanMode`<br>`HvacFanModeIsAlwaysOn`<br>`HvacFanModeIsAuto`<br>`HvacHeaterIsOn`<br>`HvacOperationModeIsAuto`<br>`HvacOperationModeIsCool`<br>`HvacOperationModeIsHeat`<br>`HvacOperationModeIsOff`<br>`HvacOperationModeIsProgramAuto`<br>`HvacOperationModeIsProgramCool`<br>`HvacOperationModeIsProgramHeat`<br>`OnOffState`<br>`SensorInput`<br>`SensorInputsAll`<br>`SetpointCool`<br>`SetpointHeat`<br>`TemperatureInput`<br>`TemperatureInputsAll`<br>`Zone` |
 
 #### State Selector Enumeration { #state-selector-enumeration .ref-head-no-code }
 
 | indigo.kStateSelector                                       |                                                                                                                                                                            |
 |-------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Value                                                       | Description                                                                                                                                                                |
-| <span class="nw cb">`ActiveZone`</span>                     | monitor the sprinkler’s activeZone to become =, !=, or any change                                                                                                          |
-| <span class="nw cb">`AnalogInput`</span>                    | monitor (one of) the analog input(s) available on the device for =, !=, <, >, or any change - stateSelectorIndex is required to be in the range of available inputs        |
-| <span class="nw cb">`AnalogInputsAll`</span>                | monitors all of the analog inputs available on the device for any change                                                                                                   |
-| <span class="nw cb">`BinaryInput`</span>                    | monitor (one of) the binary input(s) to become true, false, or any change - stateSelectorIndex is required to be in the range of available inputs                          |
-| <span class="nw cb">`BinaryInputsAll`</span>                | monitors all of the binary inputs available on the device for any change                                                                                                   |
-| <span class="nw cb">`BinaryOutput`</span>                   | monitor (one of) the binary output(s) to become true, false, or any change - stateSelectorIndex is required to be in the range of available outputs                        |
-| <span class="nw cb">`BinaryOutputsAll`</span>               |
-| <span class="nw cb">`BrightnessLevel`</span>                | monitor the brightness level of a device for =, !=, <, >, and any change                                                                                                   |
-| <span class="nw cb">`HumidityInput`</span>                  | monitor (one of) the humidity sensor(s) available on the device for =, !=, <, >, and any change  - stateSelectorIndex is required to be in the range of available inputs   |
-| <span class="nw cb">`HumidityInputsAll`</span>              | monitors all of the humidity sensors available on the device for any change                                                                                                |
-| <span class="nw cb">`HvacCoolerIsOn`</span>                 | monitor the thermostat for any time the air conditioning turns on, off, or has any change (coolIsOn is the current compressor state)                                       |
-| <span class="nw cb">`HvacFanIsOn`</span>                    | monitor the thermostat for any time the fan turns on, off, or has any change (fanIsOn is the current fan state)                                                            |
-| <span class="nw cb">`HvacFanMode`</span>                    | monitor the fanMode of the thermostat for any change                                                                                                                       |
-| <span class="nw cb">`HvacFanModeIsAlwaysOn`</span>          | monitor the fanMode of the thermostat for a change to/from  kFanMode.AlwaysOn                                                                                              |
-| <span class="nw cb">`HvacFanModeIsAuto`</span>              | monitor the fanMode of the thermostat for a change to/from  kFanMode.AutoOn                                                                                                |
-| <span class="nw cb">`HvacHeaterIsOn`</span>                 | monitor the thermostat for any time the heater turns on, off, or has any change (heatIsOn is the current heater state)                                                     |
-| <span class="nw cb">`HvacOperationMode`</span>              | monitor the hvacMode of the thermostat for any change                                                                                                                      |
-| <span class="nw cb">`HvacOperationModeIsAuto`</span>        | monitor the hvacMode of the thermostat for a change to/from kHvacMode.HeatCoolOn                                                                                           |
-| <span class="nw cb">`HvacOperationModeIsCool`</span>        | monitor the hvacMode of the thermostat for a change to/from kHvacMode.CoolOn                                                                                               |
-| <span class="nw cb">`HvacOperationModeIsHeat`</span>        | monitor the hvacMode of the thermostat for a change to/from kHvacMode.HeatOn                                                                                               |
-| <span class="nw cb">`HvacOperationModeIsOff`</span>         | monitor the hvacMode of the thermostat for a change to/from kHvacMode.Off                                                                                                  |
-| <span class="nw cb">`HvacOperationModeIsProgramAuto`</span> | monitor the hvacMode of the thermostat for a change to/from kHvacMode.ProgramAuto                                                                                          |
-| <span class="nw cb">`HvacOperationModeIsProgramCool`</span> | monitor the hvacMode of the thermostat for a change to/from kHvacMode.ProgramCool                                                                                          |
-| <span class="nw cb">`HvacOperationModeIsProgramHeat`</span> | monitor the hvacMode of the thermostat for a change to/from kHvacMode.ProgramHeat                                                                                          |
-| <span class="nw cb">`KeypadButtonLed`</span>                | <!-- FIXME -->                                                                                                                                                             |
-| <span class="nw cb">`OnOffState`</span>                     | monitor the device for a change to/from on/off                                                                                                                             |
-| <span class="nw cb">`SensorInput`</span>                    | monitor (one of) the sensor input(s) available on the device for =, !=, <, >, or any change  - stateSelectorIndex is required to be in the range of available inputs       |
-| <span class="nw cb">`SensorInputsAll`</span>                | monitors all of the sensor inputs available on the device for any change                                                                                                   |
-| <span class="nw cb">`SetpointCool`</span>                   | monitor the cool setpoint of the thermostat for =, !=, <, >, or any change                                                                                                 |
-| <span class="nw cb">`SetpointHeat`</span>                   | monitor the heat setpoint of the thermostat for =, !=, <, >, or any change                                                                                                 |
-| <span class="nw cb">`TemperatureInput`</span>               | monitor (one of) the temperature sensor(s) available on the device for =, !=, <, >, and any change - stateSelectorIndex is required to be in the range of available inputs |
-| <span class="nw cb">`TemperatureInputsAll`</span>           | monitors all of the temperature sensors available on the device for any change                                                                                             |
-| <span class="nw cb">`Zone`</span>                           | monitor (one of) the binary output(s) to become true, false, or any change - stateSelectorIndex is required to be in the range of available outputs                        |
+| `ActiveZone`                     | monitor the sprinkler’s activeZone to become =, !=, or any change                                                                                                          |
+| `AnalogInput`                    | monitor (one of) the analog input(s) available on the device for =, !=, <, >, or any change - stateSelectorIndex is required to be in the range of available inputs        |
+| `AnalogInputsAll`                | monitors all the analog inputs available on the device for any change                                                                                                   |
+| `BinaryInput`                    | monitor (one of) the binary input(s) to become true, false, or any change - stateSelectorIndex is required to be in the range of available inputs                          |
+| `BinaryInputsAll`                | monitors all of the binary inputs available on the device for any change                                                                                                   |
+| `BinaryOutput`                   | monitor (one of) the binary output(s) to become true, false, or any change - stateSelectorIndex is required to be in the range of available outputs                        |
+| `BinaryOutputsAll`               | monitor all the binary outputs |
+| `BrightnessLevel`                | monitor the brightness level of a device for =, !=, <, >, and any change                                                                                                   |
+| `HumidityInput`                  | monitor (one of) the humidity sensor(s) available on the device for =, !=, <, >, and any change  - stateSelectorIndex is required to be in the range of available inputs   |
+| `HumidityInputsAll`              | monitors all the humidity sensors available on the device for any change                                                                                                |
+| `HvacCoolerIsOn`                 | monitor the thermostat for any time the air conditioning turns on, off, or has any change (coolIsOn is the current compressor state)                                       |
+| `HvacFanIsOn`                    | monitor the thermostat for any time the fan turns on, off, or has any change (fanIsOn is the current fan state)                                                            |
+| `HvacFanMode`                    | monitor the fanMode of the thermostat for any change                                                                                                                       |
+| `HvacFanModeIsAlwaysOn`          | monitor the fanMode of the thermostat for a change to/from  kFanMode.AlwaysOn                                                                                              |
+| `HvacFanModeIsAuto`              | monitor the fanMode of the thermostat for a change to/from  kFanMode.AutoOn                                                                                                |
+| `HvacHeaterIsOn`                 | monitor the thermostat for any time the heater turns on, off, or has any change (heatIsOn is the current heater state)                                                     |
+| `HvacOperationMode`              | monitor the hvacMode of the thermostat for any change                                                                                                                      |
+| `HvacOperationModeIsAuto`        | monitor the hvacMode of the thermostat for a change to/from kHvacMode.HeatCoolOn                                                                                           |
+| `HvacOperationModeIsCool`        | monitor the hvacMode of the thermostat for a change to/from kHvacMode.CoolOn                                                                                               |
+| `HvacOperationModeIsHeat`        | monitor the hvacMode of the thermostat for a change to/from kHvacMode.HeatOn                                                                                               |
+| `HvacOperationModeIsOff`         | monitor the hvacMode of the thermostat for a change to/from kHvacMode.Off                                                                                                  |
+| `HvacOperationModeIsProgramAuto` | monitor the hvacMode of the thermostat for a change to/from kHvacMode.ProgramAuto                                                                                          |
+| `HvacOperationModeIsProgramCool` | monitor the hvacMode of the thermostat for a change to/from kHvacMode.ProgramCool                                                                                          |
+| `HvacOperationModeIsProgramHeat` | monitor the hvacMode of the thermostat for a change to/from kHvacMode.ProgramHeat                                                                                          |
+| `KeypadButtonLed`                | <!-- FIXME -->                                                                                                                                                             |
+| `OnOffState`                     | monitor the device for a change to/from on/off                                                                                                                             |
+| `SensorInput`                    | monitor (one of) the sensor input(s) available on the device for =, !=, <, >, or any change  - stateSelectorIndex is required to be in the range of available inputs       |
+| `SensorInputsAll`                | monitors all the sensor inputs available on the device for any change                                                                                                   |
+| `SetpointCool`                   | monitor the cool setpoint of the thermostat for =, !=, <, >, or any change                                                                                                 |
+| `SetpointHeat`                   | monitor the heat setpoint of the thermostat for =, !=, <, >, or any change                                                                                                 |
+| `TemperatureInput`               | monitor (one of) the temperature sensor(s) available on the device for =, !=, <, >, and any change - stateSelectorIndex is required to be in the range of available inputs |
+| `TemperatureInputsAll`           | monitors all the temperature sensors available on the device for any change                                                                                             |
+| `Zone`                           | monitor (one of) the binary output(s) to become true, false, or any change - stateSelectorIndex is required to be in the range of available outputs                        |
 
 ### Commands (indigo.devStateChange.*) { .ref-head-no-code }
 
@@ -347,15 +385,15 @@ Create a DeviceStateChange trigger. This method returns a **copy** of the newly 
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.devStateChange.create(name="Trigger Name Here", description="Description Here", folder=1234)`</span>
+`indigo.devStateChange.create(name="Trigger Name Here", description="Description Here", folder=1234)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                            |
 |------------------------------------------|----------|---------|------------------------------------------------------------------------|
-| <span class="nw cb">`description`</span> | No       | string  | the description of the trigger                                         |
-| <span class="nw cb">`name`</span>        | Yes      | string  | the name of the trigger                                                |
-| <span class="nw cb">`folder`</span>      | No       | integer | id or instance of the folder in which to put the newly created trigger |
+| `description` | No       | string  | the description of the trigger                                         |
+| `name`        | Yes      | string  | the name of the trigger                                                |
+| `folder`      | No       | integer | id or instance of the folder in which to put the newly created trigger |
 
 ### Examples { #devicestatechangetrigger-examples .ref-head-no-code }
 
@@ -381,37 +419,37 @@ The EmailReceivedTrigger object represents the email scanning feature in Indigo.
 
 ### Class Properties { #emailreceivedtrigger-class-properties .ref-head-no-code }
 
-| Property                                  | Writable                                  | Type | Description                                                                             |
+| Property                                  | Type                                  | Writable | Description                                                                             |
 |-------------------------------------------|-------------------------------------------|------|-----------------------------------------------------------------------------------------|
-| <span class="nw cb">`emailFilter`</span>  | [kEmailFilter](#email-filter-enumeration) | Yes  | the type of email filter based on the `kEmailFilter` enumeration below                  |
-| <span class="nw cb">`emailFrom`</span>    | string                                    | Yes  | if `emailFilter` is `MatchEmailFields`, the value to match against the sender’s address |
-| <span class="nw cb">`emailSubject`</span> | string                                    | Yes  | if `emailFilter` is `MatchEmailFields`, the value to match against the subject line     |
+| `emailFilter`  | [kEmailFilter](#email-filter-enumeration) | Yes  | the type of email filter based on the `kEmailFilter` enumeration below                  |
+| `emailFrom`    | string                                    | Yes  | if `emailFilter` is `MatchEmailFields`, the value to match against the sender’s address |
+| `emailSubject` | string                                    | Yes  | if `emailFilter` is `MatchEmailFields`, the value to match against the subject line     |
 
 #### Email Filter Enumeration { #email-filter-enumeration .ref-head-no-code }
 
 | indigo.kEmailFilter                           |                                      |
 |-----------------------------------------------|--------------------------------------|
 | Value                                         | Description                          |
-| <span class="nw cb">`AnyEmail`</span>         | when any email is received           |
-| <span class="nw cb">`MatchEmailFields`</span> | when email subject/from fields match |
+| `AnyEmail`         | when any email is received           |
+| `MatchEmailFields` | when email subject/from fields match |
 
 ### Commands (indigo.emailRcvd.*) { .ref-head-no-code }
 
 #### Create { #commands-indigoemailrcvd-create .ref-head-no-code }
 
-Create a EmailReceivedTrigger. This method returns a **copy** of the newly created trigger.
+Create an EmailReceivedTrigger. This method returns a **copy** of the newly created trigger.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.emailRcvd.create(name="Trigger Name Here", description="Description Here", folder=1234)`</span>
+`indigo.emailRcvd.create(name="Trigger Name Here", description="Description Here", folder=1234)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                            |
 |------------------------------------------|----------|---------|------------------------------------------------------------------------|
-| <span class="nw cb">`description`</span> | No       | string  | the description of the trigger                                         |
-| <span class="nw cb">`name`</span>        | Yes      | string  | the name of the trigger                                                |
-| <span class="nw cb">`folder`</span>      | No       | integer | id or instance of the folder in which to put the newly created trigger |
+| `description` | No       | string  | the description of the trigger                                         |
+| `name`        | Yes      | string  | the name of the trigger                                                |
+| `folder`      | No       | integer | id or instance of the folder in which to put the newly created trigger |
 
 <span class="ca">**Examples**</span>
 
@@ -433,12 +471,13 @@ The InsteonCommandReceivedTrigger object will match incoming Insteon command eve
 
 | Property                                       | Type                                                         | Writable | Description                                                                                                                                                             |
 |------------------------------------------------|--------------------------------------------------------------|----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`deviceId`</span>          | integer                                                      | Yes      | the unique device id - only used if `commandSourceType` is `DeviceId`                                                                                                   |
-| <span class="nw cb">`command`</span>           | [kInsteonCmd](#insteon-command-enumeration)                  | Yes      | the command to watch for                                                                                                                                                |
-| <span class="nw cb">`commandSourceType`</span> | [kDeviceSourceType](#trigger-device-source-type-enumeration) | Yes      | the source type - for Insteon only `DeviceId` and `AnyDevice` apply - and `deviceId` above will only be used if set to `DeviceId`                                       |
-| <span class="nw cb">`buttonOrGroup`</span>     | integer                                                      | Yes      | the button or group number from which the command is received - see [About Button or Group Numbers](#about-button-or-group-numbers-in-insteon-events) below for details |
+| `deviceId`          | integer                                                      | Yes      | the unique device id - only used if `commandSourceType` is `DeviceId`                                                                                                   |
+| `command`           | [kInsteonCmd](#insteon-command-enumeration)                  | Yes      | the command to watch for                                                                                                                                                |
+| `commandSourceType` | [kDeviceSourceType](#trigger-device-source-type-enumeration) | Yes      | the source type - for Insteon only `DeviceId` and `AnyDevice` apply - and `deviceId` above will only be used if set to `DeviceId`                                       |
+| `buttonOrGroup`     | integer                                                      | Yes      | the button or group number from which the command is received - see [About Button or Group Numbers](#about-button-or-group-numbers-in-insteon-events) below for details |
 
 #### About Button or Group Numbers in Insteon Events { #about-button-or-group-numbers-in-insteon-events .ref-head-no-code }
+
 Various Insteon devices support features that are implemented via extra group identifiers. For instance, a KeypadLinc will broadcast each of the commands below from each button on it, and each KeypadLinc may have either 6 or 8 buttons depending on configuration. Other devices, like the Motion Sensor and the TriggerLinc will broadcast out group numbers based on other events (battery low, motion detected, dusk/dawn sensor, etc.).
 
 #### Insteon Command Enumeration { #insteon-command-enumeration .ref-head-no-code }
@@ -446,36 +485,36 @@ Various Insteon devices support features that are implemented via extra group id
 | indigo.kInsteonCmd                         |                                                                    |
 |--------------------------------------------|--------------------------------------------------------------------|
 | Value                                      | Description                                                        |
-| <span class="nw cb">`AllBrighten`</span>   | when an all brighten command begins                                |
-| <span class="nw cb">`AllDim`</span>        | when an all dim command begins                                     |
-| <span class="nw cb">`AllInstantOff`</span> | when an all instant (fast) off is received                         |
-| <span class="nw cb">`AllInstantOn`</span>  | when an all instant (fast) on is received                          |
-| <span class="nw cb">`AllOff`</span>        | when an all off is received                                        |
-| <span class="nw cb">`AllOn`</span>         | when an all on is received                                         |
-| <span class="nw cb">`AnyCommand`</span>    | when any command is received                                       |
-| <span class="nw cb">`Brighten`</span>      | when a brighten command begins                                     |
-| <span class="nw cb">`Dim`</span>           | when a dim command begins                                          |
-| <span class="nw cb">`InstantOff`</span>    | when an Instant (Fast) off is received in response to a double-tap |
-| <span class="nw cb">`InstantOn`</span>     | when an Instant (Fast) on is received in response to a double-tap  |
-| <span class="nw cb">`Off`</span>           | when an off command is received                                    |
-| <span class="nw cb">`On`</span>            | when an on command is received                                     |
-| <span class="nw cb">`StatusChanged`</span> | when a status change broadcast is received                         |
+| `AllBrighten`   | when an all brighten command begins                                |
+| `AllDim`        | when an all dim command begins                                     |
+| `AllInstantOff` | when an all instant (fast) off is received                         |
+| `AllInstantOn`  | when an all instant (fast) on is received                          |
+| `AllOff`        | when an all off is received                                        |
+| `AllOn`         | when an all on is received                                         |
+| `AnyCommand`    | when any command is received                                       |
+| `Brighten`      | when a brighten command begins                                     |
+| `Dim`           | when a dim command begins                                          |
+| `InstantOff`    | when an Instant (Fast) off is received in response to a double-tap |
+| `InstantOn`     | when an Instant (Fast) on is received in response to a double-tap  |
+| `Off`           | when an off command is received                                    |
+| `On`            | when an on command is received                                     |
+| `StatusChanged` | when a status change broadcast is received                         |
 
 #### Trigger Device Source Type Enumeration { #trigger-device-source-type-enumeration .ref-head-no-code }
 
 | indigo.kDeviceSourceType                |                                                                              |
 |-----------------------------------------|------------------------------------------------------------------------------|
 | Value                                   | Description                                                                  |
-| <span class="nw cb">`NoDevice`</span>   | when the source uses no device or address (only used for X10 RF A/V remotes) |
-| <span class="nw cb">`Device`</span>     | when the source is an existing device, the ID is specified                   |
-| <span class="nw cb">`Address`</span>    | when the source is a raw X10 address                                         |
-| <span class="nw cb">`AnyAddress`</span> | when the source is any X10 address or Insteon device                         |
+| `NoDevice`   | when the source uses no device or address (only used for X10 RF A/V remotes) |
+| `Device`     | when the source is an existing device, the ID is specified                   |
+| `Address`    | when the source is a raw X10 address                                         |
+| `AnyAddress` | when the source is any X10 address or Insteon device                         |
 
 ### Commands (indigo.insteonCmdRcvd.*) { .ref-head-no-code }
 
 #### Create { #commands-indigoinsteoncmdrcvd-create .ref-head-no-code }
 
-Create a InsteonCommandReceivedTrigger. This method returns a **copy** of the newly created trigger.
+Create an InsteonCommandReceivedTrigger. This method returns a **copy** of the newly created trigger.
 
 <span class="ca">**Command Syntax Examples**</span>
 
@@ -489,9 +528,9 @@ indigo.insteonCmdRcvd.create(name="Trigger Name Here",
 
 | Parameter                                | Required | Type    | Description                                                            |
 |------------------------------------------|----------|---------|------------------------------------------------------------------------|
-| <span class="nw cb">`description`</span> | No       | string  | the description of the trigger                                         |
-| <span class="nw cb">`name`</span>        | Yes      | string  | the name of the trigger                                                |
-| <span class="nw cb">`folder`</span>      | No       | integer | id or instance of the folder in which to put the newly created trigger |
+| `description` | No       | string  | the description of the trigger                                         |
+| `name`        | Yes      | string  | the name of the trigger                                                |
+| `folder`      | No       | integer | id or instance of the folder in which to put the newly created trigger |
 
 <span class="ca">**Examples**</span>
 
@@ -518,19 +557,19 @@ The InterfaceFailed trigger has no additional properties.
 
 #### Create { #commands-indigointerfacefail-create .ref-head-no-code }
 
-Create a InterfaceFailureTrigger. This method returns a **copy** of the newly created trigger.
+Create an InterfaceFailureTrigger. This method returns a **copy** of the newly created trigger.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.interfaceFail.create(name="Trigger Name Here", description="Description Here", folder=1234)`</span>
+`indigo.interfaceFail.create(name="Trigger Name Here", description="Description Here", folder=1234)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                            |
 |------------------------------------------|----------|---------|------------------------------------------------------------------------|
-| <span class="nw cb">`description`</span> | No       | string  | the description of the trigger                                         |
-| <span class="nw cb">`name`</span>        | Yes      | string  | the name of the trigger                                                |
-| <span class="nw cb">`folder`</span>      | No       | integer | id or instance of the folder in which to put the newly created trigger |
+| `description` | No       | string  | the description of the trigger                                         |
+| `name`        | Yes      | string  | the name of the trigger                                                |
+| `folder`      | No       | integer | id or instance of the folder in which to put the newly created trigger |
 
 <span class="ca">**Examples**</span>
 
@@ -550,19 +589,19 @@ InterfaceInitializedTrigger has no additional properties.
 
 #### Create { #commands-indigointerfaceinit-create .ref-head-no-code }
 
-Create a InterfaceInitializedTrigger. This method returns a **copy** of the newly created trigger.
+Create an InterfaceInitializedTrigger. This method returns a **copy** of the newly created trigger.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.interfaceInit.create(name="Trigger Name Here", description="Description Here", folder=1234)`</span>
+`indigo.interfaceInit.create(name="Trigger Name Here", description="Description Here", folder=1234)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                            |
 |------------------------------------------|----------|---------|------------------------------------------------------------------------|
-| <span class="nw cb">`description`</span> | No       | string  | the description of the trigger                                         |
-| <span class="nw cb">`name`</span>        | Yes      | string  | the name of the trigger                                                |
-| <span class="nw cb">`folder`</span>      | No       | integer | id or instance of the folder in which to put the newly created trigger |
+| `description` | No       | string  | the description of the trigger                                         |
+| `name`        | Yes      | string  | the name of the trigger                                                |
+| `folder`      | No       | integer | id or instance of the folder in which to put the newly created trigger |
 
 <span class="ca">**Examples**</span>
 
@@ -578,8 +617,8 @@ A plugin event is defined by a plugin.
 
 | Property                                  | Type   | Description                                                                                     |
 |-------------------------------------------|--------|-------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`pluginId`</span>     | string | the unique ID of the plugin, specified in the Info.plist for the plugin (or it’s documentation) |
-| <span class="nw cb">`pluginTypeId`</span> | string | the id specified in the Events.xml (or it’s documentation)                                      |
+| `pluginId`     | string | the unique ID of the plugin, specified in the Info.plist for the plugin (or its documentation) |
+| `pluginTypeId` | string | the id specified in the Events.xml (or its documentation)                                      |
 
 ### Commands (indigo.pluginEvent.*) { .ref-head-no-code }
 
@@ -589,18 +628,18 @@ Create a trigger. You can create triggers using this method of any type except f
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.pluginEvent.create(name="Trigger Name Here", description="Description Here", folder=1234), pluginId="com.mycompany.myplugin", pluginTypeId="myEvent", props={"propA":"value","propB":"value"}`</span>
+`indigo.pluginEvent.create(name="Trigger Name Here", description="Description Here", folder=1234, pluginId="com.mycompany.myplugin", pluginTypeId="myEvent", props={"propA":"value","propB":"value"}`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                 | Required | Type       | Description                                                                                                                                                                                                                        |
 |-------------------------------------------|----------|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`description`</span>  | No       | string     | the description of the trigger                                                                                                                                                                                                     |
-| <span class="nw cb">`name`</span>         | Yes      | string     | the name of the trigger                                                                                                                                                                                                            |
-| <span class="nw cb">`folder`</span>       | No       | integer    | id or instance of the folder in which to put the newly created trigger                                                                                                                                                             |
-| <span class="nw cb">`pluginId`</span>     | No       | string     | the plugin id of the plugin that owns the device you're creating - if it's not present, it defaults to your plugin's id                                                                                                            |
-| <span class="nw cb">`pluginTypeId`</span> | Yes      | string     | this is the id of the <Event> as specified in the Events.xml or in the documentation for the plugin                                                                                                                                |
-| <span class="nw cb">`props`</span>        | No       | dictionary | this is the properties for the trigger - they will be inserted in to the pluginId's property space as supplied above. If you are creating a trigger of a type defined in a different plugin, it's that plugin's id and properties. |
+| `description`  | No       | string     | the description of the trigger                                                                                                                                                                                                     |
+| `name`         | Yes      | string     | the name of the trigger                                                                                                                                                                                                            |
+| `folder`       | No       | integer    | id or instance of the folder in which to put the newly created trigger                                                                                                                                                             |
+| `pluginId`     | No       | string     | the plugin id of the plugin that owns the trigger you're creating - if it's not present, it defaults to your plugin's id                                                                                                            |
+| `pluginTypeId` | Yes      | string     | this is the id of the `<Event>` as specified in the Events.xml or in the documentation for the plugin                                                                                                                                |
+| `props`        | No       | dictionary | these are the properties for the trigger - they will be inserted in to the pluginId's property space as supplied above. If you are creating a trigger of a type defined in a different plugin, it's that plugin's id and properties. |
 
 <span class="ca">**Examples**</span>
 
@@ -614,7 +653,7 @@ The PowerFailureTrigger object represents a trigger that’s executed when an in
 
 PowerFailureTrigger has no additional properties.
 
-### Commands (indigo.powerFailure.*) { .ref-head-no-code }
+### Commands (indigo.powerFail.*) { .ref-head-no-code }
 
 #### Create { #commands-indigopowerfailure-create .ref-head-no-code }
 
@@ -622,20 +661,20 @@ Create a `PowerFailureTrigger`. This method returns a **copy** of the newly crea
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.powerFailure.create(name="Trigger Name Here", description="Description Here", folder=1234)`</span>
+`indigo.powerFail.create(name="Trigger Name Here", description="Description Here", folder=1234)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                            |
 |------------------------------------------|----------|---------|------------------------------------------------------------------------|
-| <span class="nw cb">`description`</span> | No       | string  | the description of the trigger                                         |
-| <span class="nw cb">`name`</span>        | Yes      | string  | the name of the trigger                                                |
-| <span class="nw cb">`folder`</span>      | No       | integer | id or instance of the folder in which to put the newly created trigger |
+| `description` | No       | string  | the description of the trigger                                         |
+| `name`        | Yes      | string  | the name of the trigger                                                |
+| `folder`      | No       | integer | id or instance of the folder in which to put the newly created trigger |
 
 <span class="ca">**Examples**</span>
 
 ```python
-theTrigger= indigo.powerFailure.create(name="Any Interface Detected Power Failure")
+theTrigger= indigo.powerFail.create(name="Any Interface Detected Power Failure")
 ```
 
 ## ServerStartupTrigger { .ref-head-no-code }
@@ -650,15 +689,15 @@ Create a ServerStartupTrigger trigger. This method returns a **copy** of the new
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.serverStartup.create(name="Trigger Name Here", description="Description Here", folder=1234)`</span>
+`indigo.serverStartup.create(name="Trigger Name Here", description="Description Here", folder=1234)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                            |
 |------------------------------------------|----------|---------|------------------------------------------------------------------------|
-| <span class="nw cb">`description`</span> | No       | string  | the description of the trigger                                         |
-| <span class="nw cb">`name`</span>        | Yes      | string  | the name of the trigger                                                |
-| <span class="nw cb">`folder`</span>      | No       | integer | id or instance of the folder in which to put the newly created trigger |
+| `description` | No       | string  | the description of the trigger                                         |
+| `name`        | Yes      | string  | the name of the trigger                                                |
+| `folder`      | No       | integer | id or instance of the folder in which to put the newly created trigger |
 
 <span class="ca">**Examples**</span>
 
@@ -674,54 +713,54 @@ The X10CommandReceivedTrigger object will match incoming X10 command events.
 
 | Property                                       | Type                                                         | Description                                                                                                                |
 |------------------------------------------------|--------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------| 
-| <span class="nw cb">`address`</span>           | string                                                       | if commandSourceType = Address, the full X10 address to listen for or just the house code if command is All* or AnyCommand |
-| <span class="nw cb">`avButton`</span>          | [kX10AvButton](#x10-a-v-button-enumeration)                  | if command = AvButtonPressed, the A/V button to monitor                                                                    |
-| <span class="nw cb">`deviceId`</span>          | integer                                                      | if commandSourceType = Device, the unique device id                                                                        |
-| <span class="nw cb">`command`</span>           | [kX10Cmd](#x10-command-enumeration)                          | the X10 command to watch for                                                                                               |
-| <span class="nw cb">`commandSourceType`</span> | [kDeviceSourceType](#trigger-device-source-type-enumeration) | the type of source specified for this trigger                                                                              |
+| `address`           | string                                                       | if commandSourceType = Address, the full X10 address to listen for or just the house code if command is All* or AnyCommand |
+| `avButton`          | [kX10AvButton](#x10-a-v-button-enumeration)                  | if command = AvButtonPressed, the A/V button to monitor                                                                    |
+| `deviceId`          | integer                                                      | if commandSourceType = Device, the unique device id                                                                        |
+| `command`           | [kX10Cmd](#x10-command-enumeration)                          | the X10 command to watch for                                                                                               |
+| `commandSourceType` | [kDeviceSourceType](#trigger-device-source-type-enumeration) | the type of source specified for this trigger                                                                              |
 
 #### X10 Command Enumeration { #x10-command-enumeration .ref-head-no-code }
 
 | indigo.kX10Cmd                                 |                                               |
 |------------------------------------------------|-----------------------------------------------|
 | Value                                          | Description                                   |
-| <span class="nw cb">`AllOff`</span>            | when an all off is received                   |
-| <span class="nw cb">`AllLightsOff`</span>      | when an all lights off is received            |
-| <span class="nw cb">`AllLightsOn`</span>       | when an all lights on is received             |
-| <span class="nw cb">`AvButtonPressed`</span>   | when an A/V button press is received          |
-| <span class="nw cb">`AnyCommand`</span>        | when any command is received                  |
-| <span class="nw cb">`Brighten`</span>          | when a brighten command begins                |
-| <span class="nw cb">`Dim`</span>               | when a dim command begins                     |
-| <span class="nw cb">`ExtendedData`</span>      | when an extended data X10 command is received |
-| <span class="nw cb">`Off`</span>               | when an off command is received               |
-| <span class="nw cb">`On`</span>                | when an on command is received                |
-| <span class="nw cb">`PresetDim`</span>         | when a preset dim command is received         |
-| <span class="nw cb">`StatusOffResponse`</span> | when a status off response is received        |
-| <span class="nw cb">`StatusOnResponse`</span>  | when a status on response is received         |
+| `AllOff`            | when an all off is received                   |
+| `AllLightsOff`      | when an all lights off is received            |
+| `AllLightsOn`       | when an all lights on is received             |
+| `AvButtonPressed`   | when an A/V button press is received          |
+| `AnyCommand`        | when any command is received                  |
+| `Brighten`          | when a brighten command begins                |
+| `Dim`               | when a dim command begins                     |
+| `ExtendedData`      | when an extended data X10 command is received |
+| `Off`               | when an off command is received               |
+| `On`                | when an on command is received                |
+| `PresetDim`         | when a preset dim command is received         |
+| `StatusOffResponse` | when a status off response is received        |
+| `StatusOnResponse`  | when a status on response is received         |
 
 #### X10 A/V Button Enumeration { #x10-a-v-button-enumeration .ref-head-no-code }
 
 | indigo.kX10AvButton                      |              |
 |------------------------------------------|--------------|
 | Value                                    | Value        |
-| <span class="nw cb">`0`</span>           | `Left`       |
-| <span class="nw cb">`1`</span>           | `Menu`       |
-| <span class="nw cb">`2`</span>           | `Mute`       |
-| <span class="nw cb">`3`</span>           | `Pause`      |
-| <span class="nw cb">`4`</span>           | `PC`         |
-| <span class="nw cb">`5`</span>           | `Play`       |
-| <span class="nw cb">`6`</span>           | `Power`      |
-| <span class="nw cb">`7`</span>           | `Recall`     |
-| <span class="nw cb">`8`</span>           | `Record`     |
-| <span class="nw cb">`9`</span>           | `Return`     |
-| <span class="nw cb">`AB`</span>          | `Rewind`     |
-| <span class="nw cb">`ChannelDown`</span> | `Right`      |
-| <span class="nw cb">`ChannelUp`</span>   | `Stop`       |
-| <span class="nw cb">`Display`</span>     | `Title`      |
-| <span class="nw cb">`Down`</span>        | `Up`         |
-| <span class="nw cb">`Enter`</span>       | `VolumeDown` |
-| <span class="nw cb">`Exit`</span>        | `VolumeUp`   |
-| <span class="nw cb">`Forward`</span>     |
+| `0`           | `Left`       |
+| `1`           | `Menu`       |
+| `2`           | `Mute`       |
+| `3`           | `Pause`      |
+| `4`           | `PC`         |
+| `5`           | `Play`       |
+| `6`           | `Power`      |
+| `7`           | `Recall`     |
+| `8`           | `Record`     |
+| `9`           | `Return`     |
+| `AB`          | `Rewind`     |
+| `ChannelDown` | `Right`      |
+| `ChannelUp`   | `Stop`       |
+| `Display`     | `Title`      |
+| `Down`        | `Up`         |
+| `Enter`       | `VolumeDown` |
+| `Exit`        | `VolumeUp`   |
+| `Forward`     |
 
 ### Commands (indigo.x10CmdRcvd.*) { .ref-head-no-code }
 
@@ -731,15 +770,15 @@ Create an X10CommandReceivedTrigger. This method returns a **copy** of the newly
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.x10CmdRcvd.create(name="Trigger Name Here", description="Description Here", folder=1234)`</span>
+`indigo.x10CmdRcvd.create(name="Trigger Name Here", description="Description Here", folder=1234)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                            |
 |------------------------------------------|----------|---------|------------------------------------------------------------------------|
-| <span class="nw cb">`description`</span> | No       | string  | the description of the trigger                                         |
-| <span class="nw cb">`name`</span>        | Yes      | string  | the name of the trigger                                                |
-| <span class="nw cb">`folder`</span>      | No       | integer | id or instance of the folder in which to put the newly created trigger |
+| `description` | No       | string  | the description of the trigger                                         |
+| `name`        | Yes      | string  | the name of the trigger                                                |
+| `folder`      | No       | integer | id or instance of the folder in which to put the newly created trigger |
 
 <span class="ca">**Examples**</span>
 
@@ -759,45 +798,46 @@ The VariableValueChangeTrigger object will match variable changes.
 
 | Property                                        | Type                                            | Description                                                                              |
 |-------------------------------------------------|-------------------------------------------------|------------------------------------------------------------------------------------------|
-| <span class="nw cb">`variableChangeType`</span> | [kVarChange](#variable-change-type-enumeration) | the type of variable change to monitor                                                   |
-| <span class="nw cb">`variableId`</span>         | integer                                         | the unique variable id                                                                   |
-| <span class="nw cb">`variableValue`</span>      | string                                          | the value to compare against the variable’s value if `variableChangeType` is =, !=, >, < |
+| `variableChangeType` | [kVarChange](#variable-change-type-enumeration) | the type of variable change to monitor                                                   |
+| `variableId`         | integer                                         | the unique variable id                                                                   |
+| `variableValue`      | string                                          | the value to compare against the variable’s value if `variableChangeType` is =, !=, >, < |
 
 #### Variable Change Type Enumeration { #variable-change-type-enumeration .ref-head-no-code }
 
 | indigo.kVarChange                               |                                     |
 |-------------------------------------------------|-------------------------------------|
 | Value                                           | Description                         |
-| <span class="nw cb">`BecomesEqual`</span>       | variable value becomes equal to     |
-| <span class="nw cb">`BecomesFalse`</span>       | variable value becomes false        |
-| <span class="nw cb">`BecomesGreaterThan`</span> | variable value becomes greater than |
-| <span class="nw cb">`BecomesLessThan`</span>    | variable value becomes less than    |
-| <span class="nw cb">`BecomesNotEqual`</span>    | variable value becomes not equal to |
-| <span class="nw cb">`BecomesTrue`</span>        | variable value becomes true         |
-| <span class="nw cb">`Changes`</span>            | variable value has any change       |
+| `BecomesEqual`       | variable value becomes equal to     |
+| `BecomesFalse`       | variable value becomes false        |
+| `BecomesGreaterThan` | variable value becomes greater than |
+| `BecomesLessThan`    | variable value becomes less than    |
+| `BecomesNotEqual`    | variable value becomes not equal to |
+| `BecomesTrue`        | variable value becomes true         |
+| `Changes`            | variable value has any change       |
 
 ### Commands (indigo.varValueChange.*) { .ref-head-no-code }
 
 #### Create { #commands-indigovarvaluechange-create .ref-head-no-code }
 
-Create an VariableChangeEvent. This method returns a **copy** of the newly created trigger.
+Create a VariableChangeEvent. This method returns a **copy** of the newly created trigger.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.varValueChange.create(name="Trigger Name Here", description="Description Here", folder=1234)`</span>
+`indigo.varValueChange.create(name="Trigger Name Here", description="Description Here", folder=1234)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                | Required | Type    | Description                                                            |
 |------------------------------------------|----------|---------|------------------------------------------------------------------------|
-| <span class="nw cb">`description`</span> | No       | string  | the description of the trigger                                         |
-| <span class="nw cb">`name`</span>        | Yes      | string  | the name of the trigger                                                |
-| <span class="nw cb">`folder`</span>      | No       | integer | id or instance of the folder in which to put the newly created trigger |
+| `description` | No       | string  | the description of the trigger                                         |
+| `name`        | Yes      | string  | the name of the trigger                                                |
+| `folder`      | No       | integer | id or instance of the folder in which to put the newly created trigger |
 
 <span class="ca">**Examples**</span>
 
 <!-- FIXME add additional constructor args when they're done -->
 Commands (indigo.devStateChange.*)
+
 ```python
 theTrigger=indigo.varValueChange.create(name="Var Changed to True")
 

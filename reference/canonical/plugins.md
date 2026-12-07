@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugins/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugins/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Bundled Plugins
 

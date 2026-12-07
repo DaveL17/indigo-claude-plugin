@@ -1,11 +1,12 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/user/maintenance/uninstalling/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/user/maintenance/uninstalling/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Uninstalling Indigo
 
 !!! abstract "In this guide"
-    This guide shows the steps to follow when uninstalling Indigo from your Mac, including the server application, the client application and the folder structure (including details that apply to a specific version of Indigo.
+    This guide shows the steps to follow when uninstalling Indigo from your Mac, including the server application, the client application and the folder structure (including details that apply to a specific version of Indigo).
 
 ## Uninstalling the Server
+
 To uninstall the Indigo Server and all of its data and configuration files, first deactivate Indigo on your Mac by selecting the `Indigo {{ version }}->License Details...` menu item and clicking the `Deactivate License` button. You'll get the following warning dialog:
 
 ![Deactivate Sheet Image](../../images/deactivate_sheet.png)
@@ -16,22 +17,28 @@ Then, delete the following files:
 
 - `/Library/Application Support/Perceptive Automation/Indigo {{ version }}/`
 - `~(your user folder)/Library/LaunchAgents/com.perceptiveautomation.IndigoServer2.plist`
-- *Optional* : If you don't use Python 3.11 for anything (other than Indigo {{ version }}), you can delete this folder: `/Library/Frameworks/Python.framework/Versions/3.11` and this file: `/Library/Frameworks/Python.framework/Versions/Current` Note: this will leave any other version of Python alone including any previous versions that older Indigo installs may have installed (if you plan on reverting to an older version). To completely remove all Python installations that any version of Indigo may have installed, just delete the entire Python framework: `/Library/Frameworks/Python.framework`
+- *Optional*: If you don't use Python 3.13 for anything (other than Indigo {{ version }}), you can delete this folder: `/Library/Frameworks/Python.framework/Versions/3.13` and this file: `/Library/Frameworks/Python.framework/Versions/Current`. Note: this will leave any other version of Python alone including any previous versions that older Indigo installs may have installed (if you plan on reverting to an older version). To completely remove all Python installations that any version of Indigo may have installed, just delete the entire Python framework: `/Library/Frameworks/Python.framework`
 
 ## Uninstalling the Mac Client
-To also uninstall the Indigo Mac Client delete the following files:
+
+To also uninstall the Indigo Mac Client, delete the following files:
 
 - `/Applications/Indigo {{ version }}.app`
-- `~(your user folder)/Library/Preferences/com.perceptiveautomation.indigo-2025-1.plist`
+- `~(your user folder)/Library/Preferences/com.perceptiveautomation.indigo-client-{{ version | replace(".", "-") }}.plist`
 - `~(your user folder)/Library/Preferences/Indigo {{ version }} Client Prefs.indiPref`
 - `~(your user folder)/Library/Preferences/Indigo {{ version }} Client Settings.indiPref`
 
-Note your Mac has two different Library folders. One is in your the home directory of the account Indigo runs under and the other is at the root level of the drive. In Mac OS X Lion and higher the user's home Library folder is hidden in the Finder so you'll have to use the `Go to Folder...` menu item in the Finder and type in the path (`~/Library/Preferences`) which will open a Finder window to the Preferences folder.
+Note your Mac has two different Library folders. One is in your home directory of the account Indigo runs under and the other is at the root level of the drive. In Mac OS X Lion and higher the user's home Library folder is hidden in the Finder so you'll have to use the `Go to Folder...` menu item in the Finder and type in the path (`~/Library/Preferences`) which will open a Finder window to the Preferences folder.
 
 If you remove the Mac client application before shutting down the server, then delete the rest of the files above and reboot.
 
 ## Uninstalling Older Indigo Versions
+
 To uninstall older versions but leave {{ version }} installed correctly, delete these:
+
+- Indigo 2025.2:
+    - `/Library/Application Support/Perceptive Automation/Indigo 2025.2/`
+    - `/Applications/Indigo 2025.2.app`
 
 - Indigo 2025.1:
     - `/Library/Application Support/Perceptive Automation/Indigo 2025.1/`

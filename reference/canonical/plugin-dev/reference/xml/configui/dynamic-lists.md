@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugin-dev/reference/xml/configui/dynamic-lists/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugin-dev/reference/xml/configui/dynamic-lists/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Dynamic Lists and Filters { .ref-head-no-code #config-dynamic-list }
 
@@ -20,53 +20,51 @@ would request a list of all Insteon dimmer devices. The list would be constructe
 | Attributes                          |          |                                                                                                                                                                                                     |
 |-------------------------------------|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Attribute                           | Required | Notes                                                                                                                                                                                               |
-| <span class="nw cb">`class`</span>  | Yes      | A reference to a class value as described below.  The class attribute must be set to one or more of the built-in classes (listed below), or `self`.                                                 |
-| <span class="nw cb">`filter`</span> | No       | A filter attribute is not required, but if one is included, it must be set to a valid filter (see below) or empty `filter=""`.                                                                      |
-| <span class="nw cb">`method`</span> | No       | A reference to a `plugin.py` method that returns the list elements as described below. If not included, `class` must refer to one of the built-in methods (`class="self"` by itself will not work). |
+| `class`  | Yes      | A reference to a class value as described below.  The class attribute must be set to one or more of the built-in classes (listed below), or `self`.                                                 |
+| `filter` | No       | A filter attribute is not required, but if one is included, it must be set to a valid filter (see below) or empty `filter=""`.                                                                      |
+| `method` | No       | A reference to a `plugin.py` method that returns the list elements as described below. If not included, `class` must refer to one of the built-in methods (`class="self"` by itself will not work). |
 
-<span class="ca">**Device Filters**</span>  
+<span class="ca">**Built-in Classes**</span>
 
-The `indigo.devices` class specifies that the list will contain Indigo devices. If you don’t specify a filter, all devices defined by the user in Indigo will be returned. You can supply up to two filters if and only if one is an interface filter (see the first three in the list below). The filters are ANDed together, so one interface filter and one device type filter are the only combinations that will result in a non-empty list.
+| Class                                                  | What the list contains                                                        |
+|--------------------------------------------------------|--------------------------------------------------------------------------------|
+| `indigo.devices`            | devices. Accepts a filter.                                                     |
+| `indigo.triggers`           | triggers. Accepts a filter.                                                    |
+| `indigo.variables`          | variables. Accepts `indigo.readWrite` to get only the ones you can change.      |
+| `indigo.schedules`          | schedules. The filter is ignored.                                               |
+| `indigo.actionGroups`       | action groups. The filter is ignored.                                           |
+| `indigo.controlPages`       | control pages. The filter is ignored.                                           |
+| `indigo.serialPorts`        | available serial ports. Accepts `indigo.ignoreBluetooth`.                       |
 
-| Class: `indigo.devices`                               |                                                                                                                        |
-|-------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
-| Optional Filters                                      | Description                                                                                                            |
-| <span class="nw cb">`indigo.zwave`</span>             | include Z-Wave devices - this is an interface filter that can be used with other filters                               |
-| <span class="nw cb">`indigo.insteon`</span>           | include Insteon devices - this is an interface filter that can be used with other filters                              |
-| <span class="nw cb">`indigo.x10`</span>               | include X10 devices - this is an interface filter that can be used with other filters                                  |
-| <span class="nw cb">`indigo.responder`</span>         | include devices whose state can be changed                                                                             |
-| <span class="nw cb">`indigo.controller`</span>        | include devices that can send commands                                                                                 |
-| <span class="nw cb">`indigo.relay`</span>             | relay devices                                                                                                          |
-| <span class="nw cb">`indigo.dimmer`</span>            | dimmer devices                                                                                                         |
-| <span class="nw cb">`indigo.sprinkler`</span>         | sprinklers                                                                                                             |
-| <span class="nw cb">`indigo.thermostat`</span>        | thermostats                                                                                                            |
-| <span class="nw cb">`indigo.iodevice`</span>          | input/output devices                                                                                                   |
-| <span class="nw cb">`indigo.sensor`</span>            | all sensor type devices: motion sensors, TriggerLinc, SynchroLinc (sensor devices that have a virtual state in Indigo) |
-| <span class="nw cb">`self`</span>                     | all device types defined by the calling plugin                                                                         |
-| <span class="nw cb">`self.devTypeId`</span>           | all devices of type deviceTypeId, where deviceTypeId is one of the device types specified by the calling plugin        |
-| <span class="nw cb">`com.somePlugin`</span>           | all device types defined by some other plugin                                                                          |
-| <span class="nw cb">`com.somePlugin.devTypeId`</span> | all devices of type deviceTypeId, where deviceTypeId is one of the device types specified in some other plugin         |
+<span class="ca">**Device and Trigger Filters**</span>
 
-The `indigo.triggers` class specifies that the list will contain Indigo triggers. Only a single filter from the list below will return a useful list.
+The `filter` attribute takes exactly the same strings as the IOM's `iter()`, `keys()` and `len()`,
+and is parsed by the same code on the server. Rather than repeat the tables, the complete
+reference lives with the IOM:
 
-<span class="ca">**Trigger Filters**</span>  
+- **[Device filters](../../../../scripting/iom-concepts.md#device-filters)** — the protocol, class, `props.<key>`, responder,
+  controller and plugin groups, and how they combine. Tokens within a group are ORed and the
+  groups are ANDed, so `filter="indigo.relay,indigo.dimmer"` *widens* to relays or dimmers, while
+  `filter="indigo.zwave,indigo.relay"` narrows to Z-Wave relays.
+- **[Trigger filters](../../../../scripting/iom-concepts.md#trigger-filters)** — every recognized token is ANDed, so only one
+  class token will produce a useful list.
+- **[Filter rules](../../../../scripting/iom-concepts.md#filter-rules)** — separators, case sensitivity, and the warning that an
+  unrecognized token is silently ignored rather than rejected, which makes a misspelled filter
+  return *more* than you asked for.
 
-| Class: `indigo.triggers`                           |                                                                                  |
-|----------------------------------------------------|----------------------------------------------------------------------------------|
-| Optional Filters                                   | Description                                                                      |
-| <span class="nw cb">`indigo.insteonCmdRcvd`</span> | Insteon command received triggers                                                |
-| <span class="nw cb">`indigo.x10CmdRcvd`</span>     | x10 command received triggers                                                    |
-| <span class="nw cb">`indigo.devStateChange`</span> | device state changed triggers                                                    |
-| <span class="nw cb">`indigo.varValueChange`</span> | variable changed triggers                                                        |
-| <span class="nw cb">`indigo.serverStartup`</span>  | startup triggers                                                                 |
-| <span class="nw cb">`indigo.powerFailure`</span>   | power failure triggers                                                           |
-| <span class="nw cb">`indigo.interfaceFail`</span>  | interface failure triggers - can be used with or without a specified protocol    |
-| <span class="nw cb">`indigo.interfaceInit`</span>  | interface connection triggers - can be used with or without a specified protocol |
-| <span class="nw cb">`indigo.emailRcvd`</span>      | email received triggers                                                          |
+Filters supplied to `indigo.schedules`, `indigo.actionGroups` and `indigo.controlPages` are parsed
+by a list that recognizes no tokens. Supplying one is not an error; it simply has no effect.
 
-Using the `indigo.schedules` class will result in a list of all schedules, as will `indigo.actionGroups` and `indigo.controlPages` for their respective object types. None of these classes support any kind of filter. Lastly, `indigo.variables` will get you a list of variables. If you include `filter="indigo.readWrite"`, you’ll get only variables for which you can change the value. Currently, there’s only one read-only variable (isDaylight) defined by the system, but it may be possible to create them in future versions of the API.
+Only variables have a read-only case worth mentioning: currently only `isDaylight` is defined as
+read-only by the system, though it may become possible to create others in future versions of
+the API.
 
-Another special built-in list is serial ports - use `indigo.serialPorts` to get a list of available serial ports, and what's returned to your plugin is the full path to the plugin (e.g. "/dev/tty*"). This is suitable for using with PySerial, which we include with Indigo. See the "serialport" field type below for an even better way of collecting serial communication information.
+Another special built-in list is serial ports — use `indigo.serialPorts` to get a list of
+available serial ports, and what's returned to your plugin is the full path to the port (e.g.
+`/dev/tty*`). This is suitable for using with PySerial, which we include with Indigo. Add
+`filter="indigo.ignoreBluetooth"` to leave Bluetooth serial ports out of the list. See the
+"serialport" field type below for an even better way of collecting serial communication
+information.
 
 You may also include custom dynamic lists that are constructed on-the-fly by your plugin. If you defined your list like this:
 
@@ -90,7 +88,7 @@ def myListGenerator(self, filter="", valuesDict=None, typeId="", targetId=0):
 	return myArray
 ```
 
-!!! note
+!!! note "Note"
     Both return tuple values should be strings. Specifically, items with `None` as the value (first item) will be skipped. Additionally, the first tuple value (option1 and option2 in the above example) must be a string that does not contain comma or semicolon characters.
 
 The `valuesDict` parameter will contain the valuesDict for the object being edited - if it's a device config UI then it'll be the valuesDict from that device (just like what's passed in to [validation methods](validation.md#validation-methods)), etc. **Note**: if it's a new object that hasn't been saved yet, valuesDict may be None or empty so test accordingly.
@@ -111,7 +109,7 @@ The field would then be created as if you had specified it statically like this:
 
 This mechanism allows you to create any number of lists: devices dynamically discovered through some discovery protocol, calendars available, email addresses, iTunes playlists, etc.
 
-One further option to dynamic lists is the ability to have them reload whenever the config dialog returns from a button or menu callback. So, for instance, if you have a button that somehow changes the contents of the dynamic list, you can specify the list as a one that's dynamically reloaded:
+One further option to dynamic lists is the ability to have them reload whenever the config dialog returns from a button or menu callback. So, for instance, if you have a button that somehow changes the contents of the dynamic list, you can specify the list as dynamically reloaded:
 
 ```xml
 <Field id="insteonDimmers" type="menu">
@@ -120,7 +118,7 @@ One further option to dynamic lists is the ability to have them reload whenever 
 </Field>
 ```
 
-!!! note
+!!! note "Note"
     This will cause an extra round-trip (client->Indigo server->plugin->Indigo server->client) so you should only use this when the list can change while the dialog is actually running.
 
 [Back to Configuration Dialogs](index.md)

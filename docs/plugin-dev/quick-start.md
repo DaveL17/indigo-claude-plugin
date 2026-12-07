@@ -32,7 +32,7 @@ Start with a working example as your template:
 cd ~/Documents
 
 # Copy the Custom Device example
-cp -r "/Library/Application Support/Perceptive Automation/Indigo 2025.2/IndigoSDK/Example Device - Custom.indigoPlugin" MyFirstPlugin.indigoPlugin
+cp -r "/Library/Application Support/Perceptive Automation/Indigo 2026.1/IndigoSDK/Example Device - Custom.indigoPlugin" MyFirstPlugin.indigoPlugin
 
 # Edit the plugin
 cd MyFirstPlugin.indigoPlugin/Contents
@@ -116,7 +116,7 @@ class Plugin(indigo.PluginBase):
 
 ```bash
 # Copy to Indigo's plugin folder
-cp -r HelloWorld.indigoPlugin "/Library/Application Support/Perceptive Automation/Indigo 2025.2/Plugins/"
+cp -r HelloWorld.indigoPlugin "/Library/Application Support/Perceptive Automation/Indigo 2026.1/Plugins/"
 ```
 
 ### 5. Enable in Indigo
@@ -163,7 +163,7 @@ Before enabling your plugin, verify:
 - [ ] `__init__` method calls `super().__init__()`
 - [ ] `startup()` and `shutdown()` methods are defined
 - [ ] Plugin bundle ends with `.indigoPlugin`
-- [ ] Plugin is in correct folder: `/Library/Application Support/Perceptive Automation/Indigo 2025.2/Plugins/`
+- [ ] Plugin is in correct folder: `/Library/Application Support/Perceptive Automation/Indigo 2026.1/Plugins/` (the folder is named for your Indigo version)
 
 ## Common Beginner Mistakes
 
@@ -247,7 +247,7 @@ import paho.mqtt.client as mqtt
 **How it works:**
 - Indigo runs `pip install` into `Contents/Packages/` automatically on first load
 - Indigo writes a success marker in `Packages/` — filename is version-keyed:
-  - **2025.2**: `3.13-pip-install-log-success.txt`
+  - **2025.2 and 2026.1** (Python 3.13): `3.13-pip-install-log-success.txt`
   - **2025.1 and older**: `pip-install-log-success.txt`
 - Subsequent restarts skip installation if the marker exists
 - If you change `requirements.txt`, delete the marker to force reinstall
@@ -295,7 +295,7 @@ Place `.py` files here to make them importable by any plugin. After adding or up
 
 **Solutions**:
 - Verify bundle name ends with `.indigoPlugin`
-- Check bundle is in correct location: `/Library/Application Support/Perceptive Automation/Indigo 2025.2/Plugins/`
+- Check bundle is in correct location: `/Library/Application Support/Perceptive Automation/Indigo 2026.1/Plugins/` (the folder is named for your Indigo version)
 - Restart Indigo Server Helper
 - Check Info.plist is valid XML (no syntax errors)
 
@@ -305,7 +305,7 @@ Place `.py` files here to make them importable by any plugin. After adding or up
 
 **Solutions**:
 - Add a `requirements.txt` in `Contents/Server Plugin/` listing your dependencies
-- To force Indigo to reinstall, delete the success marker in `Contents/Packages/` (`3.13-pip-install-log-success.txt` on 2025.2, `pip-install-log-success.txt` on older versions)
+- To force Indigo to reinstall, delete the success marker in `Contents/Packages/` (`3.13-pip-install-log-success.txt` on 2025.2 and 2026.1, `pip-install-log-success.txt` on older versions)
 - If you see `dlopen` errors with architecture mismatches, remove any manually bundled `.so` files from `Contents/Packages/` and let Indigo reinstall via `requirements.txt`
 - Use Python 3 syntax (not Python 2)
 - Check package compatibility with Python 3.10+
@@ -314,14 +314,15 @@ Place `.py` files here to make them importable by any plugin. After adding or up
 
 | Indigo | Python | Plugin install path                                | Runtime API |
 |--------|--------|----------------------------------------------------|-------------|
+| 2026.1 | 3.13   | `.../Perceptive Automation/Indigo 2026.1/Plugins/` | 3.9         |
 | 2025.2 | 3.13.9 | `.../Perceptive Automation/Indigo 2025.2/Plugins/` | 3.8         |
 | 2025.1 | 3.11.6 | `.../Perceptive Automation/Indigo 2025.1/Plugins/` | 3.7         |
-| 2023.2 | 3.10+  | `.../Perceptive Automation/Indigo 2025.2/Plugins/` | (see docs)  |
+| 2023.2 | 3.10+  | `.../Perceptive Automation/Indigo 2023.2/Plugins/` | (see docs)  |
 | 2022.x | 2.7    | Legacy, end-of-life                                | n/a         |
 
 `ServerApiVersion` in `Info.plist` declares the **minimum** API your plugin requires. Use **`3.4`** for a Python-3 plugin (first version with Python 3 and `requirements.txt` auto-install, Indigo 2023.2); `3.0`/`3.1` predate Python 3. There's no need to bump beyond the minimum you actually use just because you're on a newer release. Path examples in this guide use 2025.2; substitute the row above that matches your installation.
 
-**Upgrading to 2025.2?** Python 3.13 has several library breaking changes — see [`troubleshooting/common-issues.md`](troubleshooting/common-issues.md#upgrading-to-indigo-20252--python-313).
+**Upgrading from 2025.1 or older to 2025.2 or later?** Python 3.13 has several library breaking changes — see [`troubleshooting/common-issues.md`](troubleshooting/common-issues.md#upgrading-to-indigo-20252--python-313).
 
 **For Python 3 migration**, see: [`reference/Python3-Migration-Guide.md`](../../reference/Python3-Migration-Guide.md)
 
@@ -348,8 +349,8 @@ Now that you have a working plugin:
 
 ## External Resources
 
-- [Plugin Development (official docs)](https://docs.indigodomo.com/2025.2/plugin-dev/)
-- [Scripting Indigo / IOM (official docs)](https://docs.indigodomo.com/2025.2/scripting/)
+- [Plugin Development (official docs)](https://docs.indigodomo.com/2026.1/plugin-dev/)
+- [Scripting Indigo / IOM (official docs)](https://docs.indigodomo.com/2026.1/scripting/)
 - [Indigo Developer Forum](https://forums.indigodomo.com/viewforum.php?f=18)
 - [GitHub: Indigo Skill Repository](https://github.com/simons-plugins/indigo-claude-skill)
 

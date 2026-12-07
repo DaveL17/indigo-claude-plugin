@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/scripting/tutorial/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/scripting/tutorial/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Plugin Scripting Tutorial
 
@@ -6,6 +6,7 @@
     A hands-on introduction to scripting Indigo from the interactive Python shell: turning devices on/off, reading and writing variables, iterating the Indigo object model, and executing action groups. Requires Indigo running locally; basic Python familiarity is helpful. Open the shell via `Plugins->Open Scripting Shell`.
 
 ## Talking to the Indigo Server
+
 The [Indigo Plugin Host (IPH)](../plugin-dev/guide.md#indigo-plugin-host) provides a python scripting and plugin environment, which makes controlling the Indigo Server easy via the high-level python language (the official python website has [great python tutorials](http://docs.python.org/tutorial/)). Every plugin automatically runs inside its own Indigo Plugin Host process, but you can also start the IPH in an interactive mode to directly communicate with the Indigo Server. It is a great way to experiment with Indigo's python environment, which is available to both python scripts run by Indigo and the plugin architecture. Want the ability to just put some Python scripts onto a menu somewhere for easy access? [There's a simple way to do it.](http://www.indigodomo.com/pluginstore/150/)
 
 To launch the Terminal utility application (inside *`/Applications/Utilities/`*) in an Indigo shell mode choose the `Plugins->Open Scripting Shell` menu item.
@@ -13,12 +14,19 @@ To launch the Terminal utility application (inside *`/Applications/Utilities/`*)
 Note: you'll want to read through the [introduction section of the Indigo Object Model](iom-concepts.md#introduction), which gives you some fundamental information that you need to successfully script Indigo.
 
 ## Example Code Snippets
+
 Below are some sample scripts you can copy/paste directly into the IPH window (opened when following the directions above). Keep in mind, these are only examples, so be sure to read the full [Indigo Object Model (IOM) Reference](iom-concepts.md).
 
-<span class="dw-color-red">Note:</span> For simplicity, some of the samples below specify objects based on name (*`"office desk lamp"`*). However, the preferred lookup mechanism is to use the **object's ID** which can be retrieved by **control-clicking on the object's name** in Indigo's Main Window. By using the ID, you ensure the object will be found even if its name is changed.
+!!! note "Note"
+    For simplicity, some of the samples below specify objects based on name (*`"office desk lamp"`*). However, the 
+    preferred lookup mechanism is to use the **object's ID** which can be retrieved by **control-clicking on the 
+    object's name** in Indigo's Main Window. By using the ID, you ensure the object will be found even if its name is 
+    changed.
 
 ### Device Examples
+
 #### Turn on the device "office desk lamp":
+
 ```python
 indigo.device.turnOn(1234567890) # Preferred, where the number is the ID of "office desk lamp"
 
@@ -27,48 +35,57 @@ indigo.device.turnOn("office desk lamp")
 ```
 
 #### Duplicate the device "office desk lamp":
+
 ```python
 indigo.device.duplicate(1234567890, duplicateName="office desk lamp2") # where the number is the ID of "office desk lamp"
 ```
 
 #### In 4 seconds turn on the device "office desk lamp" for 2 seconds:
+
 ```python
 indigo.device.turnOn(1234567890, duration=2, delay=4) # where the number is the ID of "office desk lamp"
 ```
 
 #### Turn off all devices:
+
 ```python
 indigo.device.allOff()
 ```
 
 #### Count the number of device modules:
+
 ```python
 indigo.devices.len()
 ```
 
 #### Count the number of dimmable device modules:
+
 ```python
 indigo.devices.len(filter="indigo.dimmer")
 ```
 
 #### Count the number of devices defined by all of our plugin types:
+
 ```python
 indigo.devices.len(filter="self")
 ```
 
 #### Count the number of irBlaster type devices defined by our plugin:
+
 ```python
 indigo.devices.len(filter="self.irBlaster")
 ```
 
 #### Get the on state of a device if it has the onState property (uses Python's hasattr() introspection method):
+
 ```python
 lamp = indigo.devices[1234567890] # where the number is the ID of "office desk lamp"
 if hasattr(lamp, 'onState'):
     isOn = lamp.onState
 ```
 
-#### Get the class of a device (uses Python's **class** property):
+#### Get the class of a device (uses Python's __class__ property):
+
 ```python
 lamp = indigo.devices[1234567890] # where the number is the ID of "office desk lamp"
 if lamp.__class__ == indigo.DimmerDevice:
@@ -76,6 +93,7 @@ if lamp.__class__ == indigo.DimmerDevice:
 ```
 
 #### Turn on a light only if it's been off for longer than 1 minute:
+
 ```python
 from datetime import datetime
 lamp = indigo.devices[91776575] # ID of "Hallway light"
@@ -85,6 +103,7 @@ if not lamp.onState and timeDelta.seconds > 60:
 ```
 
 #### Access a custom device state
+
 ```python
 # get the device
 dev = indigo.devices[23989834]  # Some custom device
@@ -98,7 +117,9 @@ print(dev.states)
 ```
 
 ### Variable Examples
+
 #### Create a new Indigo variable named fooMonster, change its value multiple times, and delete it:
+
 ```python
 newVar = indigo.variable.create("fooMonster", "default value")
 indigo.variable.updateValue(newVar, "asleep")
@@ -107,6 +128,7 @@ indigo.variable.delete(newVar)
 ```
 
 #### Getting a variable object and using its value:
+
 ```python
 myVar = indigo.variables[123]
 if myVar.value == "true":
@@ -114,11 +136,13 @@ if myVar.value == "true":
 ```
 
 #### Duplicating a variable:
+
 ```python
 indigo.variable.duplicate("fooMonster", duplicateName="fooMonsterSister")
 ```
 
 #### Using a variable value in an HTTP GET
+
 ```python
 import requests
 my_var = indigo.variables[1893500335] # always use variable ID rather than name
@@ -127,6 +151,7 @@ reply = requests.get("http://example.com/foo/bar", params=query_args)
 ```
 
 #### Setting a variable to Python types
+
 Since Indigo variable values are always strings, you have to convert anything that's not a string. It's safest to use the str() method:
 
 ```python
@@ -156,14 +181,14 @@ import json
 my_list = ["one", 2, "three", 4]
 my_dictionary = {"first":1, "second":"two", "third":3, "fourth":"four", "my_list": my_list}
 indigo.variable.updateValue(1234567, value=json.dumps(my_dictionary))
-# string will be something like: '{"second": "two", "myList": ["one", 2, "three", 4], "fourth": "four", "third": 3, "first": 1}'
+# string will be something like: '{"second": "two", "my_list": ["one", 2, "three", 4], "fourth": "four", "third": 3, "first": 1}'
 my_new_dictionary = json.loads(indigo.variables[1234567].value)
 #my_new_dictionary is now the same as my_dictionary
 my_new_dictionary["my_list"]
 # results in: ['one', 2, 'three', 4]
 ```
 
-Custom Python classes that you create can implement the *`**str**(self)`* method. Take this simple example:
+Custom Python classes that you create can implement the *`__str__(self)`* method. Take this simple example:
 
 ```python
 class myCustomClass:
@@ -186,12 +211,15 @@ indigo.variable.updateValue(1234567, value=str(cl))
 For further information on Python classes, [check out this great tutorial](http://www.diveintopython.net/object_oriented_framework/index.html).
 
 ### Date and Time Examples
+
 #### Get the current server time:
+
 ```python
 indigo.server.getTime()
 ```
 
 #### Calculate the sunset time in 1 week:
+
 ```python
 import datetime
 one_week = indigo.server.getTime().date() + datetime.timedelta(days=7)
@@ -199,53 +227,65 @@ indigo.server.calculateSunset(one_week)
 ```
 
 ### Action Group Examples
+
 #### Execute Action Group 12345678:
+
 Execute an action group:
+
 ```python
 indigo.actionGroup.execute(12345678)
 ```
 
 #### Execute Action Group 12345678 with extra event data:
+
 Execute an action group, but pass through an arbitrary dictionary of data to actions that support using **event_data**:
+
 ```python
 extra_data = {"a": 1, "b": ["c", 2, 3]}
 indigo.actionGroup.execute(12345678, event_data=extra_data)
 ```
 
 ### Log Examples
+
 #### Log to the Indigo Event Log window all the attributes/properties of the device "office desk lamp":
+
 ```python
 lamp = indigo.devices["office desk lamp"]
 indigo.server.log(f"{lamp.name}: \n{lamp}")
 ```
 
 #### Log to the Indigo Event Log window using different levels of logging
+
 ```python
 import logging
 indigo.server.log("info log message which will show in black text", level=logging.INFO)
 indigo.server.log("warning log message which will show in orange text", level=logging.WARNING)
 indigo.server.log("error log message which will show in red text", level=logging.ERROR)
 
-# Equivalent of above server API calls that instead use the plugin instances default logger instance:
+# Equivalent of above server API calls that instead use the plugin instance's default logger instance:
 self.logger.info("info log message which will show in black text")
 self.logger.warn("warning log message which will show in orange text")
 self.logger.error("error log message which will show in red text")
 ```
 
 #### Print the last 5 Event Log entries:
+
 ```python
 logList = indigo.server.getEventLogList(lineCount=5)
 print(logList)
 ```
 
 ### Folder Examples
+
 #### Iterate over a list of all device folders
+
 ```python
 for folder in indigo.devices.folders:
     print(f"Folder id: {folder.id} name: {folder.name}, remoteDisplay: {folder.remoteDisplay}")
 ```
 
 #### Create a trigger folder named "My Triggers" and, if it exists, just return the existing one
+
 ```python
 try:
     myFolder = indigo.triggers.folder.create("My Triggers")
@@ -259,11 +299,13 @@ except ValueError as e:
 ```
 
 #### Make a folder visible in remote clients (IWS, Indigo Touch, etc.)
+
 ```python
 indigo.devices.folder.displayInRemoteUI(123, value=True)
 ```
 
 #### Get the folder containing a device
+
 ```python
 lamp = indigo.devices["office desk lamp"]
 # An object that's not in a folder will have a folder id of 0, which isn't a valid folder
@@ -275,6 +317,7 @@ else:
 ```
 
 #### Event Data Examples
+
 Webhook events pass data along the chain that can be easily accessed in embedded or linked scripts. The data is passed first to any ***conditional scripts***. The event data can have many forms, but certain data will be passed regardless of the source of the call. By default, every event dictionary will contain the following:
 
 ```json
@@ -318,12 +361,15 @@ if event_data["source"] == "python":
 All event_data payloads will be formatted as *`<class 'indigo.Dict'>`*.
 
 ### Miscellaneous Examples
+
 #### Get a list of all serial ports, excluding any Bluetooth ports:
+
 ```python
 indigo.server.getSerialPorts(filter="indigo.ignoreBluetooth")
 ```
 
 #### Sending emails
+
 ```python
 # Simple Example
 indigo.server.sendEmailTo("emailaddress@company.com", subject="Subject Line Here", body="Some longish text for the body of the email")
@@ -342,6 +388,7 @@ indigo.server.sendEmailTo("emailaddress@company.com", subject=theSubject, body=t
 ```
 
 ## Starting the host from an existing terminal window
+
 If you already have a Terminal shell running, you can launch it directly. To start the IPH in interactive mode just execute the following inside the Terminal:
 
 `/usr/local/indigo/indigo-host`
@@ -356,14 +403,17 @@ Next, let's tell the Indigo Server to log a message to the Event Log window (aga
 ![Plugin Host Hello World Example Image](../images/pluginhost_helloworld.png)
 
 ## Connecting Remotely over SSH
+
 If you have SSH configured so you can remotely connect to your Mac running the Indigo Server, then you can use SSH to start the IPH interactively anywhere using the syntax:
 
 `ssh username@indigo_mac_ipaddr -t /usr/local/indigo/indigo-host`
 
 ## What Else Can it Do?
+
 The IPH gives you full access to the [Indigo Object Model (IOM)](iom-concepts.md) providing access to create/edit/delete/control Indigo objects, as well as several Indigo [utility functions](reference/server-commands.md), [Insteon device commands](reference/insteon-commands.md), and [X10 device commands](reference/x10-commands.md). Access to all of this functionality is provided by the indigo module automatically loaded and included in any python scripts run by the IPH (including interactive IPH sessions like we are using here).
 
 ## Executing Indigo Commands Directly
+
 In addition to communicating interactively with Indigo via the shell, you can also send direct python commands to Indigo via the IPH. For example, to get the current brightness of the device "office lamplinc":
 
 `indigo-host -e 'return indigo.devices["office lamplinc"].brightness'`
@@ -380,23 +430,26 @@ indigo.device.toggle("office lamplinc")
 
 Note when your commands are executed the indigo module is already loaded and connected, and you can execute standard python code (loops, conditionals, etc.).
 
-!!! note
+!!! note "Note"
     Each call creates a new IPH (indigo-host) process which must establish a connection to the Indigo Server. Although this is relatively fast, calling it multiple times a second is not recommended.
 
 ## Executing Indigo Python Files
+
 The IPH can also be used to execute Indigo python (.py) files, like this:
 
 `indigo-host -x '/SomeFolder/indigo_script.py'`
 
-!!! note
+!!! note "Note"
     Each call creates a new IPH (indigo-host) process which must establish a connection to the Indigo Server. Although this is relatively fast, calling it multiple times a second is not recommended.
 
 ## Executing AppleScript
-Often times, you may find yourself wanting to execute an AppleScript from Python. You want to send some parameters to the AppleScript and you want to get results back in some format. There's a pretty straight-forward way to do this that [we've described in this article](https://www.indigodomo.com/indigo/applescript.html).
+
+Often, you may find yourself wanting to execute an AppleScript from Python. You want to send some parameters to the AppleScript and you want to get results back in some format. There's a pretty straightforward way to do this that [we've described in this article](https://www.indigodomo.com/indigo/applescript.html).
 
 This is a great pattern for calling AppleScripts from Python, specifically a great way to integrate other scriptable Mac app data with Indigo.
 
 ## Shared Classes and Methods in Python Files (Python Modules)
+
 You may install Python modules/libraries in a special location to make them available to Indigo scripts and plugins, but not to generic Python. This is particularly useful if the module/library includes references to the IOM (since it will only be loaded by processes that know about the indigo module). This location is:
 
 */Library/Application Support/Perceptive Automation/Python3-includes*
@@ -459,22 +512,23 @@ ImportError
 ```
 
 ## Scripting Indigo Plugins
+
 Indigo plugins are also scriptable. Because plugin-defined devices look almost identical to built-in devices, you can get (but not set) state information from them (see [device examples](#device-examples) above for a lot of examples). You can also get some of the other properties for a plugin. Most importantly you can execute plugin-defined actions, which is how you'd set their state values.
 
 The first step is to get an instance of the plugin:
 
 ```python
-iTunesId = "com.perceptiveautomation.indigoplugin.itunes" # supplied by the plugin's documentation
-iTunesPlugin = indigo.server.getPlugin(iTunesId)
+airfoil_id = "com.perceptiveautomation.indigoplugin.airfoilpro" # supplied by the plugin's documentation
+airfoil_plugin = indigo.server.getPlugin(airfoil_id)
 ```
 
 This will **always** return to you a plugin object, defined with the following properties:
 
 | Property                        | Type     | Description                                                                                                                                 |
 |---------------------------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| `compatibleUpdateAvailable`     | bool     | True is there is a compatible update to the plugin available from the store                                                                 |
-| `includedWithServer`            | str      | True if the plugin is included in the Indigo installer                                                                                      |
-| `incompatibleUpdateAvailable`   | bool     | True is there is an update to the plugin available from the store but that is incompatible with the Indigo Server version currently running |
+| `compatibleUpdateAvailable`     | bool     | True if there is a compatible update to the plugin available from the store                                                                 |
+| `includedWithServer`            | bool     | True if the plugin is included in the Indigo installer                                                                                      |
+| `incompatibleUpdateAvailable`   | bool     | True if there is an update to the plugin available from the store but that is incompatible with the Indigo Server version currently running |
 | `latestCompatibleDownloadCount` | int      | The number of downloads from the plugin store of this specific version of the plugin (`None` if the plugin isn't in the plugin store)       |
 | `latestCompatibleDownloadURL`   | str      | The URL for the latest compatible release from the plugin store (`None` if the plugin isn't in the plugin store)                            |
 | `latestCompatibleReleaseDate`   | datetime | The date for the latest compatible release in the plugin store (`None` if the plugin isn't in the plugin store)                             |
@@ -500,11 +554,11 @@ There are also a couple of methods defined by this object.
 
 | Method                                                    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 |-----------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `executeAction(actionId, deviceId, props, waitUntilDone)` | This is the method that actually executes the action. *`actionId`* is the unique action id. *`deviceId`* is the id of the device that the action on which the action will perform (if it requires a device). *`props`* is a dictionary of properties that the action needs to process correctly. See the plugin's documentation for a description of what you need to pass in to execute actions. *`waitUntilDone`* is a boolean that tells the plugin to block until it can return an optional payload object. |
+| `executeAction(actionId, deviceId, props, waitUntilDone)` | This is the method that actually executes the action. *`actionId`* is the unique action id. *`deviceId`* is the id of the device the action will target  (if it requires a device). *`props`* is a dictionary of properties that the action needs to process correctly. See the plugin's documentation for a description of what you need to pass in to execute actions. *`waitUntilDone`* is a boolean that tells the plugin to block until it can return an optional payload object. |
 | `isEnabled()`                                             | This method will return *`True`* if the plugin is enabled (running), *`False`* otherwise                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `isInstalled()`                                           | This method will return *`True`* if the plugin is installed, *`False`* otherwise                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `isRunning()`                                             | This method will return *`True`* if the plugin is running, *`False`* otherwise                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `restart(waitUntilDone=True)`                             | This method will restart the plugin if it's already running. Pass the optional parameter `*waitUntilDone=False*` if you don't want to block while the plugin restarts (waitUntilDone defaults to `*True*` if it's no parameters are passed). If you're a plugin developer and you want to restart the plugin from within itself you should pass that parameter.                                                                                                                                                 |
+| `restart(waitUntilDone=True)`                             | This method will restart the plugin if it's already running. Pass the optional parameter *`waitUntilDone=False`* if you don't want to block while the plugin restarts (waitUntilDone defaults to *`True`* if no parameters are passed). If you're a plugin developer and you want to restart the plugin from within itself you should pass that parameter.                                                                                                                                                 |
 | `restartAndDebug(waitUntilDone=True)`                     | The same as above, but it will restart in the debugger the user has selected in the Preferences.                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 
@@ -524,7 +578,9 @@ Note that a plugin action is not required to return something. If nothing is aff
 Plugin developers should [test and document their plugin actions](../plugin-dev/reference/xml/actions.md#actions-xml) to make sure that the necessary information is available to scripters. Consult the plugin's documentation to see whether an action call returns a value, and what object type the plugin returns for the action you're calling (different actions can return different object types).
 
 ### Examples
+
 #### Restart a Plugin
+
 There may be instances where you want to restart a plugin. This is how you do that from a script:
 
 ```python
@@ -534,10 +590,11 @@ if airfoil_plugin.isEnabled():
     airfoil_plugin.restart()
 ```
 
-!!! note
+!!! note "Note"
     For safety reasons, we do not provide the ability to enable a plugin that is disabled, or disable a plugin that is enabled.
 
 #### Wait Until Done
+
 There may be instances where you want to wait for a plugin to complete its action before you move on. You do that from a script by using the *`waitUntilDone`* parameter:
 
 ```python
@@ -546,18 +603,18 @@ plugin_id = "com.perceptiveautomation.indigoplugin.airfoilpro"
 # Get a plugin object given the plugin id:
 airfoil_plugin = indigo.server.getPlugin(plugin_id)
 
-if airfoilPlugin.isEnabled():
+if airfoil_plugin.isEnabled():
     try:
-        result = airfoilPlugin.executeAction(
+        result = airfoil_plugin.executeAction(
             'getSources',
-            deviceId=12345678  # ID of Airfoil device,
+            deviceId=12345678,  # ID of Airfoil device
             waitUntilDone=True
         )
     except Exception as e:
         print(f"Exception occurred: {e}")
 ```
 
-*Note:* The AirFoil plugin doesn't receive props as a part of the call, so no *`props`* argument is provided. In this example, the AirFoil plugin will block until it's finished processing the action before continuing. The reply in this instance is a dictionary that contains information about the result of the action:
+*Note:* The Airfoil plugin doesn't receive props as a part of the call, so no *`props`* argument is provided. In this example, the Airfoil plugin will block until it's finished processing the action before continuing. The reply in this instance is a dictionary that contains information about the result of the action:
 
 ```text
 Data : (dict)
@@ -576,9 +633,9 @@ Data : (dict)
                identifier : AppleUSBAudioEngine:Burr-Brown from TI:USB audio CODEC:400000:2,1 (string)
      recentApplications : (list)
           Item : (dict)
-               friendlyName : iTunes (string)
+               friendlyName : Music (string)
                icon : [SNIP]
-               identifier : /Applications/iTunes.app (string)
+               identifier : /System/Applications/Music.app (string)
           Item : (dict)
                friendlyName : iMovie (string)
                icon : [SNIP]

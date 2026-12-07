@@ -1,23 +1,23 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugin-dev/reference/plugin-py/trigger-methods/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugin-dev/reference/plugin-py/trigger-methods/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Trigger Specific Methods
 
 ## didTriggerProcessingPropertyChange() { .ref-head data-toc-label="didTriggerProcessingPropertyChange" }
 
-Much like it's device counterpart above (`didDeviceCommPropertyChange()`), this method gets called by the default implementation of `triggerUpdated()` to determine if any of the properties needed for recognizing an event have changed. The default implementation checks for any changes to any properties.
+Much like its device counterpart above (`didDeviceCommPropertyChange()`), this method gets called by the default implementation of `triggerUpdated()` to determine if any of the properties needed for recognizing an event have changed. The default implementation checks for any changes to any properties.
 
 <span class="ca">**Method**</span>  
 
 | Method Name                                                                                    | Required |
 |------------------------------------------------------------------------------------------------|----------|
-| <span class="nw cb">`didTriggerProcessingPropertyChange(self, origTrigger, newTrigger)`</span> | No       |
+| `didTriggerProcessingPropertyChange(self, origTrigger, newTrigger)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                                | Description                                                           |
 |------------------------------------------|-----------------------------------------------------------------------|
-| <span class="nw cb">`origTrigger`</span> | an `indigo.Trigger` object representing the trigger before the change |
-| <span class="nw cb">`newTrigger`</span>  | an `indigo.Trigger` object representing the trigger after the change  |
+| `origTrigger` | an `indigo.Trigger` object representing the trigger before the change |
+| `newTrigger`  | an `indigo.Trigger` object representing the trigger after the change  |
 
 <span class="ca">**Return Value:**</span>
 
@@ -35,7 +35,7 @@ Much like it's device counterpart above (`didDeviceCommPropertyChange()`), this 
 
 ```python
 def didTriggerProcessingPropertyChange(self, origTrigger, newTrigger):
-    some_property_changed = (origTrigger['some_prop'] == newTrigger['some_prop'])
+    some_property_changed = (origTrigger['some_prop'] != newTrigger['some_prop'])
     if some_property_changed:
         # Implement any actions required if your target property changed.
         return True
@@ -53,13 +53,13 @@ You can also have this method called for triggers that don't belong to your plug
 
 | Method Name                                                | Required |
 |------------------------------------------------------------|----------|
-| <span class="nw cb">`triggerCreated(self, trigger)`</span> | No       |
+| `triggerCreated(self, trigger)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                            | Description                                                          |
 |--------------------------------------|----------------------------------------------------------------------|
-| <span class="nw cb">`trigger`</span> | an `indigo.Trigger` object representing the trigger that was created |
+| `trigger` | an `indigo.Trigger` object representing the trigger that was created |
 
 <span class="ca">**Return Value:**</span>
 
@@ -88,13 +88,13 @@ Complementary to the `triggerCreated()` method described above, but signals trig
 
 | Method Name                                                | Required |
 |------------------------------------------------------------|----------|
-| <span class="nw cb">`triggerDeleted(self, trigger)`</span> | No       |
+| `triggerDeleted(self, trigger)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                            | Description                                                          |
 |--------------------------------------|----------------------------------------------------------------------|
-| <span class="nw cb">`trigger`</span> | an `indigo.Trigger` object representing the trigger that was deleted |
+| `trigger` | an `indigo.Trigger` object representing the trigger that was deleted |
 
 <span class="ca">**Return Value:**</span>
 
@@ -117,19 +117,19 @@ def triggerDeleted(self, trigger):
 
 ## triggerStartProcessing() { .ref-head data-toc-label="triggerStartProcessing" }
 
-If your plugin defines events, this is likely the place where you'll want to do the work to start watching for those events to occur. For instance, let's say that you have an event for a plugin update, then you'll want to periodically check your site to see if there's a new version available. This is where you'd start that process. When conditions are met in your plugin for a trigger to be executed, you would call indigo.trigger.execute(triggerReference) to tell the Server to execute the trigger (and it's conditions).
+If your plugin defines events, this is likely the place where you'll want to do the work to start watching for those events to occur. For instance, let's say that you have an event for a plugin update, then you'll want to periodically check your site to see if there's a new version available. This is where you'd start that process. When conditions are met in your plugin for a trigger to be executed, you would call indigo.trigger.execute(triggerReference) to tell the Server to execute the trigger (and its conditions).
 
 <span class="ca">**Method**</span>  
 
 | Method Name                                                        | Required |
 |--------------------------------------------------------------------|----------|
-| <span class="nw cb">`triggerStartProcessing(self, trigger)`</span> | No       |
+| `triggerStartProcessing(self, trigger)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                            | Description                                         |
 |--------------------------------------|-----------------------------------------------------|
-| <span class="nw cb">`trigger`</span> | an `indigo.Trigger` object representing the trigger |
+| `trigger` | an `indigo.Trigger` object representing the trigger |
 
 <span class="ca">**Return Value:**</span>
 
@@ -158,13 +158,13 @@ This is the complementary method to `triggerStartProcessing()` - it gets called 
 
 | Method Name                                                       | Required |
 |-------------------------------------------------------------------|----------|
-| <span class="nw cb">`triggerStopProcessing(self, trigger)`</span> | No       |
+| `triggerStopProcessing(self, trigger)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                            | Description                                         |
 |--------------------------------------|-----------------------------------------------------|
-| <span class="nw cb">`trigger`</span> | an `indigo.Trigger` object representing the trigger |
+| `trigger` | an `indigo.Trigger` object representing the trigger |
 
 <span class="ca">**Return Value:**</span>
 
@@ -194,14 +194,14 @@ Complementary to the `triggerCreated()` method described above, but signals trig
 
 | Method Name                                                                | Required |
 |----------------------------------------------------------------------------|----------|
-| <span class="nw cb">`triggerUpdated(self, origTrigger, newTrigger)`</span> | No       |
+| `triggerUpdated(self, origTrigger, newTrigger)` | No       |
 
 <span class="ca">**Parameters**</span>  
 
 | Parameter                                | Description                                                           |
 |------------------------------------------|-----------------------------------------------------------------------|
-| <span class="nw cb">`origTrigger`</span> | an `indigo.Trigger` object representing the trigger before the change |
-| <span class="nw cb">`newTrigger`</span>  | an `indigo.Trigger` object representing the trigger after the change  |
+| `origTrigger` | an `indigo.Trigger` object representing the trigger before the change |
+| `newTrigger`  | an `indigo.Trigger` object representing the trigger after the change  |
 
 <span class="ca">**Return Value:**</span>
 

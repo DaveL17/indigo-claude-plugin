@@ -1,13 +1,15 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugins/noaaweather/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugins/noaaweather/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # NOAA Weather
+
 This is the official weather plugin for Indigo. You may create as many "Weather Station" devices as you like. Each station will have a variety of device states that hold information that can be used in triggers, conditions, and on control pages. **<span class="dw-color-red">NOTE</span>**: some information may not be available for any given station - if the data isn't available in the NOAA data feed, the value of that particular state will be "- data unavailable -".
 
-[NOAA stations](http://www.weather.gov/xml/current_obs/) are primarily Airports in the US, and those tend to have the most data. There are other [NOAA stations](http://www.weather.gov/xml/current_obs/) as well but the data from them tends to be spotty at best. There is also [a map](https://madis-data.ncep.noaa.gov/MadisSurface/) you can use to locate other weather station locations. Why do we use NOAA data, which is **only available in the US**, rather than some other provider (like WeatherUnderground or WeatherBug)? Put simply, they either have severe restrictions on what commercial users can do with the data, or they require licensing fees. Neither of which we're currently prepared to deal with. NOAA data is completely free and unencumbered. You may have heard that Google has a weather API - which is sorta true. It's not a published API, and we're not big fans of using unpublished APIs (they tend to break with no warning).
+[NOAA stations](http://www.weather.gov/xml/current_obs/) are primarily Airports in the US, and those tend to have the most data. There are other [NOAA stations](http://www.weather.gov/xml/current_obs/) as well but the data from them tends to be spotty at best. There is also [a map](https://madis-data.ncep.noaa.gov/MadisSurface/) you can use to locate other weather station locations. Why do we use NOAA data, which is **only available in the US**, rather than some other provider (like Weather Underground or WeatherBug)? Put simply, they either have severe restrictions on what commercial users can do with the data, or they require licensing fees. Neither of which we're currently prepared to deal with. NOAA data is completely free and unencumbered. You may have heard that Google has a weather API - which is sorta true. It's not a published API, and we're not big fans of using unpublished APIs (they tend to break with no warning).
 
 So, for now, NOAA is the best solution for our official weather plugin. The data quality is very good and is likely good enough for many of your purposes. You can also search the User Contribution Library for other [weather solutions.](http://www.indigodomo.com/library/index.php?keywords=weather)
 
 ## Plugin Config
+
 The plugin's config dialog has a setting to allow you to configure the display of temperature information in the Indigo UI to one of four settings:
 
 - Degrees F
@@ -18,16 +20,19 @@ The plugin's config dialog has a setting to allow you to configure the display o
 The second setting in the dialog allows you to turn on extra debugging information in the Event Log. Unless you're trying to debug a problem it's probably best to leave that unchecked.
 
 ### Creating a Weather Station Device
+
 The NOAA Weather Plugin allows you to create Weather Station devices. To create a new one, switch to the device view and click the `New...` button. This will bring up the device edit dialog. Select `Plugin` from the `Type:` popup. Select `NOAA Weather` from the `Plugin:` popup, and select `Weather Station` from the `Model:` popup. Click on the `Edit Device Settings...` button, and you'll see the Weather Station Config UI. Enter the NOAA station id in the text box at the top. You can click on the "Find NOAA Stations" to have a browser window open to the NOAA webpage where you can start your search.
 
 Once you've found the station ID and entered it in the text field, click "Save". If we can successfully contact NOAA and get the station data, we'll close the dialog. If not we'll show you an error indicating that we couldn't get the station's data file. You should try another station if this happens or confirm that you entered the station id correctly. From time to time, the NOAA system may not be responding to API calls and, if you've entered the station ID correctly, you may need to wait and try again later.
 
 ### Creating Weather Forecast, Current Conditions, and Weather Alerts Devices
+
 There are three additional weather device types that can provide additional weather data -- Alerts, Conditions, and Forecast data.  These devices are based on more precise location information -- your lat/long coordinates (or any valid coordinates you provide) -- rather than being linked to a weather station (which may not be nearby). The creation and configuration of these devices is very straightforward.
 
 The current conditions device is meant to mimic the original weather station device as closely as possible. Linking your logic to these new device types should work, but if you decide to transition to these new device types, you should confirm they are working the way you expect.
 
 ### Weather Station and Current Conditions Device States
+
 You can trigger off of various state changes on a Weather Station (or Current Conditions Device) - like when the temperature or wind direction change. Some of these states don't make for good triggers but will provide some nice information on a control page.
 
 ![NOAA Trigger States Image](../images/noaatriggerstates.png)
@@ -35,7 +40,7 @@ You can trigger off of various state changes on a Weather Station (or Current Co
 Weather Station device types provide you with several device states that you can use in the Trigger dialog:
 
 - `Current Condition` - The current condition in a word or two
-- `Current Condition Icon` - The current condition icon - Indigo ships with "NOAA Condition+.png" and it's children, one for each condition that's returned in this field. So, in the control page editor, select this state and "NOAA Condition+.png" and you'll have a nice conditions icon (images provided by NOAA).
+- `Current Condition Icon` - The current condition icon - Indigo ships with "NOAA Condition+.png" and its children, one for each condition that's returned in this field. So, in the control page editor, select this state and "NOAA Condition+.png" and you'll have a nice conditions icon (images provided by NOAA).
 - `Dew Point °C` - Dew point in Celsius
 - `Dew Point °F` - Dew point in Fahrenheit
 - `Dew Point String` - Dew point in a human-readable string
@@ -62,13 +67,16 @@ Weather Station device types provide you with several device states that you can
 - `Wind String` - A description of the wind in human-readable form
 
 ### Weather Alert Device States
+
 With Weather Alert Devices, the device's states will be blank unless there are active alerts.  If there are active alerts, information on up to five alerts will be available.  <span class="dw-color-red">This information is provided for informational purposes only and should not be relied upon for the purposes of personal safety.</span>
 
 ### Weather Forecast Device States
+
 There are several device states available with the Weather Forecast Device, each having an index value keyed to individual days. Up to 14 days' worth of information may be available.
 
 
 ## Quality Codes
+
 The NOAA Weather plugin includes a `qualityCodes` state. This state includes information (from NOAA) on the perceived quality of select data elements.  An example `qualityCodes` state value is:
 
     {"temperature": "V", "dewpoint": "V", "windDirection": "Z", "windSpeed": "Z", "windGust": "S", "barometricPressure": "V", "seaLevelPressure": "V", "visibility": "C", "precipitationLastHour": "C", "precipitationLast3Hours": "Z", "precipitationLast6Hours": "Z", "relativeHumidity": "V", "windChill": "V", "heatIndex": "V"}
@@ -106,10 +114,13 @@ This information will give you some additional granularity with respect to how m
         indigo.server.log("trust")
 
 ## Weather Icons
+
 ### Weather Station and Current Condition Devices
+
 You can link to the current condition icons in the "traditional" way. On a control page, select **Display Device State** and **Current Condition Icon**. Then select **As Image** and choose **NOAA Condition+.png**. This should work for both the Weather Station and Current Condition device types.
 
-#### Forecast Devices
+### Forecast Devices
+
 For Forecast icons, the reference is a bit different. NOAA provides a detailed description of the icon like, `/icons/land/day/tsra,30?size=medium`. The way to display these images is to link to them directly via the NOAA API itself. Select Display Refreshing Image URL, set the icon size you want (medium is 86x86) and then in the URL field, enter a URL which is a combination of text and a device state substitution. The text part is `https://api.weather.gov` and then append the substitution string for the state you want like `%%d:123456789:icon_01%%`. So the full URL would be:
 
 `https://api.weather.gov%%d:123456789:icon_01%%`
@@ -125,9 +136,11 @@ If you want to have both day and night versions, you'd need to create a variable
 For all these URLs, there's no need to refresh the images more than once every half hour or so because the NOAA plugin weather devices don't update more frequently than that on their own.
 
 ## Scripting Support
+
 Here's the plugin ID in case you need to programmatically restart the plugin:
 
 **Plugin ID**: com.perceptiveautomation.indigoplugin.NOAAWeather
 
 ## Support and Troubleshooting
+
 For usage or troubleshooting tips [discuss this plugin](https://forums.indigodomo.com/viewforum.php?f=97) on our forum.

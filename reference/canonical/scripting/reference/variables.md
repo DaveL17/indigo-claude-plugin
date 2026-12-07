@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/scripting/reference/variables/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/scripting/reference/variables/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Variables
 
@@ -8,13 +8,14 @@ The variable class represents an Indigo variable.
 
 | Property                                   | Type       | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 |--------------------------------------------|------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`id`</span>            | integer    | the unique id of the variable, assigned on creation by IndigoServer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| <span class="nw cb">`folderId`</span>      | integer    | the unique id of the folder this variable is in (0 if it's not in a folder) - use `moveToFolder()` method to change                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| <span class="nw cb">`name`</span>          | string     | the name of the variable - no two variables can have the same name and the name cannot contain whitespace                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| <span class="nw cb">`readOnly`</span>      | string     | is the variable read only - currently only the `isDaylight` variable is read only                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| <span class="nw cb">`remoteDisplay`</span> | boolean    | should this variable be displayed in remote clients (IWS, Indigo Touch, etc)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| <span class="nw cb">`sharedProps`</span>   | dictionary | **[API v2.3](https://www.indigodomo.com/indigo/api_release_notes/2.3/)**  : an `indigo.Dict()` representing the name/value pairs that are shared by all plugins. This is the property dictionary that you can edit via the Global Properties plugin, and your plugin may manage properties in this dictionary as well to add metadata to devices that your plugin can use for other purposes. Use `var.replaceSharedPropsOnServer()` to update them (as with pluginProps, you should get copy first, update the copy, then set them back to that copy so you don't accidentally remove some other plugin's props). |
-| <span class="nw cb">`value`</span>         | string     | the Unicode string value of the variable                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `id`            | integer    | the unique id of the variable, assigned on creation by IndigoServer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `folderId`      | integer    | the unique id of the folder this variable is in (0 if it's not in a folder) - use `moveToFolder()` method to change                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `name`          | string     | the name of the variable - no two variables can have the same name and the name cannot contain whitespace                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `readOnly`      | boolean    | is the variable read-only - currently only the `isDaylight` variable is read only                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `remoteDisplay` | boolean    | should this variable be displayed in remote clients (IWS, Indigo Touch, etc)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `sharedProps`   | dictionary | <span class="api-badge">[API v2.3](https://www.indigodomo.com/indigo/api_release_notes/2.3/)</span> an `indigo.Dict()` representing the name/value pairs that are shared by all plugins. This is the property dictionary that you can edit via the Global Properties plugin, and your plugin may manage properties in this dictionary as well to add metadata to devices that your plugin can use for other purposes. Use `var.replaceSharedPropsOnServer()` to update them (as with pluginProps, you should get copy first, update the copy, then set them back to that copy so you don't accidentally remove some other plugin's props). |
+| `tags`          | list       | <span class="api-badge">[API v3.9](https://www.indigodomo.com/indigo/api_release_notes/3.9/)</span> read-only list of the [tag](../../user/concepts/tags.md) names on this variable - use `add_tag()` and `remove_tag()` below to change it, and [`indigo.server.tags`](server-commands.md#tag-library) to look up a tag's colors |
+| `value`         | string     | the Unicode string value of the variable                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 ## Class Method { .ref-head-no-code }
 
@@ -39,14 +40,14 @@ unicodeValue = var.value
 
 # Getting the boolean value
 intValue = var.getValue(bool)   # False if it can't be converted
-intValue = var.getValue(int, default=True) # True if it can't be converted
+intValue = var.getValue(bool, default=True) # True if it can't be converted
 
 # Getting the integer value
 intValue = var.getValue(int)   # 0 if it can't be converted
 intValue = var.getValue(int, default=10) # 10 if it can't be converted
 
 # Getting the float value
-intValue = var.getValue(float)   # 0 if it can't be converted
+intValue = var.getValue(float)   # 0.0 if it can't be converted
 intValue = var.getValue(float, default=98.6) # 98.6 if it can't be converted
 
 # Getting the name of the variable
@@ -58,21 +59,41 @@ varId = var.id
 
 ## Commands (indigo.variable.*) { .ref-head-no-code }
 
+### Add Tag { .ref-head-no-code }
+
+<span class="api-badge">[API v3.9](https://www.indigodomo.com/indigo/api_release_notes/3.9/)</span> Puts a [tag](../../user/concepts/tags.md) on the variable. The tag must already be in the server's [tag library](server-commands.md#tag-library) - this command assigns an existing tag rather than creating one. Create tags with [`indigo.server.create_tag()`](server-commands.md#create-tag).
+
+<span class="ca">**Command Syntax Examples**</span>
+
+`indigo.variable.add_tag(123, "kitchen")`
+
+<span class="ca">**Parameters**</span>
+
+| Parameter                                | Required | Type    | Description                                            |
+|------------------------------------------|----------|---------|--------------------------------------------------------|
+| <span class="nw">direct parameter</span> | Yes      | integer | id or instance of the variable to tag                     |
+| <span class="nw">second parameter</span> | Yes      | string  | the tag name, which must be in the tag library         |
+
+Does nothing if the variable already has the tag. Raises if the tag isn't in the library, and
+raises `ValueError` for a read-only variable (`isDaylight`), which can't be tagged.
+
+The same pair of commands exists for every taggable object type: `indigo.device`, `indigo.variable`, `indigo.trigger`, `indigo.schedule`, `indigo.actionGroup`, and `indigo.controlPage`.
+
 ### Create { .ref-head-no-code }
 
 Create a variable. This method returns a **copy** of the newly created variable.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.variable.create("VariableName", value="Var Value", folder=843920)`</span>
+`indigo.variable.create("VariableName", value="Var Value", folder=843920)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                           | Required | Type    | Description                                                                                       |
 |-------------------------------------|----------|---------|---------------------------------------------------------------------------------------------------|
 | direct parameter                    | Yes      | string  | the name of the variable                                                                          |
-| <span class="nw cb">`value`</span>  | No       | string  | the value of the variable                                                                         |
-| <span class="nw cb">`folder`</span> | No       | integer | id or instance of the folder in which to put the newly created device - defaults to 0 (no folder) |
+| `value`  | No       | string  | the value of the variable                                                                         |
+| `folder` | No       | integer | id or instance of the folder in which to put the newly created variable - defaults to 0 (no folder) |
 
 ### Delete { .ref-head-no-code }
 
@@ -80,7 +101,7 @@ Delete the specified variable.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.variable.delete(123)`</span>
+`indigo.variable.delete(123)`
 
 <span class="ca">**Parameters**</span>
 
@@ -94,14 +115,14 @@ Duplicate the specified variable. This method returns a copy of the new variable
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.variable.duplicate(123, duplicateName="NewName")`</span>
+`indigo.variable.duplicate(123, duplicateName="NewName")`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                                  | Required | Type    | Description                                 |
 |--------------------------------------------|----------|---------|---------------------------------------------|
 | direct parameter                           | Yes      | integer | id or instance of the variable to duplicate |
-| <span class="nw cb">`duplicateName`</span> | No       | string  | name for the newly duplicated variable      |
+| `duplicateName` | No       | string  | name for the newly duplicated variable      |
 
 ### Get Dependencies { .ref-head-no-code }
 
@@ -109,7 +130,7 @@ Return an indigo.Dict with all the dependencies on this variable.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.variable.getDependencies(123)`</span>
+`indigo.variable.getDependencies(123)`
 
 <span class="ca">**Parameters**</span>
 
@@ -144,14 +165,31 @@ Use this command to move the variable to a different folder.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.variable.moveToFolder(123, value=987)`</span>
+`indigo.variable.moveToFolder(123, value=987)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                          | Required | Type    | Description                                          |
 |------------------------------------|----------|---------|------------------------------------------------------|
 | direct parameter                   | Yes      | integer | id or instance of the variable                       |
-| <span class="nw cb">`value`</span> | Yes      | integer | id or instance of the folder to move the variable to |
+| `value` | Yes      | integer | id or instance of the folder to move the variable to |
+
+### Remove Tag { .ref-head-no-code }
+
+<span class="api-badge">[API v3.9](https://www.indigodomo.com/indigo/api_release_notes/3.9/)</span> Takes a [tag](../../user/concepts/tags.md) off the variable. The tag stays in the server's [tag library](server-commands.md#tag-library) and on any other object carrying it.
+
+<span class="ca">**Command Syntax Examples**</span>
+
+`indigo.variable.remove_tag(123, "kitchen")`
+
+<span class="ca">**Parameters**</span>
+
+| Parameter                                | Required | Type    | Description                                            |
+|------------------------------------------|----------|---------|--------------------------------------------------------|
+| <span class="nw">direct parameter</span> | Yes      | integer | id or instance of the variable to untag                   |
+| <span class="nw">second parameter</span> | Yes      | string  | the tag name to remove                                 |
+
+Does nothing if the variable doesn't have the tag.
 
 ### Set Remote Display { .ref-head-no-code }
 
@@ -159,14 +197,14 @@ Use this command to set the remote display flag for the folder.
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.variable.displayInRemoteUI(123, value=True)`</span>
+`indigo.variable.displayInRemoteUI(123, value=True)`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                          | Required | Type    | Description                                                                |
 |------------------------------------|----------|---------|----------------------------------------------------------------------------|
 | direct parameter                   | Yes      | integer | id or instance of the variable                                             |
-| <span class="nw cb">`value`</span> | Yes      | boolean | True to display the variable on remote user interfaces or False to hide it |
+| `value` | Yes      | boolean | True to display the variable on remote user interfaces or False to hide it |
 
 ### Update Value { .ref-head-no-code }
 
@@ -174,14 +212,14 @@ Use this command to set the value of a variable without having to get a local co
 
 <span class="ca">**Command Syntax Examples**</span>
 
-<span class="nw cb">`indigo.variable.updateValue(123, value="New Value")`</span>
+`indigo.variable.updateValue(123, value="New Value")`
 
 <span class="ca">**Parameters**</span>
 
 | Parameter                          | Required | Type    | Description                    |
 |------------------------------------|----------|---------|--------------------------------|
 | direct parameter                   | Yes      | integer | id or instance of the variable |
-| <span class="nw cb">`value`</span> | Yes      | string  | the new value for the variable |
+| `value` | Yes      | string  | the new value for the variable |
 
 <span class="ca">**Examples**</span>
 
@@ -199,7 +237,7 @@ newVar.replaceOnServer()
 
 newVar.name = "bad name"  # should throw because of space character
 
-# changing name and values properties:
+# changing name and value properties:
 newVar.name = "goodName2"
 newVar.value = "searchingForWaldo"
 newVar.replaceOnServer()

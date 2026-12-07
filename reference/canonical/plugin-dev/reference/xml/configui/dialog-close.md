@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugin-dev/reference/xml/configui/dialog-close/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugin-dev/reference/xml/configui/dialog-close/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Dialog Close Notification { .ref-head-no-code #dialog-close-notification }
 
@@ -8,12 +8,12 @@ So you know that when the user clicks the "Save" button in the dialog, your vali
 
 | Dialog Type  | Method Signature                                                                                     |
 |--------------|------------------------------------------------------------------------------------------------------|
-| device       | <span class="nw cb">`closedDeviceConfigUi(self, valuesDict, userCancelled, typeId, devId)`</span>    |
-| event        | <span class="nw cb">`closedEventConfigUi(self, valuesDict, userCancelled, typeId, eventId)`</span>   |
-| action       | <span class="nw cb">`closedActionConfigUi(self, valuesDict, userCancelled, typeId, actionId)`</span> |
-| PluginConfig | <span class="nw cb">`closedPrefsConfigUi(self, valuesDict, userCancelled)`</span>                    |
+| device       | `closedDeviceConfigUi(self, valuesDict, userCancelled, typeId, devId)`    |
+| event        | `closedEventConfigUi(self, valuesDict, userCancelled, typeId, eventId)`   |
+| action       | `closedActionConfigUi(self, valuesDict, userCancelled, typeId, actionId)` |
+| PluginConfig | `closedPrefsConfigUi(self, valuesDict, userCancelled)`                    |
 
 The parameters are exactly the same as in the [validation methods](validation.md#validation-methods) with the addition of `userCancelled` - which is a boolean. We're sure there are other reasons why one would need to know when the dialog closes so we wanted to make sure that the complete lifecycle of the dialog was exposed to you. 
 
-!!! note
+!!! note "Note"
     The parameters in this instance are all read-only. If you need to modify the valuesDict, for instance, you need to do it in the validate UI (which is fine since a cancel should never change anything).

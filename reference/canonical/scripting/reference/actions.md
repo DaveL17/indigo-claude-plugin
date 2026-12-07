@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/scripting/reference/actions/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/scripting/reference/actions/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # Actions
 
@@ -12,9 +12,9 @@ The Action class is a base class that provides the common functionality to its s
 
 | Property | Type | Description |
 | --- | --- | --- |
-| <span class="nw cb">`delayAmount`</span> | integer | number of seconds to delay before executing the actions (0 for none) |
-| <span class="nw cb">`replaceExisting`</span> | boolean | if true then any existing delayed action is replaced by this one |
-| <span class="nw cb">`textToSpeak`</span> | string | this is the text to speak when the action is executed |
+| `delayAmount` | integer | number of seconds to delay before executing the actions (0 for none) |
+| `replaceExisting` | boolean | if true then any existing delayed action is replaced by this one |
+| `textToSpeak` | string | this is the text to speak when the action is executed |
 
 ### Complementary Delays { #complementary-delays .ref-head-no-code }
 
@@ -23,42 +23,42 @@ For some action types, the user (and you) may specify that the complementary act
 | Complementary Actions |  |
 | --- | --- |
 | Action | Complement |
-| <span class="nw cb">`DeviceAction`<br>`kDeviceAction.TurnOff`<br>`kDeviceAction.TurnOn`<br>`kDeviceAction.Toggle`<br>`kDeviceAction.Lock`<br>`kDeviceAction.Unlock`</span> | <span class="nw cb">`DeviceAction`<br>`kDeviceAction.TurnOn`<br>`kDeviceAction.TurnOff`<br>`kDeviceAction.Toggle`<br>`kDeviceAction.Unlock`<br>`kDeviceAction.Lock`</span> |
-| <span class="nw cb">`DisableScheduleAction`</span> | <span class="nw cb">`EnableScheduleAction`</span> |
-| <span class="nw cb">`DisableTriggerAction`</span> | <span class="nw cb">`EnableTriggerAction`</span> |
-| <span class="nw cb">`EnableScheduleAction`</span> | <span class="nw cb">`DisableScheduleAction`</span> |
-| <span class="nw cb">`EnableTriggerAction`</span> | <span class="nw cb">`DisableTriggerAction`</span> |
+| `DeviceAction`<br>`kDeviceAction.TurnOff`<br>`kDeviceAction.TurnOn`<br>`kDeviceAction.Toggle`<br>`kDeviceAction.Lock`<br>`kDeviceAction.Unlock` | `DeviceAction`<br>`kDeviceAction.TurnOn`<br>`kDeviceAction.TurnOff`<br>`kDeviceAction.Toggle`<br>`kDeviceAction.Unlock`<br>`kDeviceAction.Lock` |
+| `DisableScheduleAction` | `EnableScheduleAction` |
+| `DisableTriggerAction` | `EnableTriggerAction` |
+| `EnableScheduleAction` | `DisableScheduleAction` |
+| `EnableTriggerAction` | `DisableTriggerAction` |
 
-## DeviceAction (API v2.0+ only) {.ref-head-no-code }
+## DeviceAction {.ref-head-no-code }
 
-<span class="dw-color-blue">API v2.0+ only:</span> This class represents an action to control dimmers (lights), relay (appliances), and locks. Previously this class was named DimmerRelayAction -- it was renamed in API v2.0.
+<span class="api-badge">[API v2.0](https://www.indigodomo.com/indigo/api_release_notes/2.0/)</span> This class represents an action to control dimmers (lights), relay (appliances), and locks. Previously this class was named DimmerRelayAction -- it was renamed in API v2.0.
 
 <span class="ca">**Class Properties**</span>
 
 | Property | Type | Description |
 | --- | --- | --- |
-| <span class="nw cb">`complementDelay`</span> | integer | the number of seconds to delay before issuing the complementary action (0 for no action) - see [Complementary Delays](#complementary-delays) for details |
-| <span class="nw cb">`deviceId`</span> | integer | the id of the device |
-| <span class="nw cb">`deviceAction`</span> | [kDeviceAction](#device-action-enumeration) | this is the command to send to the device |
-| <span class="nw cb">`actionValue`</span> | integer or dict | if `deviceAction` is in [Brighten, Dim, SetBrightness] then this is an integer value |
+| `complementDelay` | integer | the number of seconds to delay before issuing the complementary action (0 for no action) - see [Complementary Delays](#complementary-delays) for details |
+| `deviceId` | integer | the id of the device |
+| `deviceAction` | [kDeviceAction](#device-action-enumeration) | this is the command to send to the device |
+| `actionValue` | integer or dict | if `deviceAction` is in [Brighten, Dim, SetBrightness] then this is an integer value |
 
 ### Device Action Enumeration { #device-action-enumeration .ref-head-no-code }
 
 | indigo.kDeviceAction |  |
 | --- | --- |
 | Value | Description |
-| <span class="nw cb">`AllLightsOff`</span> | turn off all dimmer (light) devices |
-| <span class="nw cb">`AllLightsOn`</span> | turn on all dimmer (light) devices |
-| <span class="nw cb">`AllOff`</span> | turn off all dimmer (light) and relay (appliance) devices |
-| <span class="nw cb">`BrightenBy`</span> | brighten a dimmer (light) device by the amount specified in the `actionValue` integer property |
-| <span class="nw cb">`DimBy`</span> | dim a dimmer (light) device by the amount specified in the `actionValue` integer property |
-| <span class="nw cb">`SetBrightness`</span> | set a dimmer (light) device to the brightness specified in the `actionValue` integer property |
-| <span class="nw cb">`SetColorLevels`</span> | set the color (RGB) and white levels to the values specified in the `actionValue` dict property |
-| <span class="nw cb">`Toggle`</span> | toggle the on/off state of a dimmer (light) or relay (appliance) device |
-| <span class="nw cb">`TurnOff`</span> | turn off a dimmer (light) or relay (appliance) device |
-| <span class="nw cb">`TurnOn`</span> | turn on a dimmer (light) or relay (appliance) device |
-| <span class="nw cb">`Lock`</span> | lock a deadbolt or door device |
-| <span class="nw cb">`Unlock`</span> | unlock a deadbolt or door device |
+| `AllLightsOff` | turn off all dimmer (light) devices |
+| `AllLightsOn` | turn on all dimmer (light) devices |
+| `AllOff` | turn off all dimmer (light) and relay (appliance) devices |
+| `BrightenBy` | brighten a dimmer (light) device by the amount specified in the `actionValue` integer property |
+| `DimBy` | dim a dimmer (light) device by the amount specified in the `actionValue` integer property |
+| `SetBrightness` | set a dimmer (light) device to the brightness specified in the `actionValue` integer property |
+| `SetColorLevels` | set the color (RGB) and white levels to the values specified in the `actionValue` dict property |
+| `Toggle` | toggle the on/off state of a dimmer (light) or relay (appliance) device |
+| `TurnOff` | turn off a dimmer (light) or relay (appliance) device |
+| `TurnOn` | turn on a dimmer (light) or relay (appliance) device |
+| `Lock` | lock a deadbolt or door device |
+| `Unlock` | unlock a deadbolt or door device |
 
 ## DisableScheduleAction {.ref-head-no-code }
 
@@ -68,8 +68,8 @@ This class represents an action to disable a schedule.
 
 | Property | Type | Description |
 | --- | --- | --- |
-| <span class="nw cb">`complementDelay`</span> | integer | the number of seconds to delay before issuing the complementary action (0 for no action), in this case an EnableScheduleAction - see [Complementary Delays](#complementary-delays) for details |
-| <span class="nw cb">`scheduleId`</span> | integer | the id of the schedule to disable |
+| `complementDelay` | integer | the number of seconds to delay before issuing the complementary action (0 for no action), in this case an EnableScheduleAction - see [Complementary Delays](#complementary-delays) for details |
+| `scheduleId` | integer | the id of the schedule to disable |
 
 ## DisableTriggerAction {.ref-head-no-code }
 
@@ -79,8 +79,8 @@ This class represents an action to disable a trigger.
 
 | Property | Type | Description |
 | --- | --- | --- |
-| <span class="nw cb">`complementDelay`</span> | integer | the number of seconds to delay before issuing the complementary action (0 for no action), in this case an EnableTriggerAction - see [Complementary Delays](#complementary-delays) for details |
-| <span class="nw cb">`triggerId`</span> | integer | the id of the trigger to disable |
+| `complementDelay` | integer | the number of seconds to delay before issuing the complementary action (0 for no action), in this case an EnableTriggerAction - see [Complementary Delays](#complementary-delays) for details |
+| `triggerId` | integer | the id of the trigger to disable |
 
 ## EmailAction {.ref-head-no-code }
 
@@ -90,9 +90,9 @@ This class represents an action to send an email.
 
 | Property | Type | Description |
 | --- | --- | --- |
-| <span class="nw cb">`emailBody`</span> | string | the body of the email to send |
-| <span class="nw cb">`emailSubject`</span> | string | the subject of the email to send |
-| <span class="nw cb">`emailTo`</span> | string | the (semicolon separated) list of email addresses |
+| `emailBody` | string | the body of the email to send |
+| `emailSubject` | string | the subject of the email to send |
+| `emailTo` | string | the (semicolon separated) list of email addresses |
 
 ## EnableScheduleAction {.ref-head-no-code }
 
@@ -102,8 +102,8 @@ This class represents an action to enable a schedule.
 
 | Property | Type | Description |
 | --- | --- | --- |
-| <span class="nw cb">`complementDelay`</span> | integer | the number of seconds to delay before issuing the complementary action (0 for no action), in this case an `DisableScheduleAction` - see [Complementary Delays](#complementary-delays) for details |
-| <span class="nw cb">`scheduleId`</span> | integer | the id of the schedule to enable |
+| `complementDelay` | integer | the number of seconds to delay before issuing the complementary action (0 for no action), in this case a *`DisableScheduleAction`* - see [Complementary Delays](#complementary-delays) for details |
+| `scheduleId` | integer | the id of the schedule to enable |
 
 ## EnableTriggerEventAction {.ref-head-no-code }
 
@@ -113,8 +113,8 @@ This class represents an action to enable a trigger event.
 
 | Property | Type | Description |
 | --- | --- | --- |
-| <span class="nw cb">`complementDelay`</span> | integer | the number of seconds to delay before issuing the complementary action (0 for no action), in this case an DisableTriggerAction - see [Complementary Delays](#complementary-delays) for details |
-| <span class="nw cb">`eventId`</span> | integer | the id of the event to enable |
+| `complementDelay` | integer | the number of seconds to delay before issuing the complementary action (0 for no action), in this case  *`DisableTriggerAction`* - see [Complementary Delays](#complementary-delays) for details |
+| `eventId` | integer | the id of the event to enable |
 
 ## ExecuteGroupAction {.ref-head-no-code }
 
@@ -124,7 +124,7 @@ This class represents an action to execute an action group.
 
 | Property | Type | Description |
 | --- | --- | --- |
-| <span class="nw cb">`groupId`</span> | integer | the id of the action group to execute |
+| `groupId` | integer | the id of the action group to execute |
 
 ## ExecuteScriptAction {.ref-head-no-code }
 
@@ -134,7 +134,7 @@ This class represents an action to execute a script.
 
 | Property | Type | Description |
 | --- | --- | --- |
-| <span class="nw cb">`scriptCode`</span> | string | this is the source code of the script to execute |
+| `scriptCode` | string | this is the source code of the script to execute |
 
 ## Get Dependencies {.ref-head-no-code }
 
@@ -181,23 +181,23 @@ This class represents an action to control an input/output module.
 
 | Property                              | Type                                          | Description                                                                                 |
 |---------------------------------------|-----------------------------------------------|---------------------------------------------------------------------------------------------|
-| <span class="nw cb">`deviceId`</span> | integer                                       | this is the ID of the I/O device                                                            |
-| <span class="nw cb">`action`</span>   | [kIOAction](#input-output-action-enumeration) | this I/O action to execute                                                                  |
-| <span class="nw cb">`index`</span>    | integer                                       | if `action` is `TurnOffOutput`, `TurnOnOutput`, the index of the input or output to control |
+| `deviceId` | integer                                       | this is the ID of the I/O device                                                            |
+| `action`   | [kIOAction](#input-output-action-enumeration) | the I/O action to execute                                                                  |
+| `index`    | integer                                       | if `action` is `TurnOffOutput`, `TurnOnOutput`, the index of the input or output to control |
 
 ### Input/Output Action Enumeration { #input-output-action-enumeration .ref-head-no-code }
 
 | indigo.kIOAction                                        |                                                 |
 |---------------------------------------------------------|-------------------------------------------------|
 | Value                                                   | Description                                     |
-| <span class="nw cb">`TurnOffOutput`</span>              | turn off the output specified by index          |
-| <span class="nw cb">`TurnOffAllOutputs`</span>          | turn off all outputs                            |
-| <span class="nw cb">`TurnOnOutput`</span>               | turn on the output specified by index           |
-| <span class="nw cb">`RequestStatusAll`</span>           | request status of all hardware input/outputs    |
-| <span class="nw cb">`RequestAnalogInputValues`</span>   | request all analog input values from the device |
-| <span class="nw cb">`RequestBinaryInputsStatus`</span>  | request all binary input statuses               |
-| <span class="nw cb">`RequestBinaryOutputsStatus`</span> | request all binary output statuses              |
-| <span class="nw cb">`RequestSensorInputValues`</span>   | request all sensor input values                 |
+| `TurnOffOutput`              | turn off the output specified by index          |
+| `TurnOffAllOutputs`          | turn off all outputs                            |
+| `TurnOnOutput`               | turn on the output specified by index           |
+| `RequestStatusAll`           | request status of all hardware input/outputs    |
+| `RequestAnalogInputValues`   | request all analog input values from the device |
+| `RequestBinaryInputsStatus`  | request all binary input statuses               |
+| `RequestBinaryOutputsStatus` | request all binary output statuses              |
+| `RequestSensorInputValues`   | request all sensor input values                 |
 
 ## ModifyVariableAction {.ref-head-no-code }
 
@@ -207,18 +207,18 @@ This class represents an action to modify an Indigo variable.
 
 | Property                                    | Type                                            | Description                            |
 |---------------------------------------------|-------------------------------------------------|----------------------------------------|
-| <span class="nw cb">`variableId`</span>     | integer                                         | the id of the variable                 |
-| <span class="nw cb">`variableAction`</span> | [kVariableAction](#variable-action-enumeration) | the type of variable action to execute |
-| <span class="nw cb">`variableValue`</span>  | string                                          | the new variable value                 |
+| `variableId`     | integer                                         | the id of the variable                 |
+| `variableAction` | [kVariableAction](#variable-action-enumeration) | the type of variable action to execute |
+| `variableValue`  | string                                          | the new variable value                 |
 
 ### Variable Action Enumeration { #variable-action-enumeration .ref-head-no-code }
 
 | indigo.kVariableAction                      |                                                  |
 |---------------------------------------------|--------------------------------------------------|
 | Value                                       | Description                                      |
-| <span class="nw cb">`DecrementValue`</span> | decrement the variable value by 1                |
-| <span class="nw cb">`IncrementValue`</span> | increment the variable value by 1                |
-| <span class="nw cb">`SetValue`</span>       | set the variable to the `variableValue` property |
+| `DecrementValue` | decrement the variable value by 1                |
+| `IncrementValue` | increment the variable value by 1                |
+| `SetValue`       | set the variable to the `variableValue` property |
 
 ## PluginAction {.ref-head-no-code }
 
@@ -228,10 +228,10 @@ A plugin action is defined by a plugin, and is similar in definition to a Custom
 
 | Property                                  | Type       | Description                                                                                     |
 |-------------------------------------------|------------|-------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`deviceId`</span>     | integer    | the id of the device                                                                            |
-| <span class="nw cb">`pluginId`</span>     | string     | the unique ID of the plugin, specified in the Info.plist for the plugin (or it’s documentation) |
-| <span class="nw cb">`pluginTypeId`</span> | string     | the id specified in the Actions.xml (or it’s documentation)                                     |
-| <span class="nw cb">`props`</span>        | dictionary | an indigo.Dict() defining this action's parameters                                              |
+| `deviceId`     | integer    | the id of the device                                                                            |
+| `pluginId`     | string     | the unique ID of the plugin, specified in the Info.plist for the plugin (or its documentation) |
+| `pluginTypeId` | string     | the id specified in the Actions.xml (or its documentation)                                     |
+| `props`        | dictionary | an indigo.Dict() defining this action's parameters                                              |
 
 ## SendInsteonGroupCommandAction {.ref-head-no-code }
 
@@ -241,18 +241,18 @@ This class represents an action to send an Insteon group command.
 
 | Property                             | Type                                                          | Description                                   |
 |--------------------------------------|---------------------------------------------------------------|-----------------------------------------------|
-| <span class="nw cb">`command`</span> | [kInstnGroupCommand](#insteon-send-group-command-enumeration) | this is the group command to send             |
-| <span class="nw cb">`group`</span>   | integer                                                       | this is the group number to send `command` to |
+| `command` | [kInstnGroupCommand](#insteon-send-group-command-enumeration) | this is the group command to send             |
+| `group`   | integer                                                       | this is the group number to send `command` to |
 
 ### Insteon Send Group Command Enumeration { #insteon-send-group-command-enumeration .ref-head-no-code }
 
 | indigo.kIOAction                        |                                                                 |
 |-----------------------------------------|-----------------------------------------------------------------|
 | Value                                   | Description                                                     |
-| <span class="nw cb">`InstantOff`</span> | send the instant (fast) off command to group ignoring ramp rate |
-| <span class="nw cb">`InstantOn`</span>  | send the instant (fast) on command to group ignoring ramp rate  |
-| <span class="nw cb">`Off`</span>        | send the off command to group                                   |
-| <span class="nw cb">`On`</span>         | send the on command to group                                    |
+| `InstantOff` | send the instant (fast) off command to group ignoring ramp rate |
+| `InstantOn`  | send the instant (fast) on command to group ignoring ramp rate  |
+| `Off`        | send the off command to group                                   |
+| `On`         | send the on command to group                                    |
 
 ## SprinklerAction {.ref-head-no-code }
 
@@ -262,27 +262,27 @@ This class represents an action to control a sprinkler module.
 
 | Property                                     | Type                                              | Description                                                                                                                           |
 |----------------------------------------------|---------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`deviceId`</span>        | integer                                           | the id of the sprinkler device                                                                                                        |
-| <span class="nw cb">`multiplierVarId`</span> | integer                                           | <span class="dw-color-blue">API v1.20+ only:</span> optional elem ID for the variable multiplier (None if no multiplier is specified) |
-| <span class="nw cb">`sprinklerAction`</span> | [kSprinklerAction](#sprinkler-action-enumeration) | this sprinkler action to execute                                                                                                      |
-| <span class="nw cb">`zoneDurations`</span>   | list of float                                     | list of floats that represent the durations in minutes for each zone to schedule - used when `sprinklerAction` is `RunNewSchedule`    |
-| <span class="nw cb">`zoneIndex`</span>       | integer                                           | the zone to turn on as a 1-based index -- used when `sprinklerAction` is `ZoneOn`                                                     |
+| `deviceId`        | integer                                           | the id of the sprinkler device                                                                                                        |
+| `multiplierVarId` | integer                                           | <span class="api-badge">[API v1.20](https://www.indigodomo.com/indigo/api_release_notes/1.20/)</span> optional elem ID for the variable multiplier (None if no multiplier is specified) |
+| `sprinklerAction` | [kSprinklerAction](#sprinkler-action-enumeration) | the sprinkler action to execute                                                                                                      |
+| `zoneDurations`   | list of float                                     | list of floats that represent the durations in minutes for each zone to schedule - used when `sprinklerAction` is `RunNewSchedule`    |
+| `zoneIndex`       | integer                                           | the zone to turn on as a 1-based index -- used when `sprinklerAction` is `ZoneOn`                                                     |
 
 ### Sprinkler Action Enumeration { #sprinkler-action-enumeration .ref-head-no-code }
 
 | indigo.kSprinklerAction                          |                                          |
 |--------------------------------------------------|------------------------------------------|
 | Value                                            | Description                              |
-| <span class="nw cb">`RunNewSchedule`</span>      | run a new sprinkler schedule             |
-| <span class="nw cb">`RunPreviousSchedule`</span> | run the last executed sprinkler schedule |
-| <span class="nw cb">`PauseSchedule`</span>       | pause the current sprinkler schedule     |
-| <span class="nw cb">`ResumeSchedule`</span>      | resume the current sprinkler schedule    |
-| <span class="nw cb">`StopSchedule`</span>        | stop the current sprinkler schedule      |
-| <span class="nw cb">`PreviousZone`</span>        | set sprinkler to the previous zone       |
-| <span class="nw cb">`NextZone`</span>            | set sprinkler to the next zone           |
-| <span class="nw cb">`ZoneOn`</span>              | turn on a single zone                    |
-| <span class="nw cb">`AllZonesOff`</span>         | turn off all zones                       |
-| <span class="nw cb">`RequestStatusAll`</span>    | request status of all valves             |
+| `RunNewSchedule`      | run a new sprinkler schedule             |
+| `RunPreviousSchedule` | run the last executed sprinkler schedule |
+| `PauseSchedule`       | pause the current sprinkler schedule     |
+| `ResumeSchedule`      | resume the current sprinkler schedule    |
+| `StopSchedule`        | stop the current sprinkler schedule      |
+| `PreviousZone`        | set sprinkler to the previous zone       |
+| `NextZone`            | set sprinkler to the next zone           |
+| `ZoneOn`              | turn on a single zone                    |
+| `AllZonesOff`         | turn off all zones                       |
+| `RequestStatusAll`    | request status of all valves             |
 
 ## ResetInterfacesAction {.ref-head-no-code }
 
@@ -296,49 +296,49 @@ This class represents an action to control a thermostat.
 
 | Property                                      | Type                                                                                               | Description                                                                                                                                        |
 |-----------------------------------------------|----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| <span class="nw cb">`deviceId`</span>         | integer                                                                                            | this is the ID of the thermostat                                                                                                                   |
-| <span class="nw cb">`thermostatAction`</span> | [kThermostatAction](#thermostat-action-enumeration)                                                | this thermostat action to execute                                                                                                                  |
-| <span class="nw cb">`actionMode`</span>       | [kFanMode](device-subclasses/thermostat.md#fan-mode-enumeration)<br>OR<br>[kHvacMode](device-subclasses/thermostat.md#hvac-mode-enumeration) | if action is SetFanMode, then a kFanMode enumeration<br>if action is SetHvacMode, then a kHvacMode enumeration                                     |
-| <span class="nw cb">`actionValue`</span>      | float                                                                                              | if action is `Decrease` or `Increase`, the amount to increase/decrease the setpoints<br>if action is `Set`, the temperature to set the setpoint to |
+| `deviceId`         | integer                                                                                            | this is the ID of the thermostat                                                                                                                   |
+| `thermostatAction` | [kThermostatAction](#thermostat-action-enumeration)                                                | the thermostat action to execute                                                                                                                  |
+| `actionMode`       | [kFanMode](device-subclasses/thermostat.md#fan-mode-enumeration)<br>OR<br>[kHvacMode](device-subclasses/thermostat.md#hvac-mode-enumeration) | if action is SetFanMode, then a kFanMode enumeration<br>if action is SetHvacMode, then a kHvacMode enumeration                                     |
+| `actionValue`      | float                                                                                              | if action is `Decrease` or `Increase`, the amount to increase/decrease the setpoints<br>if action is `Set`, the temperature to set the setpoint to |
 
 ### Thermostat Action Enumeration { #thermostat-action-enumeration .ref-head-no-code }
 
 | indigo.kThermostatAction                           |                                                                        |
 |----------------------------------------------------|------------------------------------------------------------------------|
 | Value                                              | Description                                                            |
-| <span class="nw cb">`DecreaseCoolSetpoint`</span>  | decrease setpoint by value                                             |
-| <span class="nw cb">`DecreaseHeatSetpoint`</span>  | decrease setpoint by value                                             |
-| <span class="nw cb">`IncreaseCoolSetpoint`</span>  | increase setpoint by value                                             |
-| <span class="nw cb">`IncreaseHeatSetpoint`</span>  | increase setpoint by value                                             |
-| <span class="nw cb">`SetCoolSetpoint`</span>       | set the setpoint to value                                              |
-| <span class="nw cb">`SetFanMode`</span>            | set the fan mode to mode                                               |
-| <span class="nw cb">`SetHeatSetpoint`</span>       | set the setpoint to value                                              |
-| <span class="nw cb">`SetHvacMode`</span>           | set the hvac mode to mode                                              |
-| <span class="nw cb">`RequestStatusAll`</span>      | request all current values from the thermostat                         |
-| <span class="nw cb">`RequestMode`</span>           | request the current mode of the thermostat                             |
-| <span class="nw cb">`RequestEquipmentState`</span> | request the current operational state of the compressor, furnace, etc. |
-| <span class="nw cb">`RequestTemperatures`</span>   | request all current temperatures from the thermostat                   |
-| <span class="nw cb">`RequestHumidities`</span>     | request all current humidities from the thermostat                     |
-| <span class="nw cb">`RequestDeadbands`</span>      | request the current deadband ranges from the thermostat                |
-| <span class="nw cb">`RequestSetpoints`</span>      | request all current setpoints from the thermostat                      |
+| `DecreaseCoolSetpoint`  | decrease setpoint by value                                             |
+| `DecreaseHeatSetpoint`  | decrease setpoint by value                                             |
+| `IncreaseCoolSetpoint`  | increase setpoint by value                                             |
+| `IncreaseHeatSetpoint`  | increase setpoint by value                                             |
+| `SetCoolSetpoint`       | set the setpoint to value                                              |
+| `SetFanMode`            | set the fan mode to mode                                               |
+| `SetHeatSetpoint`       | set the setpoint to value                                              |
+| `SetHvacMode`           | set the HVAC mode to mode                                              |
+| `RequestStatusAll`      | request all current values from the thermostat                         |
+| `RequestMode`           | request the current mode of the thermostat                             |
+| `RequestEquipmentState` | request the current operational state of the compressor, furnace, etc. |
+| `RequestTemperatures`   | request all current temperatures from the thermostat                   |
+| `RequestHumidities`     | request all current humidities from the thermostat                     |
+| `RequestDeadbands`      | request the current deadband ranges from the thermostat                |
+| `RequestSetpoints`      | request all current setpoints from the thermostat                      |
 
-## UniversalAction (API v2.0+ only) {.ref-head-no-code }
+## UniversalAction {.ref-head-no-code }
 
-<span class="dw-color-blue">API v2.0+ only:</span> This class represents a universal action that can be used with devices of different classes. Previously this class was named GeneralDeviceAction -- it was renamed in API v2.0.
+<span class="api-badge">[API v2.0](https://www.indigodomo.com/indigo/api_release_notes/2.0/)</span> This class represents a universal action that can be used with devices of different classes. Previously this class was named GeneralDeviceAction -- it was renamed in API v2.0.
 
 <span class="ca">**Class Properties**</span>
 
 | Property                                  | Type                                                   | Description                               |
 |-------------------------------------------|--------------------------------------------------------|-------------------------------------------|
-| <span class="nw cb">`deviceId`</span>     | integer                                                | the id of the device                      |
-| <span class="nw cb">`deviceAction`</span> | [kUniversalAction](#general-device-action-enumeration) | this is the command to send to the device |
+| `deviceId`     | integer                                                | the id of the device                      |
+| `deviceAction` | [kUniversalAction](#general-device-action-enumeration) | this is the command to send to the device |
 
 ### General Device Action Enumeration { #general-device-action-enumeration .ref-head-no-code }
 
 | indigo.kUniversalAction                    |                                                                        |
 |--------------------------------------------|------------------------------------------------------------------------|
 | Value                                      | Description                                                            |
-| <span class="nw cb">`Beep`</span>          | request that the device perform an audible beep or buzz                |
-| <span class="nw cb">`EnergyUpdate`</span>  | request that the energy meter send its most recent meter data          |
-| <span class="nw cb">`EnergyReset`</span>   | request that the energy meter reset its accumulative energy usage data |
-| <span class="nw cb">`RequestStatus`</span> | send a device a status request for a complete update                   |
+| `Beep`          | request that the device perform an audible beep or buzz                |
+| `EnergyUpdate`  | request that the energy meter send its most recent meter data          |
+| `EnergyReset`   | request that the energy meter reset its accumulative energy usage data |
+| `RequestStatus` | send a device a status request for a complete update                   |

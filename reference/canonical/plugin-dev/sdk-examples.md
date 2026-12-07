@@ -1,4 +1,4 @@
-<!-- GENERATED from https://docs.indigodomo.com/2025.2/plugin-dev/sdk-examples/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
+<!-- GENERATED from https://docs.indigodomo.com/2026.1/plugin-dev/sdk-examples/ by tools/refresh_canonical.py — DO NOT EDIT. Run the script to refresh. -->
 
 # SDK Example Plugins
 
@@ -32,17 +32,13 @@ Creates sprinkler controller devices with inherited zone-control states, trigger
 
 Shows how a plugin can subscribe to receive callbacks whenever an Insteon or X10 command is received or sent by Indigo.
 
+## Folder and Tag Subscriptions Plugin { #example-folder-tag-subscriptions }
+
+<span class="release-badge">New in 2026.1</span> Shows how a plugin subscribes to folder changes on each object type's folder list, and to the server-wide tag library, and what arrives in the `folder_created` / `folder_updated` / `folder_deleted` and `tag_created` / `tag_updated` / `tag_deleted` callbacks. See [Folder and Tag Methods](reference/plugin-py/folder-and-tag-methods.md).
+
 ## Database Traverse Plugin { #example-db-traverse }
 
 Shows how to traverse the [Indigo Object Model](../scripting/iom-concepts.md) to enumerate all devices, triggers, schedules, and other objects.
-
-## Twisted Telnet Server Plugin { #example-twisted-telnet }
-
-Shows how a plugin can use the Python [Twisted event framework](https://twistedmatrix.com). The example runs a small telnet server that can flash devices on/off; once enabled, connect from Terminal with:
-
-```bash
-telnet 127.0.0.1 9176
-```
 
 ## More examples in the SDK
 
