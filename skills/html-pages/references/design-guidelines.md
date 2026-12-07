@@ -257,7 +257,7 @@ When developing pages, test at these minimum widths in browser dev tools:
 
 Copy to any plugin's `Contents/Resources/static/pages/` directory and restart:
 ```bash
-cp "page.html" "/Volumes/Macintosh HD-1/Library/Application Support/Perceptive Automation/Indigo 2025.1/Plugins/{PluginName}.indigoPlugin/Contents/Resources/static/pages/"
+cp "page.html" "/Library/Application Support/Perceptive Automation/Indigo <version>/Plugins/{PluginName}.indigoPlugin/Contents/Resources/static/pages/"
 ```
 Then restart: `mcp__indigo__restart_plugin(plugin_id="{plugin.bundle.id}")`
 

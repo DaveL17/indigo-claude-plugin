@@ -55,7 +55,14 @@ Read [`patterns/testing.md`](patterns/testing.md). In short:
 
 ## Review a change
 
-Read the diff against the **Detect** line of each `gotchas.md` entry, then check:
+For a full review use `/indigo:review`. It runs the lint script first, which checks the mechanical
+parts of this list:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/tools/lint_plugin.py" "<path to the .indigoPlugin bundle>" --base origin/main
+```
+
+Then read the diff against the **Detect** line of each `gotchas.md` entry, and check:
 
 1. **XML and code agree.** Every callback named in XML exists on the `Plugin` class; every state
    key written is declared; new states on an existing device type have a state-list refresh.

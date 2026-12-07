@@ -1,0 +1,845 @@
+#!/usr/bin/env python3
+"""Deterministic lint for Indigo plugin bundles (.indigoPlugin).
+
+Standard library only. The plugin under test is never imported or executed;
+Python is parsed with `ast` and XML with `xml.etree`.
+
+Adding a rule:
+  1. Write a small function `rule_indNNN_name(...)`.
+       - per-Python-file rules take (ctx, module) and are listed in MODULE_RULES
+       - per-bundle rules take (ctx) and are listed in BUNDLE_RULES
+  2. Report with `ctx.add(RULE_ID, file, line, message)`; severity and the docs
+     link come from the RULES table.
+  3. Add the rule to RULES and write a "fires" and a "clean" test.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import fnmatch
+import json
+import plistlib
+import re
+import subprocess
+import sys
+import warnings
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from pathlib import Path
+
+GOTCHAS = "docs/plugin-dev/gotchas.md"
+BEFORE = "docs/plugin-dev/before-you-edit.md"
+LIFECYCLE = "docs/plugin-dev/concepts/plugin-lifecycle.md"
+
+# rule id -> (default severity, docs link, one-line title)
+# Anchors are GitHub slugs of the headings in the linked page; a test checks them.
+RULES = {
+    "IND000": ("error", f"{BEFORE}", "file could not be parsed"),
+    "IND001": ("error", f"{GOTCHAS}#__file__-is-not-defined", "__file__ is not defined under Indigo"),
+    "IND002": ("error", f"{LIFECYCLE}#runconcurrentthread-optional", "time.sleep in runConcurrentThread"),
+    "IND003": ("error", f"{GOTCHAS}#updatestateonserver-pass-everything-after-value-by-keyword",
+               "updateStateOnServer with more than 2 positional arguments"),
+    "IND004": ("warning", f"{GOTCHAS}#indigodict-is-missing-four-dict-methods",
+               "dict-only method on an indigo.Dict"),
+    "IND005": ("error", f"{BEFORE}#xml-and-code-must-agree", "XML callback is not a method of Plugin"),
+    "IND006": ("warning", f"{BEFORE}#xml-and-code-must-agree", "state key not declared in Devices.xml"),
+    "IND007": ("warning", f"{GOTCHAS}#new-states-do-not-reach-devices-that-already-exist",
+               "state added to an existing device type, no stateListOrDisplayStateIdChanged call (needs --base)"),
+    "IND008": ("error", f"{LIFECYCLE}#lifecycle-methods", "super() misuse in a lifecycle callback"),
+    "IND009": ("warning", f"{GOTCHAS}#a-menu-separator-needs-an-id", "MenuItem without an id"),
+    "IND010": ("error", f"{BEFORE}#checking-your-work", "files changed but PluginVersion not bumped"),
+    "IND011": ("error",
+               f"{GOTCHAS}#requirementstxt-is-processed-once-and-can-be-skipped-without-a-message",
+               "pip marker file in the bundle"),
+}
+
+XML_FILES = ("Actions.xml", "MenuItems.xml", "Devices.xml", "Events.xml", "PluginConfig.xml")
+
+# Built-in state ids of native device types, from
+# reference/canonical/scripting/reference/device-subclasses/*.md ("Device States"
+# tables) plus the sensor / energy / battery states named in base-class.md and
+# gotchas.md. A trailing ".suffix" (speedIndex.ui, status.online) is stripped first.
+BUILTIN_STATES = {
+    "onOffState", "brightnessLevel", "sensorValue", "batteryLevel",
+    "speedIndex", "speedLevel", "activeZone",
+    "curEnergyLevel", "accumEnergyTotal", "accumEnergyTimeDelta",
+    "hvacCoolerIsOn", "hvacDehumidifierIsOn", "hvacFanIsOn", "hvacFanMode",
+    "hvacFanIsAlwaysOn", "hvacFanIsAuto", "hvacHeaterIsOn", "hvacHumidifierIsOn",
+    "hvacOperationMode", "hvacOperationModeIsAuto", "hvacOperationModeIsCool",
+    "hvacOperationModeIsHeat", "hvacOperationModeIsOff", "hvacOperationModeIsProgramAuto",
+    "hvacOperationModeIsProgramCool", "hvacOperationModeIsProgramHeat",
+    "setpointCool", "setpointHeat",
+    "humidityInputsAll", "temperatureInputsAll", "analogInputsAll",
+    "binaryInputsAll", "binaryOutputsAll", "sensorInputsAll",
+}
+BUILTIN_STATE_PATTERNS = re.compile(
+    r"^(humidityInput|temperatureInput|analogInput|binaryInput|binaryOutput|sensorInput|zone)\d+$"
+)
+
+SUPPRESS_RE = re.compile(r"indigo-lint:\s*ignore\[([^\]]*)\]")
+DICT_ONLY_METHODS = {"pop", "popitem", "setdefault", "copy"}
+INDIGO_DICT_NAMES = {"valuesDict", "pluginPrefs", "pluginProps", "ownerProps", "globalProps"}
+
+
+# --------------------------------------------------------------------------- model
+
+@dataclass
+class Finding:
+    rule: str
+    severity: str
+    file: str
+    line: int
+    message: str
+    doc: str
+
+    def as_dict(self) -> dict:
+        return {"rule": self.rule, "severity": self.severity, "file": self.file,
+                "line": self.line, "message": self.message, "doc": self.doc}
+
+    def as_text(self) -> str:
+        return f"{self.file}:{self.line}: {self.rule} {self.severity} {self.message} ({self.doc})"
+
+
+@dataclass
+class Module:
+    path: Path
+    text: str
+    tree: ast.AST | None  # None when the file could not be parsed
+
+
+@dataclass
+class BundleContext:
+    bundle: Path
+    server_dir: Path
+    findings: list = field(default_factory=list)
+    skipped: list = field(default_factory=list)
+    modules: list = field(default_factory=list)  # list[Module]
+    xml: dict = field(default_factory=dict)  # file name -> (Path, root element or None)
+    base_ref: str | None = None
+
+    def add(self, rule: str, path: Path | str, line: int, message: str, severity: str | None = None) -> None:
+        sev = severity or RULES[rule][0]
+        self.findings.append(Finding(rule, sev, str(path), max(int(line or 1), 1), message, RULES[rule][1]))
+
+    def skip(self, text: str) -> None:
+        if text not in self.skipped:
+            self.skipped.append(text)
+
+    def parse_failures(self) -> list:
+        return [m for m in self.modules if m.tree is None]
+
+
+# --------------------------------------------------------------------------- helpers
+
+def dotted(node: ast.AST) -> str | None:
+    """'a.b.c' for a Name/Attribute chain, else None."""
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        parts.append(node.id)
+        return ".".join(reversed(parts))
+    return None
+
+
+def is_super_call(node: ast.AST) -> bool:
+    return isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "super"
+
+
+def walk_scoped(tree: ast.AST):
+    """Yield (node, enclosing_function_stack) for every node, iteratively."""
+    stack = [(tree, ())]
+    while stack:
+        node, funcs = stack.pop()
+        yield node, funcs
+        inner = funcs + (node,) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) else funcs
+        for child in ast.iter_child_nodes(node):
+            stack.append((child, inner))
+
+
+def find_line(text: str, pattern: str, nth: int = 0) -> int:
+    """1-based line of the nth regex match in text; 1 when there is none."""
+    for i, m in enumerate(re.finditer(pattern, text)):
+        if i == nth:
+            return text.count("\n", 0, m.start()) + 1
+    return 1
+
+
+def read_text(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
+def find_plugin_class(ctx: BundleContext):
+    """(Module, ClassDef) for `class Plugin` in plugin.py, or (module or None, None)."""
+    for mod in ctx.modules:
+        if mod.path.parent == ctx.server_dir and mod.path.name == "plugin.py":
+            if mod.tree is None:
+                return mod, None
+            for node in mod.tree.body:
+                if isinstance(node, ast.ClassDef) and node.name == "Plugin":
+                    return mod, node
+            return mod, None
+    return None, None
+
+
+# --------------------------------------------------------------------------- Python rules
+
+def rule_ind001_file_name(ctx: BundleContext, mod: Module) -> None:
+    for node in ast.walk(mod.tree):
+        if isinstance(node, ast.Name) and node.id == "__file__":
+            ctx.add("IND001", mod.path, node.lineno,
+                    "`__file__` is not defined under Indigo; build paths from self.pluginFolderPath")
+
+
+def _time_aliases(tree: ast.AST):
+    """Names bound to the time module, and names bound to time.sleep."""
+    modules, sleeps = set(), set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                if a.name == "time":
+                    modules.add(a.asname or "time")
+        elif isinstance(node, ast.ImportFrom) and node.module == "time" and node.level == 0:
+            for a in node.names:
+                if a.name == "sleep":
+                    sleeps.add(a.asname or "sleep")
+    return modules, sleeps
+
+
+def rule_ind002_time_sleep(ctx: BundleContext, mod: Module) -> None:
+    modules, sleeps = _time_aliases(mod.tree)
+    if not modules and not sleeps:
+        return
+    for node, funcs in walk_scoped(mod.tree):
+        if not isinstance(node, ast.Call) or not any(f.name == "runConcurrentThread" for f in funcs):
+            continue
+        fn = node.func
+        hit = (isinstance(fn, ast.Attribute) and fn.attr == "sleep"
+               and isinstance(fn.value, ast.Name) and fn.value.id in modules)
+        hit = hit or (isinstance(fn, ast.Name) and fn.id in sleeps)
+        if hit:
+            ctx.add("IND002", mod.path, node.lineno,
+                    "time.sleep() in runConcurrentThread cannot be interrupted; use self.sleep()")
+
+
+def rule_ind003_positional_args(ctx: BundleContext, mod: Module) -> None:
+    for node in ast.walk(mod.tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "updateStateOnServer"
+                and len(node.args) > 2
+                and not any(isinstance(a, ast.Starred) for a in node.args)):
+            ctx.add("IND003", mod.path, node.lineno,
+                    "updateStateOnServer called with more than 2 positional arguments; the third is "
+                    "decimalPlaces, pass everything after value by keyword")
+
+
+def _value_kind(value: ast.AST | None) -> str:
+    """Classify an assigned value: 'indigo' (indigo.Dict), 'plain' (dict) or 'other'."""
+    if isinstance(value, ast.Call):
+        name = dotted(value.func)
+        if name == "indigo.Dict":
+            return "indigo"
+        if name == "dict":
+            return "plain"
+    if isinstance(value, (ast.Dict, ast.DictComp)):
+        return "plain"
+    return "other"
+
+
+def rule_ind004_dict_methods(ctx: BundleContext, mod: Module) -> None:
+    assigns: dict = {}  # scope node (or None for module) -> [(line, name, kind)]
+    calls = []
+    for node, funcs in walk_scoped(mod.tree):
+        scope = funcs[-1] if funcs else None
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                if isinstance(t, ast.Name):
+                    assigns.setdefault(scope, []).append((node.lineno, t.id, _value_kind(node.value)))
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            assigns.setdefault(scope, []).append((node.lineno, node.target.id, _value_kind(node.value)))
+        elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+              and node.func.attr in DICT_ONLY_METHODS):
+            calls.append((node, funcs))
+
+    def latest_kind(name: str, line: int, funcs: tuple):
+        for scope in [*reversed(funcs), None]:
+            earlier = [(ln, k) for ln, n, k in assigns.get(scope, []) if n == name and ln < line]
+            if earlier:
+                return max(earlier)[1]
+        return None
+
+    for node, funcs in calls:
+        recv = node.func.value
+        label = None
+        if isinstance(recv, ast.Name):
+            kind = latest_kind(recv.id, node.lineno, funcs)
+            if kind == "indigo" or (recv.id in INDIGO_DICT_NAMES and kind in (None, "other")):
+                label = recv.id
+        elif isinstance(recv, ast.Attribute):
+            if recv.attr == "pluginProps":
+                label = dotted(recv) or "pluginProps"
+            elif recv.attr == "pluginPrefs" and isinstance(recv.value, ast.Name) and recv.value.id == "self":
+                label = "self.pluginPrefs"
+        if label:
+            ctx.add("IND004", mod.path, node.lineno,
+                    f"`{label}.{node.func.attr}()` is very likely on an indigo.Dict, which has no "
+                    f"{node.func.attr}(); use `if key in d: del d[key]` or copy with indigo.Dict(d)")
+
+
+def rule_ind008_super_calls(ctx: BundleContext) -> None:
+    mod, cls = find_plugin_class(ctx)
+    if cls is None:
+        return
+    base_names = {dotted(b) for b in cls.bases} - {None}
+    methods = {n.name: n for n in cls.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+
+    def is_base_expr(expr: ast.AST) -> bool:
+        name = dotted(expr)
+        return is_super_call(expr) or (name is not None and (
+            name in base_names or name.endswith("PluginBase")))
+
+    def calls_in(fn):
+        return [c for c in ast.walk(fn) if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)]
+
+    for name in ("startup", "shutdown"):
+        if name in methods:
+            for c in calls_in(methods[name]):
+                if c.func.attr in ("startup", "shutdown") and is_base_expr(c.func.value):
+                    ctx.add("IND008", mod.path, c.lineno,
+                            f"do not call the base {c.func.attr}() from Plugin.{name}(); "
+                            "the base class has no such method")
+    init = methods.get("__init__")
+    if init is not None and not any(c.func.attr == "__init__" and is_base_expr(c.func.value)
+                                    for c in calls_in(init)):
+        ctx.add("IND008", mod.path, init.lineno,
+                "Plugin.__init__ never calls super().__init__(); it is required", severity="warning")
+    # method -> alternative calls the lifecycle doc accepts in place of super()
+    alternatives = {"deviceCreated": {"deviceStartComm"}, "deviceDeleted": {"deviceStopComm"},
+                    "deviceUpdated": set()}
+    for name, alt in alternatives.items():
+        if name not in methods:
+            continue
+        calls = calls_in(methods[name])
+        ok = any(c.func.attr == name and is_base_expr(c.func.value) for c in calls)
+        ok = ok or any(c.func.attr in alt for c in calls)
+        if not ok:
+            ctx.add("IND008", mod.path, methods[name].lineno,
+                    f"Plugin.{name} never calls the base implementation; "
+                    "without it the device's default start/stop handling is lost", severity="warning")
+
+
+MODULE_RULES = [rule_ind001_file_name, rule_ind002_time_sleep, rule_ind003_positional_args,
+                rule_ind004_dict_methods]
+
+
+# --------------------------------------------------------------------------- XML + resolution rules
+
+def _xml_callbacks(root: ET.Element):
+    """Yield (kind, name) for every place XML names a Python callback.
+
+    - <CallbackMethod>name</CallbackMethod> in Actions.xml, MenuItems.xml (xml/actions.md,
+      xml/menuitems.md) and in ConfigUI fields: button, checkbox, popup menu, colorPicker, label
+      (xml/configui/button.md, checkbox.md, popup-menu.md, color-picker.md, label.md)
+    - <List class="self" method="name"/> dynamic lists (xml/configui/dynamic-lists.md,
+      xml/menuitems.md)
+    """
+    for el in root.iter():
+        if el.tag == "CallbackMethod" and (el.text or "").strip():
+            yield "CallbackMethod", el.text.strip()
+        elif el.tag == "List" and el.get("class") == "self" and (el.get("method") or "").strip():
+            yield "List", el.get("method").strip()
+
+
+def _callback_pattern(kind: str, name: str) -> str:
+    n = re.escape(name)
+    if kind == "CallbackMethod":
+        return rf"<CallbackMethod>\s*{n}\s*</CallbackMethod>"
+    return rf"""method\s*=\s*["']{n}["']"""
+
+
+def _class_own_names(cls: ast.ClassDef) -> set:
+    names = set()
+    for node in ast.walk(cls):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node in cls.body:
+            names.add(node.name)
+    for node in cls.body:
+        if isinstance(node, ast.Assign):
+            names.update(t.id for t in node.targets if isinstance(t, ast.Name))
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            names.add(node.target.id)
+    # self.x = ... inside methods: a callback may be bound on the instance
+    for node in ast.walk(cls):
+        if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store) \
+                and isinstance(node.value, ast.Name) and node.value.id == "self":
+            names.add(node.attr)
+    return names
+
+
+class ClassResolver:
+    """Collects the method names of a class, following bases defined inside the bundle."""
+
+    def __init__(self, modules: list):
+        self.by_stem = {}
+        for m in modules:
+            stem = m.path.parent.name if m.path.name == "__init__.py" else m.path.stem
+            self.by_stem.setdefault(stem, m)
+
+    @staticmethod
+    def _imports(mod: Module) -> dict:
+        """local name -> (module dotted path, original name or None for `import x`)."""
+        out = {}
+        for node in ast.walk(mod.tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                for a in node.names:
+                    out[a.asname or a.name] = (node.module, a.name)
+            elif isinstance(node, ast.Import):
+                for a in node.names:
+                    out[a.asname or a.name.split(".")[0]] = (a.name, None)
+        return out
+
+    @staticmethod
+    def _top_classes(mod: Module) -> dict:
+        return {n.name: n for n in mod.tree.body if isinstance(n, ast.ClassDef)}
+
+    def methods(self, mod: Module, cls: ast.ClassDef, seen=None):
+        """Return (names, complete). complete=False when a base is unresolved or __getattr__ exists."""
+        seen = seen if seen is not None else set()
+        key = (str(mod.path), cls.name)
+        if key in seen:
+            return set(), True
+        seen.add(key)
+        names = _class_own_names(cls)
+        complete = "__getattr__" not in names
+        for base in cls.bases:
+            b_names, b_complete = self._base(mod, base, seen)
+            names |= b_names
+            complete = complete and b_complete
+        return names, complete
+
+    def _base(self, mod: Module, base: ast.AST, seen: set):
+        name = dotted(base)
+        if name is None:
+            return set(), False
+        if name in ("object", "indigo.PluginBase"):
+            return set(), True
+        imports = self._imports(mod)
+        classes = self._top_classes(mod)
+        if "." not in name:
+            if name in classes:
+                return self.methods(mod, classes[name], seen)
+            if name in imports:
+                module_path, original = imports[name]
+                if module_path == "indigo" and original == "PluginBase":
+                    return set(), True
+                return self._lookup(module_path.split(".")[-1], original or name, seen)
+            return set(), False
+        parts = name.split(".")
+        if parts[0] == "indigo":
+            return set(), False
+        return self._lookup(parts[-2], parts[-1], seen)
+
+    def _lookup(self, stem: str, class_name: str, seen: set):
+        target = self.by_stem.get(stem)
+        if target is None or target.tree is None:
+            return set(), False
+        cls = self._top_classes(target).get(class_name)
+        if cls is None:
+            return set(), False
+        return self.methods(target, cls, seen)
+
+
+def rule_ind005_xml_callbacks(ctx: BundleContext) -> None:
+    mod, cls = find_plugin_class(ctx)
+    if cls is None:
+        if mod is not None and mod.tree is None:
+            ctx.skip("IND005 (plugin.py could not be parsed)")
+        else:
+            ctx.skip("IND005 (no `class Plugin` found in plugin.py)")
+        return
+    names, complete = ClassResolver(ctx.modules).methods(mod, cls)
+    if ctx.parse_failures():
+        complete = False  # a base or mixin may live in a file we could not read
+    for file_name, (path, root) in ctx.xml.items():
+        if root is None:
+            ctx.skip(f"IND005 ({file_name} could not be parsed)")
+            continue
+        text = read_text(path)
+        seen_count: dict = {}
+        for kind, cb in _xml_callbacks(root):
+            nth = seen_count.get((kind, cb), 0)
+            seen_count[(kind, cb)] = nth + 1
+            if cb in names:
+                continue
+            line = find_line(text, _callback_pattern(kind, cb), nth)
+            if complete:
+                msg = f"callback `{cb}` is not a method of the Plugin class (or its bases in this bundle)"
+                ctx.add("IND005", path, line, msg)
+            else:
+                msg = (f"callback `{cb}` was not found on Plugin, but a base class could not be "
+                       "resolved inside the bundle (or Plugin defines __getattr__), so it may exist")
+                ctx.add("IND005", path, line, msg, severity="warning")
+
+
+def _declared_states(root: ET.Element) -> set:
+    return {el.get("id") for el in root.iter("State") if el.get("id")}
+
+
+def _state_writes(mod: Module):
+    """Yield (line, key) for string-literal state keys written in this module."""
+    for node in ast.walk(mod.tree):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
+            continue
+        attr = node.func.attr
+        if attr == "updateStateOnServer":
+            key = node.args[0] if node.args else next((k.value for k in node.keywords if k.arg == "key"), None)
+            if isinstance(key, ast.Constant) and isinstance(key.value, str):
+                yield node.lineno, key.value
+        elif attr == "updateStatesOnServer" and node.args and isinstance(node.args[0], ast.List):
+            for item in node.args[0].elts:
+                if isinstance(item, ast.Dict):
+                    for k, v in zip(item.keys, item.values):
+                        if (isinstance(k, ast.Constant) and k.value == "key"
+                                and isinstance(v, ast.Constant) and isinstance(v.value, str)):
+                            yield v.lineno, v.value
+
+
+def _is_builtin_state(key: str) -> bool:
+    base = key.split(".")[0]
+    return base in BUILTIN_STATES or bool(BUILTIN_STATE_PATTERNS.match(base))
+
+
+def rule_ind006_undeclared_states(ctx: BundleContext) -> None:
+    parsed = [m for m in ctx.modules if m.tree is not None]
+    if ctx.parse_failures():
+        ctx.skip("IND006 (a Python file could not be parsed)")
+        return
+    for m in parsed:
+        for node in ast.walk(m.tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "getDeviceStateList":
+                return  # states are dynamic; nothing can be checked
+    entry = ctx.xml.get("Devices.xml")
+    declared = set()
+    if entry is not None:
+        if entry[1] is None:
+            ctx.skip("IND006 (Devices.xml could not be parsed)")
+            return
+        declared = _declared_states(entry[1])
+    declared_bases = {s.split(".")[0] for s in declared}
+    for m in parsed:
+        for line, key in _state_writes(m):
+            if key.split(".")[0] in declared_bases or _is_builtin_state(key):
+                continue
+            ctx.add("IND006", m.path, line,
+                    f"state key '{key}' is written but is not a <State id> in Devices.xml and not a "
+                    "built-in state of a native device type")
+
+
+def _device_states(root: ET.Element) -> dict:
+    """Device id -> set of <State id> declared under it."""
+    return {d.get("id"): {st.get("id") for st in d.iter("State") if st.get("id")}
+            for d in root.iter("Device") if d.get("id")}
+
+
+def rule_ind007_state_refresh(ctx: BundleContext) -> None:
+    """Needs --base: a state added to a device type that already existed at the ref."""
+    if ctx.base_ref is None:
+        return
+    entry = ctx.xml.get("Devices.xml")
+    if entry is None:
+        return
+    path, root = entry
+    if root is None:
+        ctx.skip("IND007 (Devices.xml could not be parsed)")
+        return
+    git, reason = git_base_info(ctx)
+    if git is None:
+        ctx.skip(f"IND007 ({reason})")  # IND010 already warned about the shared git problem
+        return
+    rel = f"{git['prefix']}Contents/Server Plugin/Devices.xml"
+    if _git(["cat-file", "-e", f"{ctx.base_ref}:{rel}"], ctx.bundle).returncode != 0:
+        return  # no Devices.xml at the ref: new bundle or first device definition
+    shown = _git(["show", f"{ctx.base_ref}:{rel}"], ctx.bundle, text=False)
+    try:
+        old_root = ET.fromstring(shown.stdout)
+    except ET.ParseError:
+        reason = f"Devices.xml at {ctx.base_ref} could not be parsed"
+        ctx.add("IND007", path, 1, f"check skipped: {reason}", severity="warning")
+        ctx.skip(f"IND007 ({reason})")
+        return
+    if any("stateListOrDisplayStateIdChanged" in m.text for m in ctx.modules):
+        return
+    old, new = _device_states(old_root), _device_states(root)
+    text = read_text(path)
+    for dev_id, states in new.items():
+        if dev_id not in old:
+            continue  # brand-new device type: nothing existing to refresh
+        added = sorted(states - old[dev_id])
+        if added:
+            line = find_line(text, rf"""<Device\b[^>]*\bid\s*=\s*["']{re.escape(dev_id)}["']""")
+            ctx.add("IND007", path, line,
+                    f"device type '{dev_id}' gained state(s) {', '.join(added)} since {ctx.base_ref} but no "
+                    "code calls stateListOrDisplayStateIdChanged(); existing devices will not get them")
+
+
+def rule_ind009_menuitem_id(ctx: BundleContext) -> None:
+    entry = ctx.xml.get("MenuItems.xml")
+    if entry is None:
+        return
+    path, root = entry
+    if root is None:
+        ctx.skip("IND009 (MenuItems.xml could not be parsed)")
+        return
+    items = list(root.iter("MenuItem"))
+    text = read_text(path)
+    for index, el in enumerate(items):
+        if not (el.get("id") or "").strip():
+            ctx.add("IND009", path, find_line(text, r"<MenuItem\b", index),
+                    "<MenuItem> has no id attribute (a separator needs one too); "
+                    "Indigo refuses to start the plugin")
+
+
+def rule_ind011_pip_markers(ctx: BundleContext) -> None:
+    for path in sorted(ctx.bundle.rglob("*")):
+        if path.is_file() and ".git" not in path.parts and any(
+                fnmatch.fnmatch(path.name, p) for p in ("*pip-install-log-success.txt",
+                                                        "*pip-install-log-error.txt")):
+            ctx.add("IND011", path, 1,
+                    "pip marker file inside the bundle; a shipped success marker stops the "
+                    "requirements install from ever running. Delete it")
+
+
+# --------------------------------------------------------------------------- IND010 (git)
+
+def _git(args: list, cwd: Path, text: bool = True):
+    return subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=text, timeout=60)
+
+
+def _nul_list(result) -> list:
+    return [p for p in result.stdout.split("\0") if p]
+
+
+def git_base_info(ctx: BundleContext):
+    """Shared by IND007 and IND010. Returns (info, None) or (None, reason it cannot run).
+
+    info = {"prefix": bundle path relative to the repo root with trailing slash,
+            "changed": files under the bundle that differ from the ref (gitignored files excluded)}
+    """
+    if hasattr(ctx, "_git_info"):
+        return ctx._git_info
+    ref = ctx.base_ref
+    result = (None, "no --base given")
+    try:
+        if _git(["rev-parse", "--show-toplevel"], ctx.bundle).returncode != 0:
+            result = (None, "bundle is not inside a git work tree")
+        elif _git(["rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"], ctx.bundle).returncode != 0:
+            result = (None, f"git ref '{ref}' does not exist")
+        else:
+            changed = _nul_list(_git(["diff", "--name-only", "-z", "--relative", ref, "--", "."], ctx.bundle))
+            changed += _nul_list(_git(["ls-files", "-z", "--others", "--exclude-standard", "--", "."],
+                                      ctx.bundle))
+            prefix = _git(["rev-parse", "--show-prefix"], ctx.bundle).stdout.strip()
+            result = ({"prefix": prefix, "changed": changed}, None)
+    except (OSError, subprocess.SubprocessError) as exc:
+        result = (None, f"git is unavailable ({exc.__class__.__name__})")
+    ctx._git_info = result
+    return result
+
+
+def rule_ind010_version_bump(ctx: BundleContext) -> None:
+    ref = ctx.base_ref
+    if ref is None:
+        return
+    plist_path = ctx.bundle / "Contents" / "Info.plist"
+
+    def skipped(reason: str) -> None:
+        ctx.add("IND010", ctx.bundle, 1, f"check skipped: {reason}", severity="warning")
+        ctx.skip(f"IND010 ({reason})")
+
+    git, reason = git_base_info(ctx)
+    if git is None:
+        return skipped(reason)
+    changed = git["changed"]
+    if not changed:
+        return
+    if not plist_path.is_file():
+        return skipped("Contents/Info.plist not found")
+    try:
+        current = plistlib.loads(plist_path.read_bytes()).get("PluginVersion")
+    except Exception as exc:  # plistlib raises several unrelated types
+        return skipped(f"Info.plist unreadable: {exc.__class__.__name__}")
+    old = _git(["show", f"{ref}:{git['prefix']}Contents/Info.plist"], ctx.bundle, text=False)
+    if old.returncode != 0:
+        return  # bundle did not exist at the base ref: new plugin, nothing to bump
+    try:
+        previous = plistlib.loads(old.stdout).get("PluginVersion")
+    except Exception as exc:
+        return skipped(f"Info.plist at {ref} unreadable: {exc.__class__.__name__}")
+    if current is None or previous is None:
+        return skipped("PluginVersion missing from Info.plist")
+    if current == previous:
+        line = find_line(read_text(plist_path), r"<key>PluginVersion</key>")
+        ctx.add("IND010", plist_path, line,
+                f"{len(changed)} file(s) changed since {ref} but PluginVersion is still {current}")
+
+
+BUNDLE_RULES = [rule_ind005_xml_callbacks, rule_ind006_undeclared_states, rule_ind007_state_refresh,
+                rule_ind008_super_calls, rule_ind009_menuitem_id, rule_ind010_version_bump,
+                rule_ind011_pip_markers]
+
+
+# --------------------------------------------------------------------------- driver
+
+def is_bundle_name(path: Path) -> bool:
+    return path.suffix.lower() == ".indigoplugin"
+
+
+def find_bundles(paths: list) -> list:
+    bundles = []
+    for p in paths:
+        p = Path(p)
+        if p.is_dir() and is_bundle_name(p):
+            bundles.append(p)
+        elif p.is_dir():
+            bundles.extend(sorted(b for b in p.rglob("*") if b.is_dir() and is_bundle_name(b)))
+    unique = []
+    for b in bundles:
+        if b not in unique:
+            unique.append(b)
+    return unique
+
+
+def load_bundle(bundle: Path, base_ref: str | None) -> BundleContext:
+    ctx = BundleContext(bundle, bundle / "Contents" / "Server Plugin", base_ref=base_ref)
+    py_rules = "IND001-IND004, IND008"
+    if ctx.server_dir.is_dir():
+        for path in sorted(ctx.server_dir.rglob("*.py")):
+            if "__pycache__" in path.parts:
+                continue
+            text = read_text(path)
+            try:
+                with warnings.catch_warnings():
+                    # The plugin's own SyntaxWarnings are not lint findings.
+                    warnings.simplefilter("ignore")
+                    tree = ast.parse(text, filename=str(path))
+            except (SyntaxError, ValueError) as exc:
+                line = getattr(exc, "lineno", None) or 1
+                ctx.add("IND000", path, line, f"Python could not be parsed: {exc.__class__.__name__}: "
+                        f"{getattr(exc, 'msg', exc)}")
+                ctx.skip(f"{py_rules} for {path.name}")
+                tree = None
+            ctx.modules.append(Module(path, text, tree))
+        for name in XML_FILES:
+            path = ctx.server_dir / name
+            if path.is_file():
+                try:
+                    root = ET.fromstring(path.read_bytes())
+                except ET.ParseError as exc:
+                    line = exc.position[0] if getattr(exc, "position", None) else 1
+                    ctx.add("IND000", path, line, f"XML could not be parsed: {exc}")
+                    root = None
+                ctx.xml[name] = (path, root)
+    plist = bundle / "Contents" / "Info.plist"
+    if plist.is_file():
+        try:
+            plistlib.loads(plist.read_bytes())
+        except Exception as exc:
+            ctx.add("IND000", plist, 1, f"Info.plist could not be read: {exc.__class__.__name__}")
+            ctx.skip("IND010 (Info.plist unreadable)")
+    return ctx
+
+
+def lint_bundle(bundle: Path, base_ref: str | None = None) -> BundleContext:
+    ctx = load_bundle(bundle, base_ref)
+    for mod in ctx.modules:
+        if mod.tree is not None:
+            for rule in MODULE_RULES:
+                rule(ctx, mod)
+    for rule in BUNDLE_RULES:
+        rule(ctx)
+    ctx.findings = apply_suppressions(ctx.findings)
+    return ctx
+
+
+def apply_suppressions(findings: list) -> list:
+    """Drop findings whose own line carries `indigo-lint: ignore[RULE,...]`."""
+    cache: dict = {}
+    kept = []
+    for f in findings:
+        lines = cache.get(f.file)
+        if lines is None:
+            try:
+                lines = read_text(Path(f.file)).splitlines()
+            except OSError:
+                lines = []
+            cache[f.file] = lines
+        text = lines[f.line - 1] if 0 < f.line <= len(lines) else ""
+        m = SUPPRESS_RE.search(text)
+        if m and f.rule in {r.strip() for r in m.group(1).split(",")}:
+            continue
+        kept.append(f)
+    return kept
+
+
+EPILOG = """\
+Rules (ids are stable):
+""" + "\n".join(f"  {rid}  [{sev}]  {title}" for rid, (sev, _doc, title) in RULES.items()) + """
+
+Suppress a finding on its own line with a trailing comment naming the rule(s):
+    dev.updateStateOnServer("k", 1, 2)  # indigo-lint: ignore[IND003]
+    <MenuItem>  <!-- indigo-lint: ignore[IND009] -->
+Several rules: ignore[IND003,IND004]. Only the named rules are suppressed.
+
+Exit codes: 0 no errors, 1 any error (or any warning with --strict), 2 usage or
+internal problem (including: no bundle found).
+"""
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="lint_plugin.py", formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="Lint Indigo plugin bundles without importing or running them.", epilog=EPILOG)
+    p.add_argument("paths", nargs="+", metavar="path",
+                   help=".indigoPlugin bundle, or a directory searched recursively for bundles")
+    p.add_argument("--json", action="store_true", help="print findings as a JSON list")
+    p.add_argument("--strict", action="store_true", help="exit 1 on warnings too")
+    p.add_argument("--base", metavar="git-ref",
+                   help="git ref to compare with; IND007 and IND010 need --base and do not run without it")
+    return p
+
+
+def main(argv: list | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    bundles = find_bundles(args.paths)
+    if not bundles:
+        print("error: no .indigoPlugin bundle found under: " + ", ".join(args.paths), file=sys.stderr)
+        return 2
+    findings, skipped = [], []
+    for bundle in bundles:
+        ctx = lint_bundle(bundle, args.base)
+        findings.extend(ctx.findings)
+        skipped.extend(f"{bundle.name}: {s}" for s in ctx.skipped)
+    findings.sort(key=lambda f: (f.file, f.line, f.rule))
+    errors = sum(f.severity == "error" for f in findings)
+    warnings = sum(f.severity == "warning" for f in findings)
+    summary = f"{errors} error(s), {warnings} warning(s) in {len(bundles)} bundle(s)"
+    if skipped:
+        summary += "; checks skipped: " + "; ".join(skipped)
+    if args.json:
+        print(json.dumps([f.as_dict() for f in findings], indent=2))
+        print(summary, file=sys.stderr)
+    else:
+        for f in findings:
+            print(f.as_text())
+        print(summary)
+    return 1 if errors or (args.strict and warnings) else 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except Exception as exc:  # never a silent or traceback-only failure
+        print(f"internal error: {exc.__class__.__name__}: {exc}", file=sys.stderr)
+        sys.exit(2)

@@ -58,7 +58,7 @@ Offer deployment options based on how the page will be used:
 **Option A — Serve from an Indigo plugin** (recommended for app integration):
 Determine which plugin to deploy to. Copy the HTML file to the plugin's static pages directory:
 ```bash
-cp "page-name.html" "/Volumes/Macintosh HD-1/Library/Application Support/Perceptive Automation/Indigo 2025.1/Plugins/{PluginName}.indigoPlugin/Contents/Resources/static/pages/"
+cp "page-name.html" "/Library/Application Support/Perceptive Automation/Indigo <version>/Plugins/{PluginName}.indigoPlugin/Contents/Resources/static/pages/"
 ```
 Then restart the plugin: `mcp__indigo__restart_plugin(plugin_id="{plugin.bundle.id}")`
 
