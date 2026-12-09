@@ -39,8 +39,8 @@ Lint rule IND012.
   instead, because that text sits next to the box. Put long help in a `type="label"` field below
   the control (see [`concepts/configui.md`](concepts/configui.md)).
 - **Detect**: a `Field` of type `textfield`, `menu`, `list`, `checkbox` or `colorpicker` whose
-  `<Label>` has no letters or digits. Fields with `hidden="true"` (or `"yes"`) are never
-  shown and are skipped.
+  `<Label>` has no letters or digits. Fields with `hidden="true"` are skipped. So are
+  those with `hidden="yes"`, which the reference does not list but an SDK example uses.
 
 ### A button whose title is only a symbol
 
@@ -64,8 +64,9 @@ Lint rule IND014. It also checks the visible text of HTML pages.
   colour is the point.
 - **Fix**: say it in words, and change the thing described to carry a word or shape as well:
   "Required", "Connected", a ✓ or ✕, a legend with labels.
-- **Detect**: dialog text (`Label`, `Description`, `Title`, `Name`, `Option`, `tooltip`) and HTML
-  text that says "shown in red", "turns green", "red items", "colour-coded" and similar. The lint
+- **Detect**: dialog text (`Label`, `Description`, `Title`, `tooltip`) and HTML text that says
+  "shown in red", "turns green", "red items", "colour-coded" and similar. `Name` and `Option` are
+  left out because they hold the names of things, such as a TV remote's "Red button". The lint
   matches phrases, not meaning, so a device name such as "Red Lamp" is not matched, and a
   sentence that does depend on colour without those words is missed.
 
@@ -89,8 +90,9 @@ Lint rule IND015. From `reference/canonical/plugin-dev/reference/xml/configui/va
   ```
 
 - **Detect**: a `validate…ConfigUi` method that returns a three-item tuple and never sets
-  `showAlertText`. The lint judges only an errors dict that is visibly built in the method; one
-  that comes back from a helper is not checked, so read the helper.
+  `showAlertText`. The lint judges only an errors dict whose every key it can see. One that comes
+  from a helper, is passed to one, or is filled by a method call (`errors.update(…)`) or a key
+  held in a variable is not checked, so read the code that fills it.
 
 ---
 
@@ -98,8 +100,12 @@ Lint rule IND015. From `reference/canonical/plugin-dev/reference/xml/configui/va
 
 These apply to every `.html` or `.htm` file in the bundle outside `Contents/Packages`: pages under
 `Resources/static/`, Jinja2 templates under `Resources/templates/`, and help pages. Users open them
-on phones and tablets as often as on a Mac. A start tag that contains template syntax (`{{`, `{%`)
-is skipped, because the template may supply what looks missing.
+on phones and tablets as often as on a Mac.
+
+In a template, the lint still checks a tag that contains template syntax (`{{`, `{%`): an
+`<img src="{{ url }}">` has no `alt` whatever the URL is. Where the template could supply what looks
+missing (`<img {{ attrs }}>`), it reports the rule and line under "checks skipped" instead. Check those
+by hand.
 
 ### An image with no alt attribute
 
@@ -110,7 +116,7 @@ Lint rule IND016.
 - **Fix**: `alt="Living room temperature graph"` for an image that carries information;
   `alt=""` for one that is decoration, so it is skipped.
 - **Detect**: one of those tags with no `alt` attribute, no `aria-label` or `title`, no
-  `aria-hidden="true"` and no `role="presentation"`.
+  `aria-hidden="true"` or `hidden`, and no `role="presentation"`.
 
 ### A control or link with no name
 
@@ -124,7 +130,8 @@ Lint rule IND017.
   `title`. A `placeholder` disappears when the user types and is not a label.
 - **Fix**: give the control text, or `aria-label="Turn off Kitchen Light"`. For a form field, use
   `<label for="port">Port</label><input id="port">`, or wrap the field in its `<label>`.
-- **Detect**: as above. A label that comes from script at run time is not seen.
+- **Detect**: as above. A control with `hidden` or `aria-hidden="true"` is skipped. A label that
+  comes from script at run time is not seen.
 
 ### A page with no language
 
@@ -159,7 +166,7 @@ Lint rule IND020.
 - **Fix**: use a `<button>`. If that is not possible, add `role="button"`, `tabindex="0"` and a
   key handler for Enter and Space.
 - **Detect**: an inline `onclick` on an element that is not focusable, without both `role` and
-  `tabindex`, and with no link or button inside it. Handlers attached from script
+  `tabindex`, and with no link, button or other focusable element inside it. Handlers attached from script
   (`addEventListener`) are not seen by the lint, so check them by hand.
 
 ---

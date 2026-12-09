@@ -403,41 +403,73 @@ def rule_ind008_super_calls(ctx: BundleContext) -> None:
 
 VALIDATE_RE = re.compile(r"^validate\w*ConfigUi$")
 ALERT_KEY = "showAlertText"
+READ_ONLY_CALLS = {"len", "bool", "str", "repr", "list", "sorted", "any"}
 
 
-def _alert_key_names(tree: ast.AST) -> set:
-    """Module-level names bound to the string "showAlertText", e.g. ALERT = "showAlertText"."""
+def _visible_dict(node: ast.AST) -> bool:
+    """A dict whose every key can be read in the source: a literal with constant keys, or an empty call."""
+    if isinstance(node, ast.Dict):
+        return all(isinstance(k, ast.Constant) for k in node.keys)  # a ** unpack has key None
+    return (isinstance(node, ast.Call) and dotted(node.func) in ("indigo.Dict", "dict")
+            and not node.args and not node.keywords)
+
+
+def _literal_loop_names(func: ast.AST) -> set:
+    """Names bound by `for x in <literal>`: their values, like any constant, are visible in func."""
     names = set()
-    for node in getattr(tree, "body", []):
-        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and node.value.value == ALERT_KEY:
-            names.update(t.id for t in node.targets if isinstance(t, ast.Name))
+    for node in ast.walk(func):
+        if isinstance(node, ast.For):
+            try:
+                ast.literal_eval(node.iter)
+            except (ValueError, TypeError, SyntaxError):
+                continue
+            names.update(n.id for n in ast.walk(node.target) if isinstance(n, ast.Name))
     return names
 
 
-def _is_dict_call(node: ast.AST) -> bool:
-    return isinstance(node, ast.Call) and dotted(node.func) in ("indigo.Dict", "dict")
+def _cannot_add_unseen_key(name: ast.Name, parents: dict, loop_names: set) -> bool:
+    """True when this use of the dict only reads it, or sets a key that can be read in the source."""
+    node, parent = name, parents.get(name)
+    while isinstance(parent, ast.BoolOp):
+        node, parent = parent, parents.get(parent)
+    if isinstance(parent, ast.Subscript):
+        key = parent.slice
+        return parent.value is node and (isinstance(key, ast.Constant)
+                                         or (isinstance(key, ast.Name) and key.id in loop_names))
+    if isinstance(parent, ast.Call):
+        return node in parent.args and dotted(parent.func) in READ_ONLY_CALLS
+    if isinstance(parent, (ast.If, ast.While, ast.IfExp)):
+        return parent.test is node
+    if isinstance(parent, ast.UnaryOp):
+        return isinstance(parent.op, ast.Not)
+    if isinstance(parent, ast.For):
+        return parent.iter is node
+    if isinstance(parent, ast.Tuple):
+        return isinstance(parents.get(parent), ast.Return)
+    return isinstance(parent, (ast.Compare, ast.FormattedValue, ast.Return))
 
 
 def _built_here(func: ast.AST, value: ast.AST) -> bool:
-    """True when the returned errors dict is visibly built in func. One that comes from a helper,
-    a parameter or an attribute might carry showAlertText, so it is not judged."""
-    if isinstance(value, ast.Dict) or _is_dict_call(value):
-        return True
+    """True when every key of the returned errors dict is visible in func. One that comes from a
+    helper, or is handed to one, might carry showAlertText, so it is not judged."""
     if not isinstance(value, ast.Name):
-        return False
+        return _visible_dict(value)
+    parents = {child: node for node in ast.walk(func) for child in ast.iter_child_nodes(node)}
+    loop_names = _literal_loop_names(func)
     sources = []
     for node in ast.walk(func):
-        if isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and target.id == value.id:
-                    sources.append(node.value)
-                elif isinstance(target, (ast.Tuple, ast.List)) and any(
-                        isinstance(t, ast.Name) and t.id == value.id for t in target.elts):
-                    sources.append(None)  # unpacked from a call: cannot tell
-        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) \
-                and node.target.id == value.id and node.value is not None:
-            sources.append(node.value)
-    return bool(sources) and all(s is not None and (isinstance(s, ast.Dict) or _is_dict_call(s)) for s in sources)
+        if not (isinstance(node, ast.Name) and node.id == value.id):
+            continue
+        parent = parents.get(node)
+        if isinstance(node.ctx, ast.Load):
+            if not _cannot_add_unseen_key(node, parents, loop_names):
+                return False
+        elif isinstance(parent, ast.AnnAssign) or (isinstance(parent, ast.Assign) and parent.targets == [node]):
+            if parent.value is not None:
+                sources.append(parent.value)
+        else:
+            return False  # unpacked, augmented or otherwise rebound: cannot tell
+    return bool(sources) and all(_visible_dict(source) for source in sources)
 
 
 def rule_ind015_validation_alert(ctx: BundleContext, mod: Module) -> None:
@@ -446,12 +478,10 @@ def rule_ind015_validation_alert(ctx: BundleContext, mod: Module) -> None:
     Without it the only signals are a red field and a tooltip on hover (validation.md): colour,
     plus text that a keyboard or VoiceOver user may never reach.
     """
-    alias_names = _alert_key_names(mod.tree)
     for func in ast.walk(mod.tree):
         if not isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)) or not VALIDATE_RE.match(func.name):
             continue
-        if any((isinstance(n, ast.Constant) and n.value == ALERT_KEY)
-               or (isinstance(n, ast.Name) and n.id in alias_names) for n in ast.walk(func)):
+        if any(isinstance(n, ast.Constant) and n.value == ALERT_KEY for n in ast.walk(func)):
             continue
         for ret in ast.walk(func):
             if not (isinstance(ret, ast.Return) and isinstance(ret.value, ast.Tuple) and len(ret.value.elts) == 3):
@@ -795,7 +825,8 @@ def rule_ind011_pip_markers(ctx: BundleContext) -> None:
 
 WORD_RE = re.compile(r"\w")
 INPUT_FIELD_TYPES = {"textfield", "menu", "list", "checkbox", "colorpicker"}
-XML_TEXT_TAGS = {"Label", "Description", "Title", "Name", "Option"}
+# Not Name or Option: those hold names of things, such as the "Red button" of a TV remote.
+XML_TEXT_TAGS = {"Label", "Description", "Title"}
 _COLOURS = r"(?:red|green|orange|yellow|blue|purple|pink|grey|gray|amber)"
 _COLOUR_NOUNS = (r"(?:fields?|items?|entries|rows?|text|dots?|icons?|indicators?|circles?|boxes|buttons?|"
                  r"cells?|lines?|bars?|labels?|squares?|markers?|badges?|backgrounds?|borders?)")
@@ -806,6 +837,8 @@ COLOUR_TEXT_RE = re.compile(
     rf"|{_COLOURS}\s+{_COLOUR_NOUNS}"
     rf"|colou?r[- ]coded)\b", re.I)
 TEMPLATE_RE = re.compile(r"\{\{|\{%|<%|\$\{")
+# Template syntax that can emit elements, not just text.
+TEMPLATE_MARKUP_RE = re.compile(r"\{%-?\s*(?:include|block|call)\b|\{\{[^}]*(?:\(|\|\s*safe\b)|<%")
 
 
 def colour_phrases(text: str):
@@ -881,21 +914,28 @@ class _A11yHtml(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.found: list = []
         self.label_for: set = set()
-        self.unlabelled: list = []  # (id, line, description) of controls named only by <label for>
+        self.unlabelled: list = []  # (id, line, description, unsure) of controls named only by <label for>
         self.label_depth = 0
         self.skip_depth = 0  # inside <script> or <style>
         self.open_named: list = []  # buttons and links whose content is their name
         self.seen_html = False
         self.open_clicks: list = []  # elements with onclick that are not focusable themselves
+        self.label_unknown = False  # some <label> has a target that only the template knows
+        self.unsure: dict = {}  # rule -> lines where template syntax decides the answer
 
     def _click_finding(self, entry: dict) -> None:
         if not entry["reachable"]:
             tag = entry["tag"]
             self._add("IND020", entry["line"], f"<{tag} onclick> cannot be reached or used from the keyboard; "
-                                               "use a <button>, or add role, tabindex=\"0\" and a key handler")
+                                               "use a <button>, or add role, tabindex=\"0\" and a key handler",
+                      entry["unsure"])
 
-    def _add(self, rule: str, line: int, message: str) -> None:
-        self.found.append((rule, line, message))
+    def _add(self, rule: str, line: int, message: str, unsure: bool = False) -> None:
+        """Record a finding; or, when template syntax may supply what looks missing, that it is unsure."""
+        if unsure:
+            self.unsure.setdefault(rule, []).append(line)
+        else:
+            self.found.append((rule, line, message))
 
     def handle_startendtag(self, tag, attrs):
         self._start(tag, attrs, closed=True)
@@ -905,9 +945,15 @@ class _A11yHtml(HTMLParser):
 
     def _start(self, tag, attrs, closed):
         line = self.getpos()[0]
-        templated = bool(TEMPLATE_RE.search(self.get_starttag_text() or ""))
         a = {k.lower(): (v or "") for k, v in attrs}
-        hidden = a.get("aria-hidden", "").strip().lower() == "true"
+        # Template syntax outside an attribute's value (<img {{ attrs }}>) could add any attribute.
+        # Inside a value it only matters to the checks that read that value.
+        any_attr = any(re.search(r"[{}%]", k) for k in a)
+
+        def templated(*names):
+            return any(TEMPLATE_RE.search(a.get(n, "")) for n in names)
+
+        hidden = a.get("aria-hidden", "").strip().lower() == "true" or "hidden" in a
         named_attr = any(a.get(k, "").strip() for k in ("aria-label", "aria-labelledby", "title"))
         role = a.get("role", "").strip().lower()
 
@@ -917,56 +963,71 @@ class _A11yHtml(HTMLParser):
             return
         if tag == "html" and not self.seen_html:
             self.seen_html = True
-            if not templated and not a.get("lang", "").strip() and not a.get("xml:lang", "").strip():
+            if not a.get("lang", "").strip() and not a.get("xml:lang", "").strip():
                 self._add("IND018", line, "<html> has no lang attribute; screen readers may read the page "
-                                          "with the wrong voice and pronunciation")
-        if tag == "meta" and a.get("name", "").strip().lower() == "viewport" and not templated:
+                                          "with the wrong voice and pronunciation", any_attr)
+        if tag == "meta" and a.get("name", "").strip().lower() == "viewport":
             content = a.get("content", "").lower().replace(" ", "")
             m = re.search(r"maximum-scale=([\d.]+)", content)
             blocked = re.search(r"user-scalable=(no|0)\b", content) or (m and _as_float(m.group(1)) < 2)
-            if blocked:
+            logic = re.search(r"\{%|<%", content)  # an {% if %} may choose between values
+            if templated("content") and (logic or not blocked):
+                self._add("IND019", line, "", unsure=True)
+            elif blocked:
                 self._add("IND019", line, f'viewport "{a.get("content", "")}" stops users zooming the page; '
                                           "remove user-scalable=no and any maximum-scale below 2")
         if tag == "label":
+            if any_attr or templated("for"):
+                self.label_unknown = True
             if a.get("for", "").strip():
                 self.label_for.add(a["for"].strip())
             if not closed:
                 self.label_depth += 1
 
         is_image = tag in ("img", "area") or (tag == "input" and a.get("type", "").strip().lower() == "image")
-        if is_image and "alt" not in a and not (hidden or templated or named_attr or role in ("presentation", "none")):
+        if is_image and "alt" not in a and not (hidden or named_attr or role in ("presentation", "none")):
             self._add("IND016", line, f"<{tag}> has no alt attribute; use alt=\"\" if it is decorative, "
-                                      "otherwise describe what it shows")
+                                      "otherwise describe what it shows",
+                      any_attr or templated("aria-hidden", "role"))
         if (tag == "img" and a.get("alt", "").strip()) or named_attr:
             for entry in self.open_named:
                 entry["named"] = True
+        if any_attr:  # this element may name the button it is in, or be focusable
+            for entry in self.open_named + self.open_clicks:
+                entry["unsure"] = True
 
-        if tag in ("input", "select", "textarea") and not (hidden or templated):
+        if tag in ("input", "select", "textarea") and not hidden:
             itype = a.get("type", "text").strip().lower() if tag == "input" else ""
+            unsure = any_attr or templated("aria-hidden", "type")
             desc = f'<input type="{itype}">' if tag == "input" else f"<{tag}>"
             if itype in ("hidden", "submit", "reset", "image"):
                 pass
             elif itype == "button":
                 if not (a.get("value", "").strip() or named_attr):
-                    self._add("IND017", line, f"{desc} has no value or aria-label, so it has no name")
+                    self._add("IND017", line, f"{desc} has no value or aria-label, so it has no name", unsure)
             elif not named_attr and self.label_depth == 0:
-                self.unlabelled.append((a.get("id", "").strip(), line, desc))
+                self.unlabelled.append((a.get("id", "").strip(), line, desc, unsure))
 
         is_link = tag == "a" and "href" in a
         if (tag == "button" or is_link) and not closed and not hidden:
-            self.open_named.append({"tag": tag, "line": line, "named": named_attr or templated, "text": []})
+            self.open_named.append({"tag": tag, "line": line, "named": named_attr, "text": [],
+                                    "unsure": any_attr or templated("aria-hidden")})
 
         native = tag in INTERACTIVE_TAGS and not (tag == "a" and "href" not in a)
         if native or "tabindex" in a:
             # A focusable child (a link inside a clickable row) gives keyboard users a way in.
             for entry in self.open_clicks:
                 entry["reachable"] = True
-        if "onclick" in a and not native and not templated and not (role and "tabindex" in a):
-            entry = {"tag": tag, "line": line, "reachable": False}
-            if closed or tag in VOID_TAGS:
-                self._click_finding(entry)
-            else:
+        opens = not closed and tag not in VOID_TAGS
+        if opens:
+            for entry in self.open_clicks:
+                entry["depth"] += entry["tag"] == tag
+        if "onclick" in a and not native and not (role and "tabindex" in a):
+            entry = {"tag": tag, "line": line, "reachable": False, "depth": 1, "unsure": any_attr}
+            if opens:
                 self.open_clicks.append(entry)
+            else:
+                self._click_finding(entry)
 
     def handle_endtag(self, tag):
         if tag in ("script", "style"):
@@ -976,8 +1037,9 @@ class _A11yHtml(HTMLParser):
             self.label_depth = max(0, self.label_depth - 1)
         for i in range(len(self.open_clicks) - 1, -1, -1):
             if self.open_clicks[i]["tag"] == tag:
-                self._click_finding(self.open_clicks.pop(i))
-                break
+                self.open_clicks[i]["depth"] -= 1
+                if not self.open_clicks[i]["depth"]:
+                    self._click_finding(self.open_clicks.pop(i))
         for i in range(len(self.open_named) - 1, -1, -1):
             if self.open_named[i]["tag"] == tag:
                 entry = self.open_named.pop(i)
@@ -986,7 +1048,8 @@ class _A11yHtml(HTMLParser):
                     text = " ".join("".join(entry["text"]).split())
                     what = f'only the symbol(s) "{text}"' if text else "no text"
                     self._add("IND017", entry["line"], f"<{tag}> has {what}, and no alt text or aria-label; "
-                                                       f"a screen reader cannot say what the {kind} does")
+                                                       f"a screen reader cannot say what the {kind} does",
+                              entry["unsure"])
                 break
 
     def handle_data(self, data):
@@ -994,6 +1057,9 @@ class _A11yHtml(HTMLParser):
             return
         for entry in self.open_named:
             entry["text"].append(data)
+        if TEMPLATE_MARKUP_RE.search(data):
+            for entry in self.open_clicks:  # the template may put a link or button in here
+                entry["unsure"] = True
         line = self.getpos()[0]
         for m in colour_phrases(data):
             self._add("IND014", line + data.count("\n", 0, m.start()),
@@ -1003,10 +1069,11 @@ class _A11yHtml(HTMLParser):
         self.close()
         for entry in self.open_clicks:  # never closed
             self._click_finding(entry)
-        for cid, line, desc in self.unlabelled:
+        for cid, line, desc, unsure in self.unlabelled:
             if not (cid and cid in self.label_for):
                 self._add("IND017", line, f"{desc} has no <label>, aria-label or title; a placeholder is "
-                                          "not a label")
+                                          "not a label",
+                          unsure or bool(cid and (self.label_unknown or TEMPLATE_RE.search(cid))))
         return self.found
 
 
@@ -1029,6 +1096,9 @@ def rule_ind014_to_ind020_html(ctx: BundleContext) -> None:
             continue
         for rule, line, message in found:
             ctx.add(rule, path, line, message)
+        for rule, lines in sorted(parser.unsure.items()):
+            shown = ", ".join(str(n) for n in sorted(set(lines)))
+            ctx.skip(f"{rule} for {path.relative_to(ctx.bundle).as_posix()} line {shown} (depends on template syntax)")
 
 
 # --------------------------------------------------------------------------- IND010 (git)
