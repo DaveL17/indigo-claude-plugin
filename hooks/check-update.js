@@ -28,9 +28,24 @@ function readCache() {
   return null;
 }
 
+// Compare dotted numeric versions ("2.4.10" vs "2.4.9").
+// Returns >0 if a is newer, <0 if b is newer, 0 if equal; NaN if either isn't a plain x.y.z version.
+function compareVersions(a, b) {
+  const parse = (v) => (/^\d+(\.\d+)*$/.test(v) ? v.split('.').map(Number) : null);
+  const pa = parse(a);
+  const pb = parse(b);
+  if (!pa || !pb) return NaN;
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
 function outputResult(installed, latest) {
   const output = {};
-  if (latest && latest !== installed && latest !== 'unknown') {
+  // Notify only when GitHub has a strictly newer version; NaN (unparseable) compares false.
+  if (latest && compareVersions(latest, installed) > 0) {
     output.systemMessage = `Indigo plugin update available: ${installed} → ${latest}. To install: open \`/plugin\`, choose the Installed tab, select indigo and pick Update now; or run \`claude plugin update indigo@indigo-claude-plugin\` in a shell. Then run \`/reload-plugins\`.`;
   }
   console.log(JSON.stringify(output));
